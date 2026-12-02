@@ -1,0 +1,1485 @@
+<title>Pixel Bloom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@500;800&family=DM+Mono:wght@400;500&family=Press+Start+2P&display=swap">
+<style>
+/* Layout: one full-bleed field of pixel cells on saturated blue; a floating control strip that fades while you listen. */
+:root {
+  --field: #0055ff;
+  --glass: rgba(0, 18, 92, 0.34);
+  --line: rgba(255, 255, 255, 0.22);
+  --text: #ffffff;
+  --muted: rgba(255, 255, 255, 0.72);
+  --display: "Syne", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --mono: "DM Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; overflow: hidden; background: var(--field); color: var(--text); }
+body { font-family: var(--mono); -webkit-font-smoothing: antialiased; }
+canvas#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+body.idle-ui { cursor: none; }
+
+#intro {
+  position: fixed; inset: 0; display: grid; place-items: center; z-index: 5;
+  padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px));
+  transition: opacity .9s ease, visibility .9s;
+}
+#intro.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+.intro-card {
+  display: grid; gap: 24px; justify-items: center; text-align: center; width: min(560px, 100%);
+  padding: 36px 28px; border-radius: 4px; background: var(--glass); border: 1px solid var(--line);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.wordmark { font-family: var(--display); font-weight: 800; letter-spacing: -0.03em; line-height: .95; font-size: clamp(40px, 8vw, 84px); margin: 0; color: var(--text); }
+.tagline { margin: 0; color: var(--muted); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; }
+.sources { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.src-btn {
+  display: grid; gap: 4px; text-align: left; padding: 14px 16px; border-radius: 2px;
+  background: rgba(255, 255, 255, 0.08); border: 1px solid var(--line); color: var(--text);
+  font: 500 13px/1.2 var(--mono); letter-spacing: .04em; cursor: pointer; transition: background .2s, color .2s;
+}
+.src-btn small { color: var(--muted); font-weight: 400; font-size: 11px; letter-spacing: .02em; }
+.src-btn:hover { background: #fff; color: var(--field); }
+.src-btn:hover small { color: rgba(0, 60, 200, .75); }
+.src-btn:focus-visible, .chip:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.drop-hint { color: var(--muted); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; margin: 0; }
+
+#bar {
+  position: fixed; z-index: 6; left: 50%; transform: translateX(-50%);
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: center;
+  max-width: calc(100vw - 32px); padding: 5px; border-radius: 3px;
+  background: var(--glass); border: 1px solid var(--line);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  transition: opacity .6s ease, transform .6s ease;
+}
+#bar.hidden-ui { opacity: 0; transform: translateX(-50%) translateY(14px); pointer-events: none; }
+.chip {
+  border: 0; background: transparent; color: var(--text); cursor: pointer;
+  font: 500 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase;
+  padding: 10px 12px; border-radius: 2px; white-space: nowrap; transition: background .2s, color .2s;
+}
+.chip:hover { background: rgba(255, 255, 255, .14); }
+.chip.on { background: #fff; color: var(--field); }
+.chip .k { opacity: .6; margin-left: 6px; }
+.sep { width: 1px; height: 18px; background: var(--line); margin: 0 2px; }
+.meter { display: flex; gap: 3px; align-items: flex-end; height: 18px; padding: 0 8px; }
+.meter i { width: 4px; background: #fff; height: 3px; display: block; }
+.sens { display: flex; align-items: center; gap: 8px; padding: 0 10px; color: var(--muted); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+.sens input { width: 80px; accent-color: #fff; }
+#now {
+  position: fixed; z-index: 6; left: max(20px, env(safe-area-inset-left, 0px)); top: calc(18px + env(safe-area-inset-top, 0px));
+  font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+  max-width: 60vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity .6s;
+}
+#now b { color: var(--text); font-weight: 500; }
+#now.hidden-ui { opacity: 0; }
+#toast {
+  position: fixed; z-index: 7; left: 50%; top: calc(20px + env(safe-area-inset-top, 0px)); transform: translate(-50%, -10px);
+  max-width: min(520px, calc(100vw - 32px)); padding: 12px 16px; border-radius: 3px;
+  background: rgba(0, 20, 90, .88); border: 1px solid var(--line); font-size: 12px; line-height: 1.5;
+  opacity: 0; pointer-events: none; transition: opacity .35s, transform .35s; text-align: center;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+#nogl { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; }
+/* Lyrics: centred stack — previous line, current line (large), next line; a soft shade behind for legibility */
+#lyrics {
+  position: fixed; inset: 0; z-index: 4; display: grid; place-items: center; pointer-events: none;
+  padding: 0 max(20px, 6vw); text-align: center; transition: opacity .6s ease;
+}
+#lyrics.off { opacity: 0; }
+#lyrics::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: min(1100px, 120vw); height: min(420px, 60vh);
+  transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(0, 12, 70, .42), rgba(0, 12, 70, 0));
+  opacity: 0; transition: opacity .6s;
+}
+#lyrics.has::before { opacity: 1; }
+.ly { position: relative; display: grid; gap: clamp(8px, 1.6vh, 16px); max-width: min(960px, 100%); justify-items: center; }
+.ly-line { margin: 0; font-family: var(--display); color: var(--text); text-wrap: balance; text-shadow: 0 2px 22px rgba(0, 10, 60, .6); overflow-wrap: anywhere; }
+.ly-prev, .ly-next { font-weight: 500; font-size: clamp(14px, 2.1vw, 22px); line-height: 1.2; opacity: .45; min-height: 1.2em; }
+.ly-cur { font-weight: 800; letter-spacing: -0.02em; font-size: clamp(26px, 5.2vw, 62px); line-height: 1.05; min-height: 1.05em; }
+.ly-cur.enter { animation: lyIn .3s cubic-bezier(.2, .8, .2, 1); }
+.ly-cur.heard { font-weight: 500; font-style: italic; opacity: .85; font-size: clamp(20px, 3.6vw, 40px); }
+.ly-cur { transform-origin: 50% 60%; will-change: transform, opacity; }
+@keyframes lyIn { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+/* line change: everything glides up one slot — old line shrinks into "previous", next line rises into place, old previous fades out above */
+.ly.shift .ly-prev { animation: lyPrevUp .42s cubic-bezier(.2, .8, .2, 1); }
+.ly.shift .ly-cur  { animation: lyCurUp .42s cubic-bezier(.2, .8, .2, 1); }
+.ly.shift .ly-next { animation: lyNextUp .5s cubic-bezier(.2, .8, .2, 1); }
+@keyframes lyPrevUp { from { transform: translateY(var(--dp, 40px)) scale(var(--sp, 2)); opacity: 1; } to { transform: none; opacity: .45; } }
+@keyframes lyCurUp  { from { transform: translateY(var(--dc, 30px)) scale(var(--sc, .5)); opacity: .5; } 35% { opacity: 1; } to { transform: none; opacity: 1; } }
+@keyframes lyNextUp { from { transform: translateY(22px); opacity: 0; } to { transform: none; opacity: .45; } }
+.ly-ghost { position: absolute; left: 0; right: 0; margin: 0; pointer-events: none; animation: lyGhost .45s ease-out forwards; }
+@keyframes lyGhost { to { transform: translateY(-36px); opacity: 0; filter: blur(3px); } }
+.ly-meta { font-family: var(--mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; min-height: 1em; }
+#songbox {
+  position: fixed; z-index: 7; left: 50%; transform: translateX(-50%);
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px)); width: min(440px, calc(100vw - 32px));
+  display: flex; gap: 4px; padding: 5px; border-radius: 3px; background: var(--glass); border: 1px solid var(--line);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+#songbox input {
+  flex: 1; min-width: 0; background: rgba(255, 255, 255, .1); border: 1px solid var(--line); border-radius: 2px;
+  color: var(--text); font: 400 13px/1 var(--mono); padding: 9px 10px;
+}
+#songbox input::placeholder { color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .ly-cur.enter, .ly.shift .ly-line, .ly-ghost { animation: none; } .ly-ghost { display: none; } }
+/* Pixel brat: a tiny low-res canvas scaled up crisp, standing on the bottom edge; steps up when the control bar shows */
+#brat {
+  position: fixed; z-index: 5; left: 50%; bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+  width: clamp(96px, 13vw, 168px); aspect-ratio: 32 / 36; height: auto;
+  image-rendering: pixelated; image-rendering: crisp-edges; pointer-events: none;
+  transform: translateX(-50%); transition: transform .6s ease;
+}
+#bar:not(.hidden-ui) ~ #brat { transform: translate(-50%, -58px); }
+#brat { pointer-events: auto; cursor: pointer; }
+/* Pixel speech bubble: stepped 4px corners built from hard box-shadows, pixel font, stepped tail toward the brat */
+:root { --bw: clamp(96px, 13vw, 168px); --ink: #0a0b22; }
+#bubble {
+  position: fixed; z-index: 6; left: calc(50% + var(--bw) * 0.28); bottom: calc(10px + var(--bw) * 1.02 + env(safe-area-inset-bottom, 0px));
+  max-width: min(250px, calc(50vw - var(--bw) * 0.28 - 28px)); width: max-content;
+  padding: 8px 10px; background: #fff; color: var(--ink);
+  font: 400 10px/1.7 "Press Start 2P", "Silkscreen", ui-monospace, monospace; letter-spacing: 0; text-transform: lowercase;
+  -webkit-font-smoothing: none; font-smooth: never; overflow-wrap: anywhere;
+  box-shadow:
+    0 -4px #fff, 0 4px #fff, -4px 0 #fff, 4px 0 #fff,
+    0 -8px var(--ink), 0 8px var(--ink), -8px 0 var(--ink), 8px 0 var(--ink),
+    -4px -4px var(--ink), 4px -4px var(--ink), -4px 4px var(--ink), 4px 4px var(--ink),
+    8px 12px 0 rgba(0, 10, 60, .28);
+  pointer-events: none; opacity: 0; transform: translateY(6px); transition: opacity .18s steps(3), transform .18s steps(3);
+}
+#bubble.show { opacity: 1; transform: none; }
+#bar:not(.hidden-ui) ~ #bubble { transform: translateY(-58px); }
+#bubble.show { transition: opacity .18s steps(3), transform .6s ease; }
+/* tail: three stepped pixels down-left toward the brat */
+#bubble::after {
+  content: ""; position: absolute; left: 6px; bottom: -16px; width: 8px; height: 4px; background: #fff;
+  box-shadow: -4px 4px #fff, -4px 0 var(--ink), 8px 0 var(--ink), -8px 4px var(--ink), 4px 4px var(--ink), -8px 8px var(--ink), -4px 8px var(--ink), 0 4px var(--ink);
+}
+#bubble .caret { display: inline-block; width: 6px; height: 10px; background: var(--ink); vertical-align: -1px; margin-left: 2px; animation: caret .6s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #bubble { transition: none; } }
+@media (max-width: 640px) { .sens, .chip .k, #bar .sep { display: none; } }
+</style>
+
+<canvas id="gl"></canvas>
+<div id="nogl" hidden>This visualizer needs WebGL 2. Try a recent Chrome, Edge, Firefox or Safari.</div>
+
+<section id="intro" aria-label="Choose a sound source">
+  <div class="intro-card">
+    <h1 class="wordmark">Pixel Bloom</h1>
+    <p class="tagline">Every cell listens</p>
+    <div class="sources">
+      <button class="src-btn" id="b-mic" type="button">Microphone<small>Music playing in the room</small></button>
+      <button class="src-btn" id="b-tab" type="button">Tab audio<small>Spotify, YouTube in a browser tab</small></button>
+      <button class="src-btn" id="b-file" type="button">Play a file<small>MP3, WAV, FLAC, M4A</small></button>
+      <button class="src-btn" id="b-demo" type="button">Demo track<small>A built-in groove to try it</small></button>
+    </div>
+    <p class="drop-hint">or drop an audio file anywhere</p>
+  </div>
+</section>
+
+<div id="lyrics" class="off" aria-live="polite">
+  <div class="ly">
+    <p class="ly-meta" id="ly-meta"></p>
+    <p class="ly-line ly-prev" id="ly-prev"></p>
+    <p class="ly-line ly-cur" id="ly-cur"></p>
+    <p class="ly-line ly-next" id="ly-next"></p>
+  </div>
+</div>
+<form id="songbox" hidden>
+  <input id="song-q" type="text" placeholder="Artist – song title (blank = auto-detect)" autocomplete="off" aria-label="Song to find lyrics for">
+  <input id="song-key" type="password" placeholder="AudD token (optional)" autocomplete="off" aria-label="AudD API token for song recognition" style="flex:.7">
+  <button class="chip" type="submit">Find</button>
+</form>
+<div id="now" class="hidden-ui"></div>
+<nav id="bar" class="hidden-ui" aria-label="Visualizer controls">
+  <button class="chip" id="c-mic" type="button">Mic</button>
+  <button class="chip" id="c-tab" type="button">Tab</button>
+  <button class="chip" id="c-file" type="button">File</button>
+  <button class="chip" id="c-demo" type="button">Demo</button>
+  <span class="sep"></span>
+  <div class="meter" aria-hidden="true"><i id="m0"></i><i id="m1"></i><i id="m2"></i></div>
+  <span class="sep"></span>
+  <button class="chip" id="c-pal" type="button">Cobalt<span class="k">P</span></button>
+  <button class="chip" id="c-size" type="button">Medium<span class="k">S</span></button>
+  <label class="sens" for="sens">Gain <input id="sens" type="range" min="0.4" max="2.5" step="0.05" value="1"></label>
+  <span class="sep"></span>
+  <button class="chip on" id="c-ly" type="button">Lyrics<span class="k">L</span></button>
+  <button class="chip" id="c-song" type="button">Song<span class="k">N</span></button>
+  <button class="chip" id="c-fs" type="button">Full<span class="k">F</span></button>
+</nav>
+<canvas id="brat" width="32" height="36" aria-label="Your dance buddy — click to poke" role="img"></canvas>
+<div id="bubble" role="status" aria-live="polite"><span></span><i class="caret"></i></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<input id="file" type="file" accept="audio/*" hidden>
+
+<script>
+(() => {
+'use strict';
+
+const COLORS = [
+  { name: 'Cobalt',  bg: '#0055ff', hi: '#5b9bff' },
+  { name: 'Ultramarine', bg: '#1a2cff', hi: '#7c86ff' },
+  { name: 'Violet',  bg: '#5a1dff', hi: '#a77bff' },
+  { name: 'Lagoon',  bg: '#0089c9', hi: '#5fd0ff' },
+  { name: 'Ember',   bg: '#ff3d14', hi: '#ff9a6b' },
+  { name: 'Night',   bg: '#071a5c', hi: '#2f5dd6' },
+];
+const SIZES = [{ name: 'Fine', px: 15 }, { name: 'Medium', px: 22 }, { name: 'Bold', px: 32 }];
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+const colNow = new Float32Array(6), colTarget = new Float32Array(6);
+let colIndex = 0, sizeIndex = 1;
+function setColor(i, instant) {
+  colIndex = (i + COLORS.length) % COLORS.length;
+  colTarget.set(hex(COLORS[colIndex].bg), 0); colTarget.set(hex(COLORS[colIndex].hi), 3);
+  if (instant) colNow.set(colTarget);
+  document.getElementById('c-pal').firstChild.nodeValue = COLORS[colIndex].name;
+  document.documentElement.style.setProperty('--field', COLORS[colIndex].bg);
+  try { localStorage.setItem('pixelbloom.col', String(colIndex)); } catch (e) {}
+}
+function setSize(i) {
+  sizeIndex = (i + SIZES.length) % SIZES.length;
+  document.getElementById('c-size').firstChild.nodeValue = SIZES[sizeIndex].name;
+  try { localStorage.setItem('pixelbloom.size', String(sizeIndex)); } catch (e) {}
+  W = 0; resize();
+}
+
+/* ---------------- WebGL ---------------- */
+const canvas = document.getElementById('gl');
+const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false });
+if (!gl) { document.getElementById('nogl').hidden = false; document.getElementById('intro').hidden = true; return; }
+gl.bindVertexArray(gl.createVertexArray());
+
+const VERT = `#version 300 es
+void main(){ vec2 p = vec2(float((gl_VertexID<<1)&2), float(gl_VertexID&2)); gl_Position = vec4(p*2.0-1.0, 0.0, 1.0); }`;
+
+const FRAG = `#version 300 es
+precision highp float;
+out vec4 o;
+uniform sampler2D uGrid;
+uniform ivec2 uDims;
+uniform vec2 uRes;
+uniform float uCell, uTime, uLevel, uBeat;
+uniform vec2 uShake;
+uniform vec3 uBg, uHi;
+float cellV(ivec2 c){ c = clamp(c, ivec2(0), uDims - 1); return texelFetch(uGrid, c, 0).r; }
+float h21(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x*p.y); }
+float band(float d, float w, float aa){ return 1.0 - smoothstep(w - aa, w + aa, d); }
+void main(){
+  vec2 fc = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
+  fc = (fc - uRes * 0.5) * (1.0 - uBeat * 0.035) + uRes * 0.5 + uShake; // punch-zoom + shake on the beat
+  vec2 g = fc / uCell;
+  ivec2 ci = ivec2(floor(g));
+  vec2 p = fract(g) - 0.5;
+  float aa = 1.2 / uCell;
+  float v = cellV(ci);
+  float h = h21(vec2(ci) + 0.37);
+
+  // soft light pooling under active clusters
+  vec2 gg = g - 0.5; ivec2 i0 = ivec2(floor(gg)); vec2 f = smoothstep(0.0, 1.0, fract(gg));
+  float sm = mix(mix(cellV(i0), cellV(i0 + ivec2(1,0)), f.x), mix(cellV(i0 + ivec2(0,1)), cellV(i0 + ivec2(1,1)), f.x), f.y);
+  vec2 sp = fc / uRes.y;
+  float drift = 0.5 + 0.5*sin(sp.x*2.3 + uTime*0.15) * sin(sp.y*1.7 - uTime*0.11);
+  vec3 col = mix(uBg, uHi, sm*0.26 + drift*0.05 + uBeat*0.32 + uLevel*0.14);
+
+  float sA = smoothstep(0.03, 0.30, v);   // outline ring
+  float sB = smoothstep(0.32, 0.58, v);   // white flower dot
+  float sC = smoothstep(0.70, 0.94, v);   // patterned tile
+
+  float r = length(p);
+  float ang = atan(p.y, p.x);
+  vec3 white = vec3(1.0);
+
+  // resting speck: the whole field shimmers with overall loudness
+  float speck = band(r, 0.035, aa);
+  col = mix(col, white, speck * (0.10 + uLevel*0.55 + uBeat*0.2) * (1.0 - sB));
+
+  // stage 1: thin ring
+  float ring = band(abs(r - 0.34), 0.022, aa);
+  col = mix(col, white, ring * (0.05 + sA*0.55) * (1.0 - sB));
+
+  // stage 2: scalloped white disc with a blue asterisk
+  float Rf = mix(0.16, 0.43, sB) * (1.0 + 0.07*cos(8.0*ang + h*6.28));
+  float disc = band(r, Rf, aa);
+  vec2 pr = p;
+  float dl = min(min(abs(pr.x), abs(pr.y)), abs(abs(pr.x) - abs(pr.y)) * 0.7071);
+  float spokes = band(dl, 0.028, aa) * step(0.07, r) * band(r, Rf*0.74, aa);
+  float flower = disc * (1.0 - spokes);
+  col = mix(col, white, flower * sB * (1.0 - sC));
+
+  // stage 3: square tile with a lattice pattern cut into it
+  vec2 q = abs(p);
+  float box = max(q.x, q.y);
+  float bs = mix(0.40, 0.495, sC);
+  float tile = band(box, bs, aa);
+  float xl = abs(q.x - q.y) * 0.7071;
+  float pat;
+  if (h < 0.34) {
+    pat = max(band(xl, 0.03, aa), band(abs(r - 0.25), 0.025, aa));
+  } else if (h < 0.67) {
+    pat = max(band(abs(q.x + q.y - 0.36), 0.026, aa), band(r, 0.06, aa));
+    pat = max(pat, band(abs(box - 0.43), 0.02, aa));
+  } else {
+    vec2 sub = fract(p*3.0 + 0.5) - 0.5;
+    pat = max(band(abs(length(sub) - 0.28), 0.06, aa*3.0), band(xl, 0.022, aa));
+  }
+  vec3 tileCol = mix(mix(uHi, white, 0.55), white, smoothstep(0.9, 1.0, v));
+  col = mix(col, tileCol, tile * sC);
+  col = mix(col, mix(uBg, uHi, 0.25), tile * sC * pat * (1.0 - 0.6*smoothstep(0.96, 1.0, v)));
+
+  // fine grain keeps the flat colour from banding
+  col += (h21(fc + fract(uTime*3.0)*91.0) - 0.5) * 0.012;
+  o = vec4(col, 1.0);
+}`;
+
+function compile(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+const prog = gl.createProgram();
+gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT)); gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG));
+gl.linkProgram(prog);
+if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+const U = {}; ['uGrid', 'uDims', 'uRes', 'uCell', 'uTime', 'uLevel', 'uBeat', 'uShake', 'uBg', 'uHi'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
+
+const gridTex = gl.createTexture();
+gl.bindTexture(gl.TEXTURE_2D, gridTex);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+
+/* ---------------- Cell field ---------------- */
+let W = 0, H = 0, cellPx = 22, COLS = 0, ROWS = 0, E, E2, D, bytes;
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(2, Math.floor(innerWidth * dpr)), h = Math.max(2, Math.floor(innerHeight * dpr));
+  if (w === W && h === H) return;
+  W = w; H = h; canvas.width = W; canvas.height = H;
+  const small = Math.min(innerWidth, innerHeight) < 700;
+  cellPx = SIZES[sizeIndex].px * (small ? 0.85 : 1) * dpr;
+  const cols = Math.ceil(W / cellPx) + 1, rows = Math.ceil(H / cellPx) + 1;
+  const oldE = E, oc = COLS, or = ROWS;
+  COLS = cols; ROWS = rows;
+  E = new Float32Array(COLS * ROWS); E2 = new Float32Array(COLS * ROWS); D = new Float32Array(COLS * ROWS); bytes = new Uint8Array(COLS * ROWS);
+  if (oldE) for (let y = 0; y < Math.min(or, ROWS); y++) for (let x = 0; x < Math.min(oc, COLS); x++) E[y * COLS + x] = D[y * COLS + x] = oldE[y * oc + x];
+  gl.bindTexture(gl.TEXTURE_2D, gridTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, COLS, ROWS, 0, gl.RED, gl.UNSIGNED_BYTE, bytes);
+}
+addEventListener('resize', resize);
+
+function hash3(x, y, z) {
+  let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(z | 0, 1274126177);
+  h = Math.imul(h ^ (h >>> 13), 1103515245); h ^= h >>> 16;
+  return (h >>> 0) / 4294967295;
+}
+const fade = t => t * t * (3 - 2 * t);
+function noise3(x, y, z) {
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+  const xf = fade(x - xi), yf = fade(y - yi), zf = fade(z - zi);
+  const l = (a, b, t) => a + (b - a) * t;
+  const c = (dx, dy, dz) => hash3(xi + dx, yi + dy, zi + dz);
+  return l(l(l(c(0,0,0), c(1,0,0), xf), l(c(0,1,0), c(1,1,0), xf), yf), l(l(c(0,0,1), c(1,0,1), xf), l(c(0,1,1), c(1,1,1), xf), yf), zf);
+}
+
+let zB = 0, zM = 100, seedShift = 0, idleBeatAt = 0;
+function burst(strength) {
+  // more, smaller, sparser clusters scattered across the grid
+  const n = 2 + Math.floor(strength * 4 + Math.random() * 2);
+  for (let k = 0; k < n; k++) {
+    const cx = Math.random() * COLS, cy = Math.random() * ROWS;
+    const rad = 0.8 + Math.random() * (1.2 + strength * 2.6);
+    const elong = 0.4 + Math.random() * 1.4;
+    for (let y = Math.floor(cy - rad - 1); y <= cy + rad + 1; y++) {
+      if (y < 0 || y >= ROWS) continue;
+      for (let x = Math.floor(cx - rad * elong - 1); x <= cx + rad * elong + 1; x++) {
+        if (x < 0 || x >= COLS) continue;
+        const dx = (x - cx) / elong, dy = y - cy;
+        if (dx * dx + dy * dy <= rad * rad && Math.random() < 0.8) {
+          const i = y * COLS + x; E[i] = Math.max(E[i], 0.45 + 0.55 * Math.random() * (0.5 + strength));
+        }
+      }
+    }
+  }
+  // loose single-pixel scatter on every hit
+  const lone = Math.floor((COLS * ROWS) * (0.001 + 0.003 * strength));
+  for (let k = 0; k < lone; k++) {
+    const i = Math.floor(Math.random() * COLS * ROWS);
+    E[i] = Math.max(E[i], 0.35 + Math.random() * 0.6);
+  }
+}
+/* Random motifs: short-lived moving shapes picked at random (kind, place, direction, speed, life).
+   They give the motion a loose structure without ever repeating a fixed pattern. */
+const motifs = [];
+const MOTIF_KINDS = ['ripple', 'sweep', 'walker', 'spiral', 'rain', 'walker'];
+function lit(x, y, v, prob) {
+  x = Math.round(x); y = Math.round(y);
+  if (x < 0 || y < 0 || x >= COLS || y >= ROWS || Math.random() > prob) return;
+  const i = y * COLS + x; if (v > E[i]) E[i] = v;
+}
+function spawnMotif(strength, forceKind) {
+  if (motifs.length >= 6) motifs.shift();
+  const big = Math.max(COLS, ROWS);
+  const kind = forceKind || MOTIF_KINDS[Math.floor(Math.random() * MOTIF_KINDS.length)];
+  const m = {
+    kind, age: 0, s: strength,
+    x: Math.random() * COLS, y: Math.random() * ROWS,
+    ang: Math.random() * Math.PI * 2,
+    speed: big * (0.12 + Math.random() * 0.3) * (0.6 + strength),
+    turn: (Math.random() - 0.5) * 5,
+    density: 0.35 + Math.random() * 0.5,
+    life: 0.8 + Math.random() * 1.8,
+    dir: Math.random() < 0.5 ? -1 : 1,
+  };
+  if (kind === 'sweep') { // enter from an edge and cross the grid
+    const dx = Math.cos(m.ang), dy = Math.sin(m.ang);
+    m.x = COLS / 2 - dx * big * 0.7; m.y = ROWS / 2 - dy * big * 0.7;
+    m.len = big * (0.15 + Math.random() * 0.5);
+    m.life = (big * 1.4) / m.speed;
+  } else if (kind === 'rain') {
+    m.drops = Array.from({ length: 4 + Math.floor(Math.random() * 8 * (0.5 + strength)) }, () => ({ x: Math.random() * COLS, y: Math.random() * ROWS, v: 0.6 + Math.random() * 0.8 }));
+    m.ang = Math.PI / 2 + (Math.random() - 0.5) * 1.4; // mostly downward, tilted at random
+  } else if (kind === 'walker') {
+    m.life = 1.5 + Math.random() * 2.5; m.speed *= 0.6;
+  } else if (kind === 'spiral') {
+    m.arms = 1 + Math.floor(Math.random() * 3); m.speed *= 0.5;
+  }
+  motifs.push(m);
+}
+function updateMotifs(mdt) {
+  if (mdt < 1e-4) return; // silence: hold still, don't redraw (avoids flicker)
+  for (let k = motifs.length - 1; k >= 0; k--) {
+    const m = motifs[k];
+    m.age += mdt;
+    const fadeV = Math.max(0, 1 - m.age / m.life);
+    if (fadeV <= 0) { motifs.splice(k, 1); continue; }
+    const v = (0.45 + 0.5 * m.s) * (0.4 + 0.6 * fadeV);
+    if (m.kind === 'ripple') {
+      const r = m.age * m.speed, wob = 0.6 + Math.random() * 0.8;
+      const steps = Math.max(8, Math.floor(r * 6.3));
+      for (let j = 0; j < steps; j++) {
+        const a = (j / steps) * Math.PI * 2;
+        const rr = r + (Math.random() - 0.5) * wob;
+        lit(m.x + Math.cos(a) * rr, m.y + Math.sin(a) * rr, v, m.density * fadeV);
+      }
+    } else if (m.kind === 'sweep') {
+      const dx = Math.cos(m.ang), dy = Math.sin(m.ang);
+      m.x += dx * m.speed * mdt; m.y += dy * m.speed * mdt;
+      for (let j = -m.len; j <= m.len; j += 0.8) {
+        const jag = (Math.random() - 0.5) * 2.2;
+        lit(m.x - dy * j + dx * jag, m.y + dx * j + dy * jag, v, m.density);
+      }
+    } else if (m.kind === 'walker') {
+      m.ang += (m.turn + (Math.random() - 0.5) * 9) * mdt;
+      if (Math.random() < mdt * 1.2) m.turn = (Math.random() - 0.5) * 6; // change its mind now and then
+      m.x += Math.cos(m.ang) * m.speed * mdt; m.y += Math.sin(m.ang) * m.speed * mdt;
+      if (m.x < 0 || m.x >= COLS) { m.ang = Math.PI - m.ang; m.x = Math.max(0, Math.min(COLS - 1, m.x)); }
+      if (m.y < 0 || m.y >= ROWS) { m.ang = -m.ang; m.y = Math.max(0, Math.min(ROWS - 1, m.y)); }
+      lit(m.x, m.y, Math.min(1, v + 0.2), 1);
+      lit(m.x + (Math.random() - 0.5) * 3, m.y + (Math.random() - 0.5) * 3, v * 0.8, 0.5);
+    } else if (m.kind === 'spiral') {
+      const r = m.age * m.speed;
+      for (let a = 0; a < m.arms; a++) {
+        const th = m.dir * m.age * 4 + a * (Math.PI * 2 / m.arms) + m.ang;
+        for (let q = 0; q < 3; q++) {
+          const rq = r - q * 0.7;
+          if (rq > 0) lit(m.x + Math.cos(th - m.dir * q * 0.15) * rq, m.y + Math.sin(th - m.dir * q * 0.15) * rq, v, m.density + 0.3);
+        }
+      }
+    } else if (m.kind === 'rain') {
+      const dx = Math.cos(m.ang), dy = Math.sin(m.ang);
+      for (const d of m.drops) {
+        d.x += dx * m.speed * d.v * mdt; d.y += dy * m.speed * d.v * mdt;
+        lit(d.x, d.y, v, 1); lit(d.x - dx, d.y - dy, v * 0.7, 0.7);
+      }
+    }
+  }
+}
+
+let prevBeatCount = 0, prevHitCount = 0;
+function stepField(dt, t) {
+  const live = !!mode;
+  let bass = smooth.bass, mid = smooth.mid, high = smooth.high, level = smooth.level;
+  if (!live) { // a calm, breathing field before music starts
+    level = 0.22 + 0.08 * Math.sin(t * 0.7); bass = 0.25 + 0.15 * Math.sin(t * 0.5); mid = 0.2; high = 0.12;
+    if (t > idleBeatAt) { idleBeatAt = t + 1.6 + Math.random() * 1.6; burst(0.25); seedShift += 0.35; if (Math.random() < 0.5) spawnMotif(0.2); }
+  } else if (beatCount !== prevBeatCount) {
+    prevBeatCount = beatCount; burst(Math.min(1.4, bass * 1.3 + 0.3)); seedShift += 1.1 + Math.random() * 0.8;
+    const s = Math.min(1, bass + 0.25);
+    if (bass > 0.55 || beat > 0.9 && Math.random() < 0.5) spawnMotif(Math.min(1, bass + 0.3), 'ripple'); // shockwave on strong kicks
+    spawnMotif(s); if (Math.random() < 0.15 + 0.2 * s) spawnMotif(s * 0.8);
+  }
+  if (live && hitCount !== prevHitCount) { // snare / hat: quick sparkle scatter, sometimes a small motif
+    prevHitCount = hitCount;
+    const nSp = Math.floor(COLS * ROWS * (0.0012 + 0.003 * high));
+    for (let k = 0; k < nSp; k++) { const i = Math.floor(Math.random() * COLS * ROWS); E[i] = Math.max(E[i], 0.55 + Math.random() * 0.45); }
+    if (Math.random() < 0.12) spawnMotif(0.35 + high * 0.4);
+  } else if (live && presence > 0.5 && Math.random() < dt * mid * 0.8) {
+    spawnMotif(0.3 + mid * 0.4); // melodic movement between beats
+  }
+  // while listening, all drift scales with how sure we are that music is playing (0 = hold still)
+  const p = live ? presence : 1;
+  zB += dt * (0.12 * p + level * 1.3 + beat * 1.5); zM += dt * (0.25 * p + mid * 2.0 + hit * 1.2);
+  // thresholds use capped values so loud passages hit hard but never wash out the whole screen
+  const bq = Math.min(1, bass), mq = Math.min(1, mid);
+  const thB = 0.86 - bq * 0.26 - beat * 0.2, thM = 0.90 - mq * 0.24 - hit * 0.1;
+  const ampB = 0.4 + 0.6 * Math.min(1, bass * 1.6 + beat * 0.6), ampM = 0.3 + 0.7 * Math.min(1, mid * 1.5 + hit * 0.3);
+  // faster fall-off so each hit reads as its own pulse instead of smearing into the next
+  const decay = Math.pow(0.8 - 0.14 * (1 - p), dt * 60), spread = 0.42 + Math.min(1, level) * 0.1 + beat * 0.2; // beats bloom outward briefly
+  const sparkP = (0.0008 * p + high * 0.004 + high * high * 0.012) * dt * 60;
+  const jit = 0.12 * p; // per-cell jitter breaks up smooth noise blobs
+  // motifs move faster with louder music and freeze in silence
+  if (live && p < 0.2) motifs.length = 0; // music stopped: drop moving shapes so the field settles
+  updateMotifs(p < 0.05 ? 0 : dt * p * (0.5 + level * 1.3 + beat * 0.6));
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS; x++) {
+      const i = y * COLS + x;
+      const jx = jit ? (Math.random() - 0.5) * jit : 0, jy = jit ? (Math.random() - 0.5) * jit : 0;
+      const nb = noise3((x + jx) * 0.2, (y + jy) * 0.2, zB + seedShift);
+      const nm = noise3((x - jy) * 0.42 + 40, (y + jx) * 0.42, zM);
+      let target = Math.max(
+        fade(Math.min(1, Math.max(0, (nb - thB) / 0.07))) * ampB,
+        fade(Math.min(1, Math.max(0, (nm - thM) / 0.05))) * ampM
+      );
+      let nmax = 0;
+      if (x > 0) nmax = E[i - 1]; if (x < COLS - 1 && E[i + 1] > nmax) nmax = E[i + 1];
+      if (y > 0 && E[i - COLS] > nmax) nmax = E[i - COLS]; if (y < ROWS - 1 && E[i + COLS] > nmax) nmax = E[i + COLS];
+      let e = Math.max(E[i] * decay, target, nmax * spread - 0.04);
+      if (Math.random() < sparkP) e = Math.max(e, 0.45 + Math.random() * 0.5 * (0.5 + high));
+      E2[i] = Math.min(1, e);
+    }
+  }
+  const tmp = E; E = E2; E2 = tmp;
+  const up = Math.min(1, dt * 35), down = Math.min(1, dt * (10 + 12 * (1 - (live ? presence : 1))));
+  for (let i = 0; i < E.length; i++) {
+    const d = D[i], e = E[i];
+    D[i] = d + (e - d) * (e > d ? up : down);
+    bytes[i] = D[i] * 255;
+  }
+}
+
+/* ---------------- Audio (shared with Afterglow) ---------------- */
+const SPEC_N = 256;
+const specBytes = new Uint8Array(SPEC_N);
+let actx = null, analyser = null, freq = null, wave = null;
+let srcNode = null, stream = null, audioEl = null, demo = null, mode = null;
+function ensureAudio() {
+  if (!actx) {
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    analyser = actx.createAnalyser();
+    analyser.fftSize = 2048;
+    analyser.smoothingTimeConstant = 0.35; // snappier transients so motion locks to the rhythm
+    analyser.minDecibels = -92;
+    analyser.maxDecibels = -18;
+    freq = new Uint8Array(analyser.frequencyBinCount);
+  }
+  if (actx.state === 'suspended') actx.resume();
+}
+function stopSource() {
+  if (srcNode) { try { srcNode.disconnect(); } catch (e) {} srcNode = null; }
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  if (audioEl) { audioEl.pause(); URL.revokeObjectURL(audioEl.src); audioEl = null; }
+  if (demo) { demo.stop(); demo = null; }
+  mode = null; setNow(''); markChips(); resetLyrics();
+}
+function markChips() {
+  ['mic', 'tab', 'file', 'demo'].forEach(k => document.getElementById('c-' + k).classList.toggle('on', mode === k));
+}
+function began(m, label) {
+  mode = m; markChips(); setNow(label); resetLyrics();
+  Object.assign(ID, { needs: true, nextAt: 0, fails: 0, musicSince: 0, quietSince: 0, limited: false, lastOk: 0 });
+  document.getElementById('intro').classList.add('gone');
+  peaks.fill(0); poke();
+  floorL.fill(0); floorAge = 0; gateOpen = false; gateHold = 0; presence = 0; onsetPrev = 0;
+  bassAvg = 0; bassVar = 0; hiAvg = 0; hiPrev = 0;
+  requestWake();
+}
+
+async function useMic() {
+  ensureAudio();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return toast('This browser view does not allow microphone access. Open the downloaded copy in Chrome, or play a file.');
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    stopSource(); stream = s;
+    srcNode = actx.createMediaStreamSource(s); srcNode.connect(analyser); srcNode.connect(ensureTap());
+    began('mic', '<b>Listening</b> · microphone');
+    LY.status = SR ? 'Listening for vocals · press N to name the song' : 'Press N to name the song for lyrics';
+    startSpeech();
+  } catch (e) {
+    toast('The microphone is blocked here. Open the offline copy of Pixel Bloom in Chrome to use your mic, or play a file instead.');
+  }
+}
+async function useTab() {
+  ensureAudio();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) return toast('Tab audio capture works in desktop Chrome and Edge. Try the microphone or a file instead.');
+  try {
+    const s = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    if (!s.getAudioTracks().length) { s.getTracks().forEach(t => t.stop()); return toast('No audio came through. Pick a browser tab and switch on “Share tab audio”.'); }
+    stopSource(); stream = s;
+    s.getAudioTracks()[0].addEventListener('ended', () => { if (stream === s) { stopSource(); toast('Tab sharing stopped.'); } });
+    srcNode = actx.createMediaStreamSource(new MediaStream(s.getAudioTracks())); srcNode.connect(analyser); srcNode.connect(ensureTap());
+    began('tab', '<b>Listening</b> · shared tab');
+    LY.status = 'Press N to name the song for lyrics';
+    startSpeech(); // note: speech recognition hears the microphone, not the tab
+  } catch (e) {
+    toast('Screen and tab capture is blocked here. Open the offline copy in Chrome to use tab audio, or play a file.');
+  }
+}
+function pickFile() { document.getElementById('file').click(); }
+function playFile(file) {
+  if (!file) return;
+  if (file.type && !file.type.startsWith('audio') && !file.type.startsWith('video')) return toast('That file is not audio. Try an MP3, WAV, FLAC or M4A.');
+  ensureAudio(); stopSource();
+  const el = new Audio(); el.src = URL.createObjectURL(file); el.loop = true; el.crossOrigin = 'anonymous';
+  audioEl = el; el._file = file;
+  srcNode = actx.createMediaElementSource(el); srcNode.connect(analyser); srcNode.connect(actx.destination); srcNode.connect(ensureTap());
+  el.play().then(() => {
+    const name = file.name.replace(/\.[^.]+$/, '');
+    began('file', '');
+    const now = document.getElementById('now'); now.textContent = '';
+    const b = document.createElement('b'); b.textContent = 'Playing'; now.append(b, ' · ' + name);
+    lyricsForFile(file);
+  }).catch(() => toast('This file could not be played. Try a different format.'));
+}
+function useDemo() { ensureAudio(); stopSource(); demo = makeDemo(); began('demo', '<b>Playing</b> · demo groove, 118 bpm'); setTimeout(() => { if (mode === 'demo') say('demo', null, true); }, 3500); }
+
+/* Built-in demo groove: A minor, Am F C G */
+function makeDemo() {
+  const ctx = actx, out = ctx.createGain(); out.gain.value = 0.5;
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
+  out.connect(comp); comp.connect(analyser); comp.connect(ctx.destination);
+  const delay = ctx.createDelay(1); const fbk = ctx.createGain(); const wet = ctx.createGain();
+  const bpm = 118, spb = 60 / bpm, s16 = spb / 4;
+  delay.delayTime.value = s16 * 3; fbk.gain.value = 0.38; wet.gain.value = 0.32;
+  delay.connect(fbk); fbk.connect(delay); delay.connect(wet); wet.connect(out);
+  const noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+  const nd = noise.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  const chords = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]];
+  const env = (g, t, a, peak, d) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); };
+  function kick(t) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(155, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.13); env(g, t, 0.003, 1.0, 0.38); o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.45); }
+  function noiseHit(t, type, f, q, peak, d, dest) { const s = ctx.createBufferSource(); s.buffer = noise; const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = ctx.createGain(); env(g, t, 0.002, peak, d); s.connect(fl); fl.connect(g); g.connect(dest || out); s.start(t, Math.random() * 0.5); s.stop(t + d + 0.05); }
+  function snare(t) { noiseHit(t, 'bandpass', 1900, 0.8, 0.5, 0.2); const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(210, t); o.frequency.exponentialRampToValueAtTime(140, t + 0.08); env(g, t, 0.002, 0.25, 0.1); o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.15); }
+  function hat(t, v) { noiseHit(t, 'highpass', 8500, 0.7, v, 0.045); }
+  function bass(t, m) { const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = 'sawtooth'; o.frequency.value = mtof(m); f.type = 'lowpass'; f.Q.value = 6; f.frequency.setValueAtTime(1100, t); f.frequency.exponentialRampToValueAtTime(220, t + 0.2); env(g, t, 0.005, 0.28, s16 * 1.7); o.connect(f); f.connect(g); g.connect(out); o.start(t); o.stop(t + s16 * 2); }
+  function pad(t, notes, dur) {
+    const f = ctx.createBiquadFilter(), g = ctx.createGain(); f.type = 'lowpass'; f.frequency.setValueAtTime(700, t); f.frequency.linearRampToValueAtTime(1800, t + dur * 0.6); f.frequency.linearRampToValueAtTime(900, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.05, t + 0.5); g.gain.setValueAtTime(0.05, t + dur - 0.3); g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.2);
+    f.connect(g); g.connect(out); g.connect(delay);
+    notes.forEach(n => [-7, 7].forEach(det => { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(n); o.detune.value = det; o.connect(f); o.start(t); o.stop(t + dur + 0.3); }));
+  }
+  function pluck(t, m, v) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.value = mtof(m); env(g, t, 0.003, v, 0.18); o.connect(g); g.connect(out); g.connect(delay); o.start(t); o.stop(t + 0.25); }
+  let step = 0, next = ctx.currentTime + 0.1, alive = true;
+  function schedule(st, t) {
+    const bar = Math.floor(st / 16), s = st % 16, ch = chords[bar % 4], phrase = bar % 16;
+    const breakdown = phrase >= 12 && phrase < 14, intro = bar < 2;
+    if (s === 0) pad(t, ch, s16 * 16);
+    if (!breakdown && !intro && s % 4 === 0) kick(t);
+    if (!breakdown && !intro && (s === 4 || s === 12)) snare(t);
+    if (!breakdown && s % 2 === 1) hat(t, s % 4 === 2 ? 0.14 : 0.09);
+    if (!breakdown && !intro && (s % 4 === 2 || s === 0 || s === 7 || s === 11)) bass(t, ch[0] - 24);
+    if (bar >= 1) pluck(t, ch[(st * 5) % 3] + 12 + (s >= 8 && bar % 2 ? 12 : 0), breakdown ? 0.07 : 0.045);
+    if (phrase === 13 && s >= 8) noiseHit(t, 'bandpass', 600 + (s - 8) * 700, 1.2, 0.06 + (s - 8) * 0.02, 0.1);
+  }
+  const timer = setInterval(() => { if (!alive) return; while (next < ctx.currentTime + 0.15) { schedule(step, next); next += s16; step++; } }, 25);
+  return { stop() { alive = false; clearInterval(timer); const t = ctx.currentTime; out.gain.setTargetAtTime(0, t, 0.05); setTimeout(() => { try { comp.disconnect(); } catch (e) {} }, 400); } };
+}
+
+/* Analysis */
+const bands = { bass: 0, mid: 0, high: 0, level: 0 };
+const smooth = { bass: 0, mid: 0, high: 0, level: 0 };
+const peaks = new Float32Array(4).fill(0.2);
+const specSmooth = new Float32Array(SPEC_N);
+let specPeak = 0.3, beat = 0, lastBeat = 0, bassAvg = 0, bassVar = 0, beatCount = 0;
+let gainK = 1;
+// noise gate / floor tracking (values in byte-spectrum units: 0.1 ≈ 7.4 dB)
+const floorL = new Float32Array(4);
+let floorAge = 0, gateOpen = false, gateHold = 0, presence = 0, onsetPrev = 0;
+const CALIBRATE_S = 1.0;   // listen to the room for this long after the mic starts
+const NOISE_MARGIN = 0.035; // ~3.3 dB above the floor before a band counts at all
+const GATE_OPEN = 0.07;     // overall level must rise ~6 dB above the room to count as music
+const GATE_CLOSE = 0.045;   // ...and stays "music" until it falls back within ~3.7 dB
+const MIN_LEVEL = 0.17;     // absolute floor: ignore anything quieter than this
+const PEAK_MIN = 0.16;      // excess (~15 dB) that maps to full motion; quieter sound moves less
+let hit = 0, lastHit = 0, hitCount = 0, hiAvg = 0, hiPrev = 0; // snare / hi-hat onsets
+function bandAvg(lo, hi) {
+  const hz = actx.sampleRate / analyser.fftSize;
+  let a = Math.max(1, Math.floor(lo / hz)), b = Math.min(freq.length - 1, Math.ceil(hi / hz)), s = 0;
+  for (let i = a; i <= b; i++) s += freq[i];
+  return s / ((b - a + 1) * 255);
+}
+function analyze(dt, t) {
+  const active = mode && analyser;
+  if (!active) {
+    // a slow idle breath so the screen is alive before music starts
+    const v = { bass: 0.18 + 0.12 * Math.sin(t * 0.9), mid: 0.2 + 0.1 * Math.sin(t * 0.53 + 1), high: 0.15 + 0.1 * Math.sin(t * 1.7), level: 0.25 };
+    for (const k in v) smooth[k] += (v[k] - smooth[k]) * Math.min(1, dt * 3);
+    for (let i = 0; i < SPEC_N; i++) {
+      const x = i / SPEC_N, target = 0.18 + 0.12 * Math.sin(x * 18 + t * 1.3) * Math.sin(x * 7 - t * 0.7) + 0.1 * Math.max(0, 1 - x * 3) * (1 + Math.sin(t * 2.0));
+      specSmooth[i] += (target - specSmooth[i]) * Math.min(1, dt * 4);
+      specBytes[i] = Math.max(0, Math.min(255, specSmooth[i] * 255));
+    }
+    beat *= Math.exp(-dt * 5);
+    return;
+  }
+  analyser.getByteFrequencyData(freq);
+  // byte spectrum is dB-scaled, so these values are "fraction of the 74 dB range" (0.1 ≈ 7.4 dB)
+  const raw = [bandAvg(25, 140), bandAvg(140, 2000), bandAvg(2000, 12000)];
+  raw[3] = raw[0] * 0.45 + raw[1] * 0.35 + raw[2] * 0.2;
+  const keys = ['bass', 'mid', 'high', 'level'];
+
+  // --- music gate: only react when the sound is clearly above the room's noise floor ---
+  const isMic = mode === 'mic';
+  if (!isMic) floorL.fill(0);
+  const sens = Math.max(0.4, gainK);
+  const exLevel = raw[3] - floorL[3];
+  const openAt = GATE_OPEN / sens, closeAt = GATE_CLOSE / sens;
+  const calibrating = isMic && floorAge < CALIBRATE_S;
+  const loudEnough = raw[3] > MIN_LEVEL / Math.sqrt(sens);
+  if (!calibrating && loudEnough && exLevel > (gateOpen ? closeAt : openAt)) { gateOpen = true; gateHold = t + 0.25; }
+  else if (t > gateHold) gateOpen = false;
+  presence += ((gateOpen ? 1 : 0) - presence) * Math.min(1, dt * (gateOpen ? 10 : 6));
+
+  // learn the noise floor (mic only): drop fast, rise slowly, almost freeze while music plays
+  if (isMic) {
+    for (let i = 0; i < 4; i++) {
+      const r = raw[i];
+      if (calibrating) floorL[i] = floorAge === 0 ? r : floorL[i] + (r - floorL[i]) * Math.min(1, dt * 4);
+      else if (r < floorL[i]) floorL[i] += (r - floorL[i]) * Math.min(1, dt * 2.5);
+      else floorL[i] += Math.min(r - floorL[i], dt * (gateOpen ? 0.0015 : 0.02));
+      floorL[i] = Math.min(floorL[i], 0.5);
+    }
+    floorAge += dt;
+  }
+
+  const ex = [0, 0, 0, 0];
+  for (let i = 0; i < 4; i++) {
+    ex[i] = Math.max(0, raw[i] - floorL[i] - (isMic ? NOISE_MARGIN : 0));
+    // loudness-aware gain: louder music fills the range, quiet sound stays small
+    peaks[i] = Math.max(ex[i], peaks[i] * Math.pow(0.8, dt));
+    const n = Math.min(1.8, (ex[i] / Math.max(peaks[i], PEAK_MIN)) * gainK * 1.7) * presence;
+    const shaped = Math.max(0, n); // linear: every bit of loudness shows
+    const k = keys[i], up = shaped > smooth[k];
+    smooth[k] += (shaped - smooth[k]) * Math.min(1, dt * (up ? 40 : (gateOpen ? 11 : 16))); // near-instant attack, quick release
+  }
+  // beat detection: onsets in the low end (with a little low-mid) above the floor, only while music is present
+  const e = ex[0] * 0.8 + ex[1] * 0.2;
+  bassAvg += (e - bassAvg) * Math.min(1, dt * 3);
+  bassVar += ((e - bassAvg) ** 2 - bassVar) * Math.min(1, dt * 3);
+  const thresh = bassAvg + Math.max(0.015, Math.sqrt(bassVar) * 0.8);
+  const rising = e - onsetPrev > 0.003;
+  onsetPrev = e;
+  if (gateOpen && presence > 0.4 && rising && e > thresh && e > 0.04 && t - lastBeat > 0.16) { beat = 1; lastBeat = t; beatCount++; }
+  beat *= Math.exp(-dt * 7);
+  // snare / hi-hat onsets from the mids and highs
+  const hv = ex[1] * 0.4 + ex[2] * 0.6;
+  hiAvg += (hv - hiAvg) * Math.min(1, dt * 4);
+  if (gateOpen && presence > 0.4 && hv - hiPrev > 0.008 && hv > hiAvg + 0.025 && t - lastHit > 0.08) { hit = 1; lastHit = t; hitCount++; }
+  hiPrev = hv;
+  hit *= Math.exp(-dt * 10);
+  // log-spaced spectrum for the halo
+  const hz = actx.sampleRate / analyser.fftSize, fMin = 32, fMax = 15000;
+  let frameMax = 0;
+  for (let i = 0; i < SPEC_N; i++) {
+    const f0 = fMin * Math.pow(fMax / fMin, i / SPEC_N), f1 = fMin * Math.pow(fMax / fMin, (i + 1) / SPEC_N);
+    const a = Math.floor(f0 / hz), b = Math.max(a, Math.floor(f1 / hz));
+    let m = 0; for (let j = a; j <= b && j < freq.length; j++) m = Math.max(m, freq[j]);
+    const v = (m / 255) * (0.75 + 0.6 * i / SPEC_N); // lift treble a little
+    frameMax = Math.max(frameMax, v);
+    const up = v > specSmooth[i];
+    specSmooth[i] += (v - specSmooth[i]) * Math.min(1, dt * (up ? 25 : 7));
+  }
+  specPeak = Math.max(frameMax, specPeak * Math.pow(0.85, dt));
+  const norm = presence * gainK / Math.max(specPeak, 0.25);
+  for (let i = 0; i < SPEC_N; i++) {
+    const nb = (specSmooth[Math.max(0, i - 1)] + specSmooth[i] * 2 + specSmooth[Math.min(SPEC_N - 1, i + 1)]) / 4;
+    specBytes[i] = Math.max(0, Math.min(255, Math.pow(nb * norm, 1.5) * 255));
+  }
+}
+
+
+/* ---------------- Lyrics ----------------
+   File: read the title/artist tags (or the filename), fetch time-synced lyrics from LRCLIB, follow the playhead.
+   Mic / Tab: the browser's speech recognition transcribes the vocals live; name the song (N) to load its lyrics,
+   and the heard words are matched against them to keep the lines in sync. */
+const lyEl = document.getElementById('lyrics');
+const lyMeta = document.getElementById('ly-meta'), lyPrev = document.getElementById('ly-prev');
+const lyCur = document.getElementById('ly-cur'), lyNext = document.getElementById('ly-next');
+const songBox = document.getElementById('songbox'), songQ = document.getElementById('song-q');
+const LY = { lines: [], synced: false, title: '', artist: '', t0: null, manualIdx: -1, snapIdx: -1, nudge: 0, heard: '', heardAt: 0, status: '', token: 0 };
+let lyricsOn = true;
+try { lyricsOn = localStorage.getItem('pixelbloom.lyrics') !== '0'; } catch (e) {}
+
+function resetLyrics() {
+  LY.token++; LY.lines = []; LY.synced = false; LY.title = LY.artist = ''; LY.t0 = null; LY.manualIdx = -1;
+  LY.heard = ''; LY.status = ''; stopSpeech(); updateLyrics(true);
+}
+function parseLRC(text) {
+  const out = [];
+  for (const raw of text.split(/\r?\n/)) {
+    const tags = [...raw.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];
+    if (!tags.length) continue;
+    const words = raw.replace(/\[[^\]]*\]/g, '').trim();
+    for (const m of tags) out.push({ t: parseInt(m[1], 10) * 60 + parseFloat(m[2]), text: words });
+  }
+  return out.sort((a, b) => a.t - b.t);
+}
+async function lrclibSearch(params) {
+  try {
+    const r = await fetch('https://lrclib.net/api/search?' + new URLSearchParams(params));
+    return r.ok ? await r.json() : [];
+  } catch (e) { return null; } // offline / blocked
+}
+async function fetchLyrics({ title, artist, q, duration }) {
+  const token = ++LY.token;
+  LY.status = 'Looking up lyrics…'; updateLyrics(true);
+  let list = title ? await lrclibSearch(artist ? { track_name: title, artist_name: artist } : { track_name: title }) : [];
+  if (list && !list.length) list = await lrclibSearch({ q: q || [artist, title].filter(Boolean).join(' ') });
+  if (token !== LY.token) return false;
+  if (list === null) { LY.status = 'Lyrics need an internet connection'; updateLyrics(true); return false; }
+  let best = null, bs = -1e9;
+  for (const it of list.slice(0, 25)) {
+    if (!it.syncedLyrics && !it.plainLyrics) continue;
+    let s = it.syncedLyrics ? 10 : 2;
+    if (duration && it.duration) s -= Math.min(7.5, Math.abs(it.duration - duration) * 0.8); // same cut of the song = right timings
+    if (s > bs) { bs = s; best = it; }
+  }
+  if (!best) {
+    LY.status = list.some(it => it.instrumental) ? 'Instrumental · no lyrics' : 'No lyrics found · press N to search';
+    if (Math.random() < 0.6) say('nolyrics');
+    updateLyrics(true); return false;
+  }
+  LY.title = best.trackName || title || q || ''; LY.artist = best.artistName || artist || '';
+  if (best.syncedLyrics) { LY.lines = parseLRC(best.syncedLyrics); LY.synced = LY.lines.length > 0; }
+  if (!LY.synced) LY.lines = (best.plainLyrics || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean).map(text => ({ t: null, text }));
+  LY.t0 = null; LY.manualIdx = -1; LY.status = '';
+  if (!sameSong(lastSongSaid, LY.title)) { lastSongSaid = LY.title; setTimeout(() => say('song', { title: LY.title.toLowerCase(), artist: (LY.artist || 'them').toLowerCase() }, true), 1200); }
+  updateLyrics(true);
+  return true;
+}
+
+/* ID3v2 title / artist (MP3). Other formats fall back to the filename. */
+function id3Text(b) {
+  const enc = b[0]; let d = b.subarray(1), label = 'utf-8';
+  if (enc === 0) label = 'latin1';
+  else if (enc === 1) { label = 'utf-16le'; if (d[0] === 0xFE && d[1] === 0xFF) { label = 'utf-16be'; d = d.subarray(2); } else if (d[0] === 0xFF && d[1] === 0xFE) d = d.subarray(2); }
+  else if (enc === 2) label = 'utf-16be';
+  return new TextDecoder(label).decode(d).split('\0')[0].trim();
+}
+async function readTags(file) {
+  try {
+    const buf = new Uint8Array(await file.slice(0, 512 * 1024).arrayBuffer());
+    if (buf[0] !== 0x49 || buf[1] !== 0x44 || buf[2] !== 0x33) return {};
+    const ver = buf[3], ss = i => ((buf[i] & 127) << 21) | ((buf[i + 1] & 127) << 14) | ((buf[i + 2] & 127) << 7) | (buf[i + 3] & 127);
+    const be = i => ((buf[i] << 24) | (buf[i + 1] << 16) | (buf[i + 2] << 8) | buf[i + 3]) >>> 0;
+    const end = Math.min(buf.length, 10 + ss(6));
+    let p = 10;
+    if (buf[5] & 0x40) p += ver === 4 ? ss(10) : 4 + be(10);
+    const tags = {};
+    while (p + 10 < end) {
+      const id = String.fromCharCode(buf[p], buf[p + 1], buf[p + 2], buf[p + 3]);
+      if (!/^[A-Z0-9]{4}$/.test(id)) break;
+      const size = ver === 4 ? ss(p + 4) : be(p + 4);
+      if (id === 'TIT2' || id === 'TPE1') tags[id] = id3Text(buf.subarray(p + 10, p + 10 + size));
+      p += 10 + size;
+    }
+    return { title: tags.TIT2, artist: tags.TPE1 };
+  } catch (e) { return {}; }
+}
+function cleanName(name) {
+  return name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ')
+    .replace(/[\(\[][^\)\]]*(official|video|audio|lyrics?|hd|hq|remaster|visuali[sz]er)[^\)\]]*[\)\]]/gi, '')
+    .replace(/^\s*\d{1,3}\s*[-.)]\s*/, '').replace(/\s+/g, ' ').trim();
+}
+async function lyricsForFile(file) {
+  if (!lyricsOn) return;
+  const tags = await readTags(file);
+  const duration = audioEl && isFinite(audioEl.duration) ? audioEl.duration : 0;
+  const base = cleanName(file.name);
+  if (tags.title) { if (await fetchLyrics({ title: tags.title, artist: tags.artist, duration })) return; }
+  const parts = base.split(/\s+[-–—]\s+/);
+  if (parts.length >= 2 && await fetchLyrics({ artist: parts[0], title: parts.slice(1).join(' - '), duration })) return;
+  if (await fetchLyrics({ q: base, duration })) return;
+  identifySong('file'); // tags and filename failed: listen to it instead
+}
+
+/* Live speech recognition (Chrome / Edge; audio goes to the browser's speech service) */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, recWanted = false, recFails = 0;
+function startSpeech() {
+  if (!SR || !lyricsOn || (mode !== 'mic' && mode !== 'tab')) return;
+  recWanted = true;
+  if (rec) return;
+  const r = new SR(); rec = r;
+  r.continuous = true; r.interimResults = true; r.lang = navigator.language || 'en-US';
+  r.onresult = e => {
+    recFails = 0;
+    let fin = '', interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const res = e.results[i];
+      if (res.isFinal) fin += res[0].transcript + ' '; else interim += res[0].transcript + ' ';
+    }
+    const txt = (fin + interim).trim();
+    if (txt) { LY.heard = txt.split(/\s+/).slice(-12).join(' '); LY.heardAt = performance.now() / 1000; }
+    if (interim.trim()) alignTo(interim, false); else if (fin) alignTo(fin, true);
+  };
+  r.onerror = e => {
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { recWanted = false; toast('Live lyric listening is blocked in this view. Open the file in Chrome or Edge, or press N to load lyrics by song name.'); }
+    else if (e.error === 'network' && ++recFails > 3) { recWanted = false; LY.status = 'Live lyrics need an internet connection'; }
+  };
+  r.onend = () => { if (rec === r) rec = null; if (recWanted) setTimeout(() => { if (recWanted && !rec) startSpeech(); }, 400); };
+  try { r.start(); } catch (e) { rec = null; }
+}
+function stopSpeech() { recWanted = false; if (rec) { const r = rec; rec = null; try { r.abort(); } catch (e) {} } }
+
+const words = s => s.toLowerCase().replace(/[^\p{L}\p{N}\s']/gu, ' ').split(/\s+/).filter(w => w.length > 1);
+/* Align the lyric clock to what was just heard. The key is WHERE in the line the last heard word sits:
+   by the time a phrase is recognised the singer is near its end, not its start. */
+const RECOG_LAG_INTERIM = 0.35, RECOG_LAG_FINAL = 0.9; // how far recognition trails the voice
+function alignTo(text, isFinal) {
+  if (!LY.lines.length || !text) return;
+  if (ID.lastOk && performance.now() / 1000 - ID.lastOk < 120 && LY.t0 !== null) return; // fresh recognition timecode beats speech guesses
+  const heard = words(text).slice(-8);
+  if (heard.length < 3) return;
+  const cur = currentIndex();
+  let best = -1, bs = 0, bestPos = -1, bestLen = 1;
+  for (let i = 0; i < LY.lines.length; i++) {
+    const w = words(LY.lines[i].text); if (w.length < 2) continue;
+    let m = 0; for (const x of heard) if (w.includes(x)) m++;
+    let s = m / Math.min(w.length, heard.length);
+    if (cur >= 0 && i - cur >= 0 && i - cur <= 3) s += 0.12; // prefer lines at or just ahead of where we are
+    if (m >= 2 && s > bs) {
+      bs = s; best = i; bestLen = w.length; bestPos = -1;
+      for (let h = heard.length - 1; h >= 0 && bestPos < 0; h--) bestPos = w.lastIndexOf(heard[h]);
+    }
+  }
+  if (best < 0 || bs < 0.6) return;
+  if (LY.synced) {
+    const L = LY.lines[best];
+    const nextT = best + 1 < LY.lines.length ? LY.lines[best + 1].t : L.t + 4;
+    const dur = Math.min(8, Math.max(0.8, nextT - L.t));
+    const frac = (Math.max(0, bestPos) + 1) / bestLen;            // how far into the line the singer is
+    const est = L.t + frac * dur * 0.9 + (isFinal ? RECOG_LAG_FINAL : RECOG_LAG_INTERIM);
+    const now = performance.now() / 1000;
+    if (LY.t0 === null) { LY.t0 = now - est; return; }
+    const diff = (now - LY.t0) - est;                              // + means our clock is ahead
+    if (Math.abs(diff) > 3) LY.t0 = now - est;                     // big jump: re-anchor
+    else if (Math.abs(diff) > 0.2) LY.t0 += diff * 0.5;            // small drift: ease toward it
+  } else LY.manualIdx = best;
+}
+function nudgeLyrics(d) {
+  LY.nudge = Math.round((LY.nudge + d) * 100) / 100;
+  toast(LY.nudge === 0 ? 'Lyrics timing reset' : 'Lyrics ' + Math.abs(LY.nudge).toFixed(2) + ' s ' + (LY.nudge > 0 ? 'earlier' : 'later') + '  ·  [ and ] to adjust, \\ to reset');
+}
+/* Timing: the playhead runs ahead of what you hear by the output latency, so subtract it;
+   then lead slightly so the line has risen into place right as the word is sung. */
+const LY_LEAD = 0.12, SNAP_WINDOW = 0.3;
+function outLatency() { return actx ? (actx.outputLatency || actx.baseLatency || 0) : 0; }
+function songTime() {
+  if (mode === 'file' && audioEl) return audioEl.currentTime - outLatency() + LY_LEAD + LY.nudge;
+  return LY.t0 === null ? null : performance.now() / 1000 - LY.t0 + LY_LEAD + LY.nudge;
+}
+function naturalIndex(t) {
+  let i = -1; for (let k = 0; k < LY.lines.length; k++) { if (LY.lines[k].t <= t) i = k; else break; }
+  return i;
+}
+let lyBeatSeen = 0;
+function currentIndex() {
+  const n = LY.lines.length; if (!n) return -1;
+  if (LY.synced) {
+    const t = songTime(); if (t === null) return -1;
+    const i = naturalIndex(t);
+    // beat snap: if a beat lands just before the next line is due, pop the line on that beat
+    if (beatCount !== lyBeatSeen) {
+      lyBeatSeen = beatCount;
+      const nx = i + 1;
+      if (nx < n && LY.lines[nx].t - t > 0 && LY.lines[nx].t - t <= SNAP_WINDOW) LY.snapIdx = nx;
+    }
+    if (LY.snapIdx > i && LY.snapIdx === i + 1 && LY.lines[LY.snapIdx].t - t <= SNAP_WINDOW) return LY.snapIdx;
+    LY.snapIdx = -1;
+    return i;
+  }
+  if (mode === 'file' && audioEl && audioEl.duration) return Math.min(n - 1, Math.floor(audioEl.currentTime / audioEl.duration * n));
+  return LY.manualIdx;
+}
+let lyKey = '';
+function updateLyrics(force) {
+  const show = lyricsOn && !!mode && mode !== 'demo';
+  lyEl.classList.toggle('off', !show);
+  if (!show && !force) return;
+  const now = performance.now() / 1000, recent = LY.heard && now - LY.heardAt < 6;
+  let meta = LY.status, prev = '', cur = '', next = '', heard = false;
+  if (LY.lines.length) {
+    meta = LY.artist ? LY.title + ' · ' + LY.artist : LY.title;
+    const i = currentIndex();
+    if (i >= 0) {
+      prev = i > 0 ? LY.lines[i - 1].text : ''; cur = LY.lines[i].text || '♪';
+      next = i + 1 < LY.lines.length ? LY.lines[i + 1].text : '';
+    } else if (songTime() === null || (!LY.synced && mode !== 'file')) {
+      meta += SR ? ' · listening to sync' : '';
+      if (recent) { cur = LY.heard; heard = true; } else next = LY.lines[0].text;
+    } else next = LY.lines[0].text; // intro, before the first line
+  } else if (recent) { cur = LY.heard; heard = true; meta = meta || 'Hearing · press N to name the song'; }
+  // the current line pulses with each beat
+  lyCur.style.scale = (cur && !heard) ? String(1 + beat * 0.045) : '';
+  const key = [meta, prev, cur, next, heard].join('|');
+  if (key === lyKey && !force) return;
+  const changed = cur !== lyCur.textContent;
+  // a forward step (old current becomes previous) gets the glide-up; anything else a simple fade-in
+  const stepUp = changed && !heard && cur && prev && prev === lyCur.textContent && !lyCur.classList.contains('heard');
+  let geo = null;
+  if (stepUp) {
+    const fs = el => parseFloat(getComputedStyle(el).fontSize) || 1;
+    geo = { curTop: lyCur.offsetTop, nextTop: lyNext.offsetTop, prevTop: lyPrev.offsetTop, curFs: fs(lyCur), smallFs: fs(lyPrev), oldPrev: lyPrev.textContent };
+  }
+  lyKey = key;
+  lyMeta.textContent = meta; lyPrev.textContent = prev; lyCur.textContent = cur; lyNext.textContent = next;
+  lyCur.classList.toggle('heard', heard);
+  const box = lyCur.parentElement;
+  box.classList.remove('shift'); lyCur.classList.remove('enter');
+  if (stepUp) {
+    box.style.setProperty('--dp', (geo.curTop - lyPrev.offsetTop) + 'px');
+    box.style.setProperty('--sp', (geo.curFs / geo.smallFs).toFixed(3));
+    box.style.setProperty('--dc', (geo.nextTop - lyCur.offsetTop) + 'px');
+    box.style.setProperty('--sc', (geo.smallFs / geo.curFs).toFixed(3));
+    if (geo.oldPrev) { // old previous line drifts up and fades out
+      const g = document.createElement('p');
+      g.className = 'ly-line ly-prev ly-ghost'; g.textContent = geo.oldPrev; g.style.top = geo.prevTop + 'px';
+      box.appendChild(g); g.addEventListener('animationend', () => g.remove());
+      setTimeout(() => g.remove(), 800);
+    }
+    void box.offsetWidth; box.classList.add('shift');
+  } else if (changed && cur && !heard) { void lyCur.offsetWidth; lyCur.classList.add('enter'); }
+  lyEl.classList.toggle('has', !!(cur || prev || next));
+}
+function setLyricsOn(v) {
+  lyricsOn = v;
+  document.getElementById('c-ly').classList.toggle('on', v);
+  try { localStorage.setItem('pixelbloom.lyrics', v ? '1' : '0'); } catch (e) {}
+  if (!v) stopSpeech();
+  else {
+    if (mode === 'mic' || mode === 'tab') startSpeech();
+    if (mode === 'file' && audioEl && audioEl._file && !LY.lines.length) lyricsForFile(audioEl._file);
+  }
+  updateLyrics(true);
+}
+function toggleSongBox(open) {
+  songBox.hidden = open === undefined ? !songBox.hidden : !open;
+  if (!songBox.hidden) { songQ.focus(); songQ.select(); }
+}
+songBox.addEventListener('submit', async e => {
+  e.preventDefault();
+  const q = songQ.value.trim();
+  ID.token = songKey.value.trim();
+  try { localStorage.setItem('pixelbloom.auddtoken', ID.token); } catch (e) {}
+  toggleSongBox(false);
+  if (!lyricsOn) setLyricsOn(true);
+  if (!q) { ID.fails = 0; identifySong('manual'); return; } // blank = listen and identify now
+  const parts = q.split(/\s+[-–—]\s+/);
+  const duration = mode === 'file' && audioEl && isFinite(audioEl.duration) ? audioEl.duration : 0;
+  const ok = parts.length >= 2 ? await fetchLyrics({ artist: parts[0], title: parts.slice(1).join(' - '), q, duration }) : await fetchLyrics({ q, duration });
+  if (ok && (mode === 'mic' || mode === 'tab')) startSpeech();
+});
+songQ.addEventListener('keydown', e => { if (e.key === 'Escape') toggleSongBox(false); });
+
+/* ---------------- Automatic song recognition ----------------
+   Records an 8 s clip of whatever is playing (mic, tab or file) and sends it to AudD. The reply gives the song AND
+   a timecode — where in the song that clip started — so the lyric clock jumps straight to the part playing now.
+   Runs when music starts, after a silence gap (likely a new song), and every few minutes to re-sync. */
+const songKey = document.getElementById('song-key');
+const ID = { busy: false, token: '', fails: 0, lastOk: 0, nextAt: 0, musicSince: 0, quietSince: 0, needs: true, limited: false };
+try { ID.token = localStorage.getItem('pixelbloom.auddtoken') || ''; songKey.value = ID.token; } catch (e) {}
+let tap = null;
+function ensureTap() { if (!tap) tap = actx.createMediaStreamDestination(); return tap; }
+function recordClip(ms) {
+  return new Promise(resolve => {
+    if (!tap || !window.MediaRecorder) return resolve(null);
+    let rec;
+    try {
+      const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'].find(t => MediaRecorder.isTypeSupported(t));
+      rec = new MediaRecorder(tap.stream, type ? { mimeType: type } : undefined);
+    } catch (e) { return resolve(null); }
+    const parts = [];
+    rec.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
+    rec.onstop = () => resolve(parts.length ? new Blob(parts, { type: rec.mimeType || 'audio/webm' }) : null);
+    rec.onerror = () => resolve(null);
+    rec.start();
+    setTimeout(() => { try { rec.stop(); } catch (e) { resolve(null); } }, ms);
+  });
+}
+const tcSec = tc => (tc || '').split(':').reduce((a, v) => a * 60 + (parseFloat(v) || 0), 0);
+const sameSong = (a, b) => a && b && a.toLowerCase().replace(/[^a-z0-9]/g, '') === b.toLowerCase().replace(/[^a-z0-9]/g, '');
+async function identifySong(reason) {
+  if (ID.busy || !mode || mode === 'demo' || !lyricsOn) return;
+  if (!window.MediaRecorder) { LY.status = 'Song recognition is not supported in this browser'; return; }
+  ID.busy = true;
+  const myMode = mode, token = LY.token;
+  if (!LY.lines.length) { LY.status = 'Identifying song…'; updateLyrics(true); }
+  const startedAt = performance.now() / 1000;
+  const blob = await recordClip(8000);
+  if (!blob || mode !== myMode) { ID.busy = false; return; }
+  let j = null;
+  try {
+    const fd = new FormData();
+    fd.append('file', blob, 'clip.webm'); fd.append('return', 'timecode');
+    if (ID.token) fd.append('api_token', ID.token);
+    const r = await fetch('https://api.audd.io/', { method: 'POST', body: fd });
+    j = await r.json();
+  } catch (e) { j = null; }
+  ID.busy = false;
+  if (mode !== myMode) return;
+  const now = performance.now() / 1000;
+  if (!j) { ID.fails++; ID.nextAt = now + 30; if (!LY.lines.length) LY.status = 'Song recognition needs an internet connection'; return; }
+  if (j.status === 'error') {
+    ID.limited = true; ID.nextAt = now + 600;
+    LY.status = LY.lines.length ? LY.status : 'Auto-detect limit reached · add an AudD token in Song (N)';
+    if (reason === 'manual' || ID.fails === 0) toast('Song recognition: ' + ((j.error && j.error.error_message) || 'request refused') + ' The free tier is limited — add an AudD token (audd.io) under Song (N).');
+    ID.fails++; return;
+  }
+  if (!j.result) {
+    ID.fails++; ID.nextAt = now + (ID.fails < 3 ? 20 : 90);
+    if (!LY.lines.length) LY.status = 'Couldn’t recognise this yet · retrying';
+    if (ID.fails === 2) say('unknown');
+    return;
+  }
+  ID.fails = 0; ID.lastOk = now; ID.needs = false; ID.nextAt = now + 180; // re-check every 3 minutes
+  const { artist, title, timecode } = j.result;
+  const songPos = tcSec(timecode); // position in the song where our clip began
+  if (!sameSong(LY.title, title) || !LY.lines.length) {
+    if (token !== LY.token && LY.lines.length && reason !== 'manual') { /* user loaded something meanwhile */ }
+    const ok = await fetchLyrics({ title, artist, q: artist + ' ' + title });
+    if (!ok) { LY.title = title; LY.artist = artist; LY.status = title + ' · ' + artist + ' · no lyrics found'; updateLyrics(true); }
+  }
+  if (mode !== 'file') LY.t0 = startedAt - songPos; // the lyric clock now matches the room / tab in real time
+  setNow('<b>' + (mode === 'file' ? 'Playing' : 'Listening') + '</b> · ');
+  nowEl.append(title + ' — ' + artist);
+  if (mode === 'mic' || mode === 'tab') startSpeech();
+  updateLyrics(true);
+}
+// decide when to (re)identify — called every frame, cheap
+function songWatch(t) {
+  if (!mode || mode === 'demo' || !lyricsOn || ID.busy) return;
+  if (mode === 'file') return; // files use tags/filename first; identifySong is called if that fails
+  const playing = presence > 0.6;
+  if (playing) { if (!ID.musicSince) ID.musicSince = t; if (ID.quietSince && t - ID.quietSince > 3) ID.needs = true; ID.quietSince = 0; }
+  else { if (!ID.quietSince) ID.quietSince = t; ID.musicSince = 0; }
+  if (!playing || t - ID.musicSince < 1.5) return; // wait until there's been music for a moment
+  if (ID.needs && t >= ID.nextAt) identifySong('auto');
+  else if (!ID.needs && t >= ID.nextAt && !ID.limited) identifySong('resync');
+}
+
+/* ---------------- Pixel brat (abstract) ----------------
+   A soft pixel blob — no face beyond two dot eyes, two stubby nubs, an antenna. Near-monochrome so the field stays the star.
+   Dancing is spring physics: every beat kicks the body (squash, stretch, lean, hop) and it wobbles back like jelly.
+   Idle: if nothing plays it stands, blinks and looks around; only after a long quiet spell does it doze off. */
+const bc = document.getElementById('brat'), bg2 = bc.getContext('2d');
+const spr = document.createElement('canvas'); spr.width = 32; spr.height = 36;
+const sil = document.createElement('canvas'); sil.width = 32; sil.height = 36;
+const sg = spr.getContext('2d'), lg = sil.getContext('2d');
+const BC = { body: '#eef1fa', shade: '#c3cbe3', dark: '#14162e', line: '#0a0b22', glow: '#ffffff' };
+const SLEEP_AFTER = 25; // seconds of silence before it falls asleep
+// springs: value, velocity, target
+const S = { sy: [1, 0, 1], sx: [1, 0, 1], lean: [0, 0, 0], hop: [0, 0, 0], ant: [0, 0, 0] };
+function spring(s, k, c, dt) {
+  for (let i = 0; i < 4; i++) { const h = dt / 4, a = -k * (s[0] - s[2]) - c * s[1]; s[1] += a * h; s[0] += s[1] * h; } // substeps keep it stable
+  if (!isFinite(s[0]) || !isFinite(s[1]) || Math.abs(s[0]) > 50) { s[0] = s[2]; s[1] = 0; }
+}
+let bState = 'sleep', bQuietFor = 99, bSeenBeat = 0, bSeenHit = 0, bAcc = 1, bArms = [0.3, 0.3], bArmT = [0.3, 0.3];
+let bLook = 0, bLookT = 0, bLookAt = 0, bBlinkAt = 2, bBlink = 0, bLastMove = 0, bLeanDir = 1;
+const zzz = []; let zzzNext = 0;
+
+function bPx(x, y, c) { sg.fillStyle = c; sg.fillRect(Math.round(x), Math.round(y), 1, 1); }
+function bLine(x0, y0, x1, y1, c) {
+  x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
+  const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+  let err = dx + dy;
+  for (;;) { bPx(x0, y0, c); if (x0 === x1 && y0 === y1) break; const e2 = 2 * err; if (e2 >= dy) { err += dy; x0 += sx; } if (e2 <= dx) { err += dx; y0 += sy; } }
+}
+function drawBrat(dt, t) {
+  dt = Math.max(0, Math.min(0.05, dt || 0));
+  const live = !!mode, pres = live ? presence : 0;
+  bQuietFor = pres < 0.15 ? bQuietFor + dt : 0;
+  const prev = bState;
+  if (pres > 0.45) bState = 'dance';
+  else if (bQuietFor > SLEEP_AFTER) bState = 'sleep';
+  else if (bState === 'dance' && bQuietFor > 0.6) bState = 'idle';
+  else if (bState === 'sleep') bState = 'idle'; // poked awake
+  bratTalk(prev, t);
+  if (prev === 'sleep' && bState === 'dance') { S.sy[1] += 6; S.hop[1] += 18; } // jolts awake
+  if (prev !== bState && bState === 'idle') bLookAt = t + 0.6;
+
+  if (bState === 'dance') {
+    const e = Math.min(1.3, smooth.level * 0.7 + smooth.bass * 0.6);
+    if (beatCount !== bSeenBeat) {
+      bSeenBeat = beatCount; bLastMove = t;
+      S.sy[1] -= 7 + 9 * e;                              // squash on the hit, springs back into a stretch
+      S.sx[1] += 4 + 6 * e;
+      if (Math.random() < 0.7) bLeanDir = -bLeanDir;
+      S.lean[1] += bLeanDir * (6 + 10 * e);               // throws its weight side to side
+      if (smooth.bass > 0.45 || Math.random() < 0.3) S.hop[1] += 10 + 22 * e;
+      S.ant[1] += (Math.random() - 0.5) * 30;
+      const r = () => (Math.random() < 0.5 ? 0.2 + Math.random() * 0.6 : 1.6 + Math.random() * 1.3);
+      bArmT = [r(), r()];
+    } else if (t - bLastMove > 0.7) { bLastMove = t; S.lean[1] += (Math.random() - 0.5) * 6 * (0.3 + e); bArmT = [0.4 + Math.random() * 2, 0.4 + Math.random() * 2]; }
+    if (hitCount !== bSeenHit) { bSeenHit = hitCount; S.ant[1] += (Math.random() - 0.5) * 18; S.sx[1] -= 1.5; }
+    S.sy[2] = 1 + smooth.level * 0.08; S.sx[2] = 1; S.lean[2] = Math.sin(t * 5) * 0.08 * e; S.hop[2] = 0; S.ant[2] = 0;
+  } else {
+    bSeenBeat = beatCount; bSeenHit = hitCount;
+    const sleeping = bState === 'sleep';
+    S.sy[2] = sleeping ? 0.74 + Math.sin(t * 1.5) * 0.03 : 1 + Math.sin(t * 2.2) * 0.015; // slow breathing
+    S.sx[2] = sleeping ? 1.14 : 1; S.lean[2] = sleeping ? 0.12 : 0; S.hop[2] = 0; S.ant[2] = sleeping ? 1.2 : 0;
+    bArmT = sleeping ? [0.15, 0.15] : [0.35, 0.35];
+    if (!sleeping && t > bLookAt) { bLookT = [-1, 0, 1][Math.floor(Math.random() * 3)]; bLookAt = t + 1 + Math.random() * 2.5; }
+  }
+  if (bState !== 'idle') bLookT = 0;
+  if (bState !== 'sleep' && t > bBlinkAt) { bBlink = 0.14; bBlinkAt = t + 2 + Math.random() * 3; }
+  bBlink = Math.max(0, bBlink - dt);
+  const stiff = bState === 'dance' ? 1 : 0.5;
+  spring(S.sy, 170 * stiff, 9, dt); spring(S.sx, 170 * stiff, 9, dt); spring(S.lean, 110 * stiff, 8, dt);
+  spring(S.hop, 260, 16, dt); spring(S.ant, 90, 5, dt);
+  if (S.hop[0] < 0) { S.hop[0] = 0; S.hop[1] = Math.abs(S.hop[1]) * 0.3; } // floor
+  for (let i = 0; i < 2; i++) bArms[i] += (bArmT[i] - bArms[i]) * Math.min(1, dt * 18);
+  bLook += (bLookT - bLook) * Math.min(1, dt * 8);
+
+  bAcc += dt; if (bAcc < 1 / 30) return; bAcc = 0;
+  sg.clearRect(0, 0, 32, 36);
+  const ground = 33, sy = Math.max(0.55, Math.min(1.45, S.sy[0])), sx = Math.max(0.7, Math.min(1.4, S.sx[0] * (2 - sy) * 0.5 + 0.5));
+  const rx = 8 * sx, ry = 9 * sy, lean = Math.max(-0.6, Math.min(0.6, S.lean[0]));
+  const hop = Math.min(5, S.hop[0] * 0.25);
+  const cy = ground - ry - hop, cx = 16;
+  // body: superellipse, sheared by lean (top moves, base stays planted); shaded on the lower left
+  for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
+    const v = (y + 0.5 - cy) / ry; if (Math.abs(v) > 1) continue;
+    const shear = lean * (cy + ry - y) * 0.45;
+    for (let x = 0; x < 32; x++) {
+      const u = (x + 0.5 - cx - shear) / rx;
+      if (Math.pow(Math.abs(u), 2.6) + Math.pow(Math.abs(v), 2.6) <= 1) {
+        const shadeIt = (u < -0.55 && v > -0.2) || v > 0.72;
+        bPx(x, y, shadeIt ? BC.shade : BC.body);
+      }
+    }
+  }
+  const topY = cy - ry, topX = cx + lean * (2 * ry) * 0.45;
+  // feet
+  const fy = Math.min(ground, Math.round(cy + ry)); // feet travel with the body when it hops
+  bPx(cx - 4, fy, BC.dark); bPx(cx - 3, fy, BC.dark); bPx(cx + 3, fy, BC.dark); bPx(cx + 4, fy, BC.dark);
+  // nubs (arms): 3px stubs from the sides, angle 0 = down, PI = up
+  const armY = cy + ry * 0.1, shearA = lean * (cy + ry - armY) * 0.45;
+  for (const [side, a] of [[-1, bArms[0]], [1, bArms[1]]]) {
+    const x0 = cx + shearA + side * (rx + 0.2), x1 = x0 + side * Math.sin(a) * 3, y1 = armY + Math.cos(a) * 3;
+    bLine(x0, armY, x1, y1, BC.body);
+  }
+  // antenna with a glowing tip that flares on the beat
+  const antA = S.ant[0] * 0.5 + lean * 1.2, ax = topX + Math.sin(antA) * 5, ay = topY - Math.cos(antA) * 5;
+  bLine(topX, topY, ax, ay, BC.shade);
+  bPx(ax, ay, BC.glow); if (beat > 0.4 && bState === 'dance') { bPx(ax - 1, ay, BC.glow); bPx(ax + 1, ay, BC.glow); bPx(ax, ay - 1, BC.glow); }
+  // eyes
+  const ey = cy - ry * 0.2, exOff = lean * (cy + ry - ey) * 0.45 + bLook * 1.5;
+  for (const side of [-1, 1]) {
+    const ex = cx + exOff + side * 3 - (side > 0 ? 1 : 0);
+    if (bState === 'sleep') { bPx(ex - 1, ey + 1, BC.dark); bPx(ex, ey + 1, BC.dark); }              // closed — lines
+    else if (bBlink > 0) { bPx(ex - 1, ey, BC.dark); bPx(ex, ey, BC.dark); }
+    else if (bState === 'dance' && beat > 0.6) { bPx(ex - 1, ey, BC.dark); bPx(ex, ey - 1, BC.dark); bPx(ex + 1, ey, BC.dark); } // ^ ^ on big hits
+    else { bPx(ex, ey, BC.dark); bPx(ex, ey + 1, BC.dark); }
+  }
+  // outline + ground shadow
+  lg.clearRect(0, 0, 32, 36); lg.globalCompositeOperation = 'source-over'; lg.drawImage(spr, 0, 0);
+  lg.globalCompositeOperation = 'source-in'; lg.fillStyle = BC.line; lg.fillRect(0, 0, 32, 36);
+  bg2.clearRect(0, 0, 32, 36);
+  const sw = Math.round(rx * 2 - hop * 1.2);
+  bg2.fillStyle = 'rgba(0,0,40,.35)'; bg2.fillRect(Math.round(16 - sw / 2), ground + 1, sw, 1);
+  for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) bg2.drawImage(sil, ox, oy);
+  bg2.drawImage(spr, 0, 0);
+  if (bState === 'sleep' && t > zzzNext) { zzz.push({ x: topX + 4, y: topY - 2, age: 0 }); zzzNext = t + 1.4; }
+  for (let i = zzz.length - 1; i >= 0; i--) {
+    const z = zzz[i]; z.age += (1 / 30) * (bState === 'sleep' ? 1 : 3);
+    if (z.age > 2.4) { zzz.splice(i, 1); continue; }
+    const zx = Math.round(z.x + z.age * 2 + Math.sin(z.age * 3)), zy = Math.round(z.y - z.age * 3.2);
+    bg2.globalAlpha = Math.max(0, 1 - z.age / 2.4); bg2.fillStyle = '#ffffff';
+    bg2.fillRect(zx, zy, 3, 1); bg2.fillRect(zx + 1, zy + 1, 1, 1); bg2.fillRect(zx, zy + 2, 3, 1);
+    bg2.globalAlpha = 1;
+  }
+}
+
+/* ---------------- Brat's mouth ----------------
+   Sarcastic, nonchalant, a little rude — but on your side. Excellent taste, and he knows it.
+   Speaks on events (wake, sleep, song recognised, poke…) and chatters now and then; never twice in a row the same line. */
+const QUIPS = {
+  wake: ['huh? oh. music. fine, i\'m up.', 'i was napping. but ok, this is worth it.', 'who put on the good stuff? ...you? huh.', 'five more minu— oh wait, this slaps.', 'rude awakening. good song though.'],
+  resume: ['finally. my nubs were getting bored.', 'ok ok, we\'re back.', 'there it is.', 'took you long enough.'],
+  dance: [
+    'don\'t look at me. look at the pixels.', 'i\'m not dancing. i\'m reacting rhythmically.', 'this slaps. don\'t tell anyone i said that.',
+    'my antenna only picks up bangers.', 'no legs. still out-dancing you.', 'volume up. trust me.', 'rating: 8/10. i\'m hard to impress.',
+    'i\'d skip the intro but i\'m polite.', 'no head, still bopping.', 'you can dance too, you know. i won\'t look. much.',
+    'this is going on my playlist. you\'re not.', 'decent choice. for a human.', 'the groove is acceptable.', 'i\'m vibing. professionally.',
+  ],
+  loud: ['that bass just rearranged my pixels.', 'the subwoofer and i are in a relationship now.', 'neighbors? not my problem.', 'BASS. ok i\'m awake awake.', 'my antenna is buzzing. good buzzing.'],
+  soft: ['a slow one. i\'ll allow feelings. briefly.', 'soft song. don\'t make it weird.', 'this is my staring-out-a-window song.', 'quiet ones hit different. shh.'],
+  stop: ['that\'s it? i was just getting into it.', 'silence. bold choice.', 'hello? the music? anyone?', 'cool. cool cool cool.'],
+  idle: ['i\'ll wait. i\'m great at waiting. (i\'m not.)', 'put something on. i\'m not picky. i\'m very picky.', 'the silence is deafening. literally.', 'i\'m just gonna stand here. awkwardly.', 'ok i\'ll pick then. ...no i won\'t. your turn.'],
+  sleep: ['wake me when it slaps.', 'nap time. don\'t play anything mid.', 'boring. goodnight.', 'zzz. (if it\'s good, wake me.)'],
+  song: ['oh, {title}? ok, you\'ve got taste.', '{artist}. respect. carry on.', '{title}. called it from the first beat. obviously.', 'ah, {artist}. finally, someone with ears.', '{title}? i had this on repeat before it was cool.', '{artist}? fine. you can stay.'],
+  nolyrics: ['no lyrics? good. less talking, more music.', 'instrumental. the words were in your heart all along. ew.'],
+  unknown: ['can\'t name it. so it\'s underground. nice.', 'no idea what this is. which means it\'s good.'],
+  demo: ['the demo track? cute. bring your own next time.', 'oh, the house song. classic. kinda.'],
+  poke: ['personal space, buddy.', 'boop me again and i\'m unionizing.', 'yes? i\'m busy. dancing. obviously.', 'careful. i bite. no teeth, but still.', 'hey. hi. what.', 'that tickles. stop. ...ok one more.', 'i\'m not a button.'],
+  marathon: ['we\'ve been at this a while. honestly? respect.', 'still going? you\'re alright, you know that?'],
+};
+const bubbleEl = document.getElementById('bubble'), bubbleTxt = bubbleEl.querySelector('span');
+const saidRecently = [];
+let lastSongSaid = '', sayUntil = 0, sayCooldown = 0, nextChatter = 0, typeTimer = 0, danceSince = 0, marathonSaid = false;
+function say(cat, vars, force) {
+  const now = performance.now() / 1000, list = QUIPS[cat];
+  if (!list || (!force && now < sayCooldown)) return false;
+  const fresh = list.filter(l => !saidRecently.includes(l));
+  const line = (fresh.length ? fresh : list)[Math.floor(Math.random() * (fresh.length || list.length))];
+  saidRecently.push(line); if (saidRecently.length > 12) saidRecently.shift();
+  const text = line.replace(/\{(\w+)\}/g, (_, k) => (vars && vars[k]) || 'this');
+  clearInterval(typeTimer);
+  bubbleTxt.textContent = ''; bubbleEl.classList.add('show');
+  let i = 0;
+  typeTimer = setInterval(() => { i += 1; bubbleTxt.textContent = text.slice(0, i); if (i >= text.length) clearInterval(typeTimer); }, 32);
+  const dur = Math.min(7, 2.4 + text.length * 0.07);
+  sayUntil = now + dur; sayCooldown = now + dur + 5;
+  nextChatter = Math.max(nextChatter, now + 15);
+  S.ant[1] += 8; // little antenna twitch when he talks
+  return true;
+}
+// called every frame from drawBrat with the state change; handles the chatter rhythm
+function bratTalk(prev, t) {
+  if (t > sayUntil && bubbleEl.classList.contains('show')) bubbleEl.classList.remove('show');
+  if (prev !== bState) {
+    if (prev === 'sleep' && bState === 'dance') say('wake', null, true);
+    else if (prev === 'idle' && bState === 'dance' && Math.random() < 0.4) say('resume');
+    else if (bState === 'sleep' && prev !== 'sleep' && mode) say('sleep', null, true);
+    else if (prev === 'dance' && bState === 'idle' && Math.random() < 0.35) setTimeout(() => { if (bState === 'idle') say('stop'); }, 1500);
+    if (bState === 'dance') { if (!danceSince) danceSince = t; } else if (bState === 'sleep') danceSince = 0;
+  }
+  if (t < nextChatter) return;
+  if (bState === 'dance') {
+    if (danceSince && t - danceSince > 600 && !marathonSaid) { marathonSaid = say('marathon'); return; }
+    const cat = smooth.bass > 0.8 && Math.random() < 0.6 ? 'loud' : (smooth.level < 0.35 && Math.random() < 0.6 ? 'soft' : 'dance');
+    if (say(cat)) nextChatter = t + 22 + Math.random() * 28;
+  } else if (bState === 'idle' && bQuietFor > 8) {
+    if (say('idle')) nextChatter = t + 30 + Math.random() * 30;
+  }
+}
+bc.addEventListener('click', () => { say('poke', null, true); S.hop[1] += 20; S.sy[1] -= 5; bQuietFor = Math.min(bQuietFor, SLEEP_AFTER - 8); });
+
+/* ---------------- Render loop ---------------- */
+let last = performance.now(), T = 0, shakeSeen = 0;
+const shakeV = [0, 0];
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(now) {
+  const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; // first rAF stamp can precede 'last'
+  T += dt * (mode ? presence : 1);
+  analyze(dt, now / 1000);
+  stepField(dt * (reduceMotion ? 0.5 : 1), now / 1000);
+  for (let i = 0; i < 6; i++) colNow[i] += (colTarget[i] - colNow[i]) * Math.min(1, dt * 2);
+
+  gl.viewport(0, 0, W, H);
+  gl.useProgram(prog);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, gridTex);
+  gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, COLS, ROWS, gl.RED, gl.UNSIGNED_BYTE, bytes);
+  gl.uniform1i(U.uGrid, 0);
+  gl.uniform2i(U.uDims, COLS, ROWS);
+  gl.uniform2f(U.uRes, W, H);
+  gl.uniform1f(U.uCell, cellPx);
+  gl.uniform1f(U.uTime, T);
+  gl.uniform1f(U.uLevel, mode ? smooth.level : 0.15);
+  gl.uniform1f(U.uBeat, beat);
+  if (beatCount !== shakeSeen) { shakeSeen = beatCount; const a = Math.random() * 6.283, m = cellPx * (0.25 + 0.5 * Math.min(1, smooth.bass)); shakeV[0] = Math.cos(a) * m; shakeV[1] = Math.sin(a) * m; }
+  const sk = reduceMotion ? 0 : beat * beat;
+  gl.uniform2f(U.uShake, shakeV[0] * sk, shakeV[1] * sk);
+  gl.uniform3f(U.uBg, colNow[0], colNow[1], colNow[2]);
+  gl.uniform3f(U.uHi, colNow[3], colNow[4], colNow[5]);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  if (!barEl.classList.contains('hidden-ui')) {
+    meters[0].style.height = (3 + 15 * Math.min(1, smooth.bass)) + 'px';
+    meters[1].style.height = (3 + 15 * Math.min(1, smooth.mid)) + 'px';
+    meters[2].style.height = (3 + 15 * Math.min(1, smooth.high)) + 'px';
+  }
+  updateLyrics();
+  drawBrat(dt, now / 1000);
+  songWatch(now / 1000);
+  requestAnimationFrame(frame);
+}
+
+/* ---------------- UI ---------------- */
+const barEl = document.getElementById('bar'), nowEl = document.getElementById('now');
+const meters = [0, 1, 2].map(i => document.getElementById('m' + i));
+let hideTimer = 0;
+function setNow(html) { nowEl.innerHTML = html; }
+function showUI() {
+  if (!mode) return;
+  barEl.classList.remove('hidden-ui'); nowEl.classList.remove('hidden-ui'); document.body.classList.remove('idle-ui');
+  clearTimeout(hideTimer); hideTimer = setTimeout(hideUI, 2800);
+}
+function hideUI() {
+  if (barEl.matches(':hover')) { hideTimer = setTimeout(hideUI, 1500); return; }
+  barEl.classList.add('hidden-ui'); nowEl.classList.add('hidden-ui'); document.body.classList.add('idle-ui');
+}
+function poke() { showUI(); }
+addEventListener('pointermove', poke);
+addEventListener('pointerdown', poke);
+let toastTimer = 0;
+function toast(msg) {
+  const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 6000);
+}
+function fullscreen() {
+  const d = document;
+  if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+  else {
+    const el = d.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!req) return toast('Fullscreen is not available in this view.');
+    try { const p = req.call(el); if (p && p.catch) p.catch(() => toast('Fullscreen is not available in this view.')); } catch (e) { toast('Fullscreen is not available in this view.'); }
+  }
+}
+let wakeLock = null;
+async function requestWake() { try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && mode) requestWake(); });
+
+const on = (id, fn) => document.getElementById(id).addEventListener('click', fn);
+on('b-mic', useMic); on('c-mic', useMic);
+on('b-tab', useTab); on('c-tab', useTab);
+on('b-file', pickFile); on('c-file', pickFile);
+on('b-demo', useDemo); on('c-demo', useDemo);
+on('c-pal', () => setColor(colIndex + 1));
+on('c-size', () => setSize(sizeIndex + 1));
+on('c-fs', fullscreen);
+on('c-ly', () => setLyricsOn(!lyricsOn));
+on('c-song', () => toggleSongBox());
+document.getElementById('file').addEventListener('change', e => { playFile(e.target.files[0]); e.target.value = ''; });
+document.getElementById('sens').addEventListener('input', e => { gainK = parseFloat(e.target.value); });
+addEventListener('dragover', e => { e.preventDefault(); });
+addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) playFile(f); });
+addEventListener('dblclick', e => { if (e.target === canvas) fullscreen(); });
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  const k = e.key.toLowerCase();
+  if (k === 'f') fullscreen();
+  else if (k === 'p' || k === 'arrowright') setColor(colIndex + 1);
+  else if (k === 'arrowleft') setColor(colIndex - 1);
+  else if (k === 's') setSize(sizeIndex + 1);
+  else if (k === 'h') hideUI();
+  else if (k === 'l') setLyricsOn(!lyricsOn);
+  else if (k === ']') nudgeLyrics(0.25);
+  else if (k === '[') nudgeLyrics(-0.25);
+  else if (k === '\\') { LY.nudge = 0; nudgeLyrics(0); }
+  else if (k === 'n') { e.preventDefault(); toggleSongBox(); }
+  else if (k === ' ' && audioEl) { e.preventDefault(); audioEl.paused ? audioEl.play() : audioEl.pause(); }
+  else return;
+  poke();
+});
+
+let savedCol = 0;
+try { savedCol = parseInt(localStorage.getItem('pixelbloom.col') || '0', 10) || 0; sizeIndex = parseInt(localStorage.getItem('pixelbloom.size') || '1', 10); if (!(sizeIndex >= 0 && sizeIndex < SIZES.length)) sizeIndex = 1; } catch (e) {}
+setColor(savedCol, true);
+document.getElementById('c-ly').classList.toggle('on', lyricsOn);
+document.getElementById('c-size').firstChild.nodeValue = SIZES[sizeIndex].name;
+resize();
+requestAnimationFrame(frame);
+})();
+</script>
