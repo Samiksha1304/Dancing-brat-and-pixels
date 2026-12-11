@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>Pixel Bloom</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -128,7 +129,7 @@ body.idle-ui { cursor: none; }
 /* Pixel brat: a tiny low-res canvas scaled up crisp, standing on the bottom edge; steps up when the control bar shows */
 #brat {
   position: fixed; z-index: 5; left: 50%; bottom: calc(6px + env(safe-area-inset-bottom, 0px));
-  width: clamp(96px, 13vw, 168px); aspect-ratio: 32 / 36; height: auto;
+  width: calc(var(--bw) * 1.25); aspect-ratio: 40 / 36; height: auto; /* 40px-wide sprite canvas: room for punches */
   image-rendering: pixelated; image-rendering: crisp-edges; pointer-events: none;
   transform: translateX(-50%); transition: transform .6s ease;
 }
@@ -160,6 +161,27 @@ body.idle-ui { cursor: none; }
 #bubble .caret { display: inline-block; width: 6px; height: 10px; background: var(--ink); vertical-align: -1px; margin-left: 2px; animation: caret .6s steps(1) infinite; }
 @keyframes caret { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { #bubble { transition: none; } }
+/* Hand gestures: a tiny pixelated, mirrored camera preview top-right with the current gesture underneath */
+#cam {
+  position: fixed; z-index: 6; right: max(20px, env(safe-area-inset-right, 0px)); top: calc(20px + env(safe-area-inset-top, 0px));
+  display: grid; gap: 10px; justify-items: end; pointer-events: none;
+}
+#cam-cv {
+  width: 128px; height: 96px; image-rendering: pixelated; display: block; background: var(--ink);
+  filter: grayscale(1) contrast(1.15) brightness(1.05); opacity: .85;
+  box-shadow: 0 -4px var(--ink), 0 4px var(--ink), -4px 0 var(--ink), 4px 0 var(--ink);
+}
+#cam.fired #cam-cv { filter: none; opacity: 1; box-shadow: 0 -4px #fff, 0 4px #fff, -4px 0 #fff, 4px 0 #fff; }
+#cam-lbl { font: 400 8px/1.4 "Press Start 2P", ui-monospace, monospace; color: #fff; text-shadow: 2px 2px 0 var(--ink); text-transform: lowercase; max-width: 160px; text-align: right; }
+#halt {
+  position: fixed; z-index: 6; left: 50%; top: calc(24px + env(safe-area-inset-top, 0px)); transform: translateX(-50%);
+  padding: 8px 12px; background: #fff; color: var(--ink); font: 400 10px/1.6 "Press Start 2P", ui-monospace, monospace; text-transform: lowercase;
+  white-space: nowrap; max-width: calc(100vw - 48px); overflow: hidden; text-overflow: ellipsis;
+  box-shadow: 0 -4px #fff, 0 4px #fff, -4px 0 #fff, 4px 0 #fff, 0 -8px var(--ink), 0 8px var(--ink), -8px 0 var(--ink), 8px 0 var(--ink),
+    -4px -4px var(--ink), 4px -4px var(--ink), -4px 4px var(--ink), 4px 4px var(--ink);
+  pointer-events: none;
+}
+@media (max-width: 640px) { #cam-cv { width: 96px; height: 72px; } }
 @media (max-width: 640px) { .sens, .chip .k, #bar .sep { display: none; } }
 </style>
 
@@ -208,10 +230,13 @@ body.idle-ui { cursor: none; }
   <span class="sep"></span>
   <button class="chip on" id="c-ly" type="button">Lyrics<span class="k">L</span></button>
   <button class="chip" id="c-song" type="button">Song<span class="k">N</span></button>
+  <button class="chip" id="c-hands" type="button">Hands<span class="k">G</span></button>
   <button class="chip" id="c-fs" type="button">Full<span class="k">F</span></button>
 </nav>
-<canvas id="brat" width="32" height="36" aria-label="Your dance buddy — click to poke" role="img"></canvas>
+<canvas id="brat" width="40" height="36" aria-label="Your dance buddy — click to poke" role="img"></canvas>
 <div id="bubble" role="status" aria-live="polite"><span></span><i class="caret"></i></div>
+<div id="cam" hidden><canvas id="cam-cv" width="48" height="36" aria-label="Camera preview for hand gestures"></canvas><div id="cam-lbl" aria-live="polite"></div></div>
+<div id="halt" hidden>■ stopped · thumbs up to play</div>
 <div id="toast" role="status" aria-live="polite"></div>
 <input id="file" type="file" accept="audio/*" hidden>
 
@@ -219,7 +244,10 @@ body.idle-ui { cursor: none; }
 (() => {
 'use strict';
 
+/* Each theme: bg (field), hi (glow pooling under active cells), and three accent inks a → b → c for the highlighted
+   pixels, blended per cell. tint 0 = classic white highlights, 1 = fully coloured highlights. */
 const COLORS = [
+  { name: 'Nebula',  bg: '#04040a', hi: '#1d1546', a: '#3b6dff', b: '#8a46ff', c: '#d158ff', tint: 1 },
   { name: 'Cobalt',  bg: '#0055ff', hi: '#5b9bff' },
   { name: 'Ultramarine', bg: '#1a2cff', hi: '#7c86ff' },
   { name: 'Violet',  bg: '#5a1dff', hi: '#a77bff' },
@@ -229,15 +257,19 @@ const COLORS = [
 ];
 const SIZES = [{ name: 'Fine', px: 15 }, { name: 'Medium', px: 22 }, { name: 'Bold', px: 32 }];
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
-const colNow = new Float32Array(6), colTarget = new Float32Array(6);
+// bg(3) hi(3) a(3) b(3) c(3) tint(1) — all eased together when switching themes
+const colNow = new Float32Array(16), colTarget = new Float32Array(16);
 let colIndex = 0, sizeIndex = 1;
 function setColor(i, instant) {
   colIndex = (i + COLORS.length) % COLORS.length;
-  colTarget.set(hex(COLORS[colIndex].bg), 0); colTarget.set(hex(COLORS[colIndex].hi), 3);
+  const C = COLORS[colIndex];
+  colTarget.set(hex(C.bg), 0); colTarget.set(hex(C.hi), 3);
+  colTarget.set(hex(C.a || '#ffffff'), 6); colTarget.set(hex(C.b || '#ffffff'), 9); colTarget.set(hex(C.c || '#ffffff'), 12);
+  colTarget[15] = C.tint || 0;
   if (instant) colNow.set(colTarget);
   document.getElementById('c-pal').firstChild.nodeValue = COLORS[colIndex].name;
   document.documentElement.style.setProperty('--field', COLORS[colIndex].bg);
-  try { localStorage.setItem('pixelbloom.col', String(colIndex)); } catch (e) {}
+  try { localStorage.setItem('pixelbloom.theme', String(colIndex)); } catch (e) {}
 }
 function setSize(i) {
   sizeIndex = (i + SIZES.length) % SIZES.length;
@@ -263,7 +295,8 @@ uniform ivec2 uDims;
 uniform vec2 uRes;
 uniform float uCell, uTime, uLevel, uBeat;
 uniform vec2 uShake;
-uniform vec3 uBg, uHi;
+uniform vec3 uBg, uHi, uInkA, uInkB, uInkC;
+uniform float uTint;
 float cellV(ivec2 c){ c = clamp(c, ivec2(0), uDims - 1); return texelFetch(uGrid, c, 0).r; }
 float h21(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x*p.y); }
 float band(float d, float w, float aa){ return 1.0 - smoothstep(w - aa, w + aa, d); }
@@ -291,14 +324,19 @@ void main(){
   float r = length(p);
   float ang = atan(p.y, p.x);
   vec3 white = vec3(1.0);
+  // highlight ink: per cell, blue → purple → violet, drifting slowly across the screen; white for classic themes
+  float ct = fract(h * 0.55 + sp.x * 0.22 - sp.y * 0.12 + uTime * 0.025);
+  ct = ct < 0.5 ? ct * 2.0 : (1.0 - ct) * 2.0;                       // ping-pong so a→b→c→b→a has no seam
+  vec3 inkCol = ct < 0.5 ? mix(uInkA, uInkB, ct * 2.0) : mix(uInkB, uInkC, ct * 2.0 - 1.0);
+  vec3 ink = mix(white, inkCol, uTint);
 
   // resting speck: the whole field shimmers with overall loudness
   float speck = band(r, 0.035, aa);
-  col = mix(col, white, speck * (0.10 + uLevel*0.55 + uBeat*0.2) * (1.0 - sB));
+  col = mix(col, ink, speck * (0.10 + uLevel*0.55 + uBeat*0.2) * (1.0 - sB));
 
   // stage 1: thin ring
   float ring = band(abs(r - 0.34), 0.022, aa);
-  col = mix(col, white, ring * (0.05 + sA*0.55) * (1.0 - sB));
+  col = mix(col, ink, ring * (0.05 + sA*0.55) * (1.0 - sB));
 
   // stage 2: scalloped white disc with a blue asterisk
   float Rf = mix(0.16, 0.43, sB) * (1.0 + 0.07*cos(8.0*ang + h*6.28));
@@ -307,7 +345,7 @@ void main(){
   float dl = min(min(abs(pr.x), abs(pr.y)), abs(abs(pr.x) - abs(pr.y)) * 0.7071);
   float spokes = band(dl, 0.028, aa) * step(0.07, r) * band(r, Rf*0.74, aa);
   float flower = disc * (1.0 - spokes);
-  col = mix(col, white, flower * sB * (1.0 - sC));
+  col = mix(col, mix(ink, white, 0.18 * uTint), flower * sB * (1.0 - sC)); // a touch of white keeps coloured flowers glowing
 
   // stage 3: square tile with a lattice pattern cut into it
   vec2 q = abs(p);
@@ -325,7 +363,7 @@ void main(){
     vec2 sub = fract(p*3.0 + 0.5) - 0.5;
     pat = max(band(abs(length(sub) - 0.28), 0.06, aa*3.0), band(xl, 0.022, aa));
   }
-  vec3 tileCol = mix(mix(uHi, white, 0.55), white, smoothstep(0.9, 1.0, v));
+  vec3 tileCol = mix(mix(uHi, ink, 0.6 + 0.3 * uTint), mix(white, ink, 0.55 * uTint), smoothstep(0.9, 1.0, v)); // hottest cells flare toward white
   col = mix(col, tileCol, tile * sC);
   col = mix(col, mix(uBg, uHi, 0.25), tile * sC * pat * (1.0 - 0.6*smoothstep(0.96, 1.0, v)));
 
@@ -339,7 +377,7 @@ const prog = gl.createProgram();
 gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT)); gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG));
 gl.linkProgram(prog);
 if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
-const U = {}; ['uGrid', 'uDims', 'uRes', 'uCell', 'uTime', 'uLevel', 'uBeat', 'uShake', 'uBg', 'uHi'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
+const U = {}; ['uGrid', 'uDims', 'uRes', 'uCell', 'uTime', 'uLevel', 'uBeat', 'uShake', 'uBg', 'uHi', 'uInkA', 'uInkB', 'uInkC', 'uTint'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
 
 const gridTex = gl.createTexture();
 gl.bindTexture(gl.TEXTURE_2D, gridTex);
@@ -587,6 +625,7 @@ function markChips() {
 }
 function began(m, label) {
   mode = m; markChips(); setNow(label); resetLyrics();
+  if (halted) { halted = false; haltEl.hidden = true; }
   Object.assign(ID, { needs: true, nextAt: 0, fails: 0, musicSince: 0, quietSince: 0, limited: false, lastOk: 0 });
   document.getElementById('intro').classList.add('gone');
   peaks.fill(0); poke();
@@ -696,12 +735,45 @@ let gainK = 1;
 const floorL = new Float32Array(4);
 let floorAge = 0, gateOpen = false, gateHold = 0, presence = 0, onsetPrev = 0;
 const CALIBRATE_S = 1.0;   // listen to the room for this long after the mic starts
-const NOISE_MARGIN = 0.035; // ~3.3 dB above the floor before a band counts at all
-const GATE_OPEN = 0.07;     // overall level must rise ~6 dB above the room to count as music
-const GATE_CLOSE = 0.045;   // ...and stays "music" until it falls back within ~3.7 dB
-const MIN_LEVEL = 0.17;     // absolute floor: ignore anything quieter than this
-const PEAK_MIN = 0.16;      // excess (~15 dB) that maps to full motion; quieter sound moves less
+const NOISE_MARGIN = 0.02;  // ~1.5 dB above the floor before a band counts at all
+const GATE_OPEN = 0.045;    // overall level must rise ~3.3 dB above the room — small sounds count
+const GATE_CLOSE = 0.03;    // ...and stays on until it falls back within ~2.2 dB
+const MIN_LEVEL = 0.12;     // absolute floor: ignore anything quieter than this
+const PEAK_MIN = 0.1;       // excess (~7 dB) already maps to full motion
 let hit = 0, lastHit = 0, hitCount = 0, hiAvg = 0, hiPrev = 0; // snare / hi-hat onsets
+/* ---- Music style guess → dance style ----
+   Not a true genre classifier: it reads tempo (from beat spacing), how punchy the kicks are, and bass vs treble balance.
+   chill  : slow / soft / few beats (ballads, ambient, lo-fi)  → slow swaying, floaty nubs, eyes closed in bliss
+   groove : mid-tempo, steady (pop, hip-hop, R&B, funk)       → head-nods, side steps, alternating nubs
+   hype   : fast + bass-heavy (EDM, house, dance)              → big squash-and-stretch jumps
+   rock   : driving + bright, less sub-bass (rock, metal, punk)→ headbanging, nubs up                          */
+const beatTimes = [];
+let punchAvg = 0.06, bassShare = 0.33, brightShare = 0.25;
+let danceStyle = 'groove', styleCand = 'groove', styleCandSince = 0, bpmEst = 0;
+function estimateBpm(t) {
+  const bt = beatTimes.filter(x => t - x < 8);
+  if (bt.length < 5) return 0;
+  const iv = []; for (let i = 1; i < bt.length; i++) iv.push(bt[i] - bt[i - 1]);
+  iv.sort((a, b) => a - b);
+  let bpm = 60 / iv[iv.length >> 1];
+  while (bpm < 70) bpm *= 2; while (bpm > 180) bpm /= 2;
+  return bpm;
+}
+function updateDanceStyle(t) {
+  if (!gateOpen || presence < 0.5) return;
+  bpmEst = estimateBpm(t);
+  const recentBeats = beatTimes.filter(x => t - x < 4).length;
+  let c;
+  if (recentBeats < 3 || (bpmEst && bpmEst < 88) || punchAvg < 0.035) c = 'chill';
+  else if (bpmEst >= 118 && bassShare > 0.36) c = 'hype';
+  else if (brightShare > 0.3 && bassShare < 0.36 && bpmEst >= 95) c = 'rock';
+  else c = 'groove';
+  if (c !== styleCand) { styleCand = c; styleCandSince = t; }
+  if (c !== danceStyle && t - styleCandSince > (danceStyle === 'chill' || c === 'chill' ? 2.5 : 4)) {
+    danceStyle = c;
+    if (typeof say === 'function' && Math.random() < 0.7) say('style_' + c);
+  }
+}
 function bandAvg(lo, hi) {
   const hz = actx.sampleRate / analyser.fftSize;
   let a = Math.max(1, Math.floor(lo / hz)), b = Math.min(freq.length - 1, Math.ceil(hi / hz)), s = 0;
@@ -722,6 +794,13 @@ function analyze(dt, t) {
     beat *= Math.exp(-dt * 5);
     return;
   }
+  if (halted) { // stopped by gesture: behave like silence, but don't let the noise floor learn from it
+    for (const k in smooth) smooth[k] *= Math.exp(-dt * 12);
+    presence += (0 - presence) * Math.min(1, dt * 8); gateOpen = false;
+    beat *= Math.exp(-dt * 6); hit *= Math.exp(-dt * 10);
+    for (let i = 0; i < SPEC_N; i++) { specSmooth[i] *= Math.exp(-dt * 8); specBytes[i] = specSmooth[i] * 255; }
+    return;
+  }
   analyser.getByteFrequencyData(freq);
   // byte spectrum is dB-scaled, so these values are "fraction of the 74 dB range" (0.1 ≈ 7.4 dB)
   const raw = [bandAvg(25, 140), bandAvg(140, 2000), bandAvg(2000, 12000)];
@@ -738,7 +817,7 @@ function analyze(dt, t) {
   const loudEnough = raw[3] > MIN_LEVEL / Math.sqrt(sens);
   if (!calibrating && loudEnough && exLevel > (gateOpen ? closeAt : openAt)) { gateOpen = true; gateHold = t + 0.25; }
   else if (t > gateHold) gateOpen = false;
-  presence += ((gateOpen ? 1 : 0) - presence) * Math.min(1, dt * (gateOpen ? 10 : 6));
+  presence += ((gateOpen ? 1 : 0) - presence) * Math.min(1, dt * (gateOpen ? 18 : 6));
 
   // learn the noise floor (mic only): drop fast, rise slowly, almost freeze while music plays
   if (isMic) {
@@ -758,7 +837,7 @@ function analyze(dt, t) {
     // loudness-aware gain: louder music fills the range, quiet sound stays small
     peaks[i] = Math.max(ex[i], peaks[i] * Math.pow(0.8, dt));
     const n = Math.min(1.8, (ex[i] / Math.max(peaks[i], PEAK_MIN)) * gainK * 1.7) * presence;
-    const shaped = Math.max(0, n); // linear: every bit of loudness shows
+    const shaped = Math.pow(Math.max(0, n), 0.75); // lifts the quiet end so small sounds show clearly
     const k = keys[i], up = shaped > smooth[k];
     smooth[k] += (shaped - smooth[k]) * Math.min(1, dt * (up ? 40 : (gateOpen ? 11 : 16))); // near-instant attack, quick release
   }
@@ -766,17 +845,26 @@ function analyze(dt, t) {
   const e = ex[0] * 0.8 + ex[1] * 0.2;
   bassAvg += (e - bassAvg) * Math.min(1, dt * 3);
   bassVar += ((e - bassAvg) ** 2 - bassVar) * Math.min(1, dt * 3);
-  const thresh = bassAvg + Math.max(0.015, Math.sqrt(bassVar) * 0.8);
+  const thresh = bassAvg + Math.max(0.01, Math.sqrt(bassVar) * 0.7);
   const rising = e - onsetPrev > 0.003;
   onsetPrev = e;
-  if (gateOpen && presence > 0.4 && rising && e > thresh && e > 0.04 && t - lastBeat > 0.16) { beat = 1; lastBeat = t; beatCount++; }
+  if (gateOpen && presence > 0.25 && rising && e > thresh && e > 0.022 && t - lastBeat > 0.15) {
+    beat = 1; lastBeat = t; beatCount++;
+    beatTimes.push(t); if (beatTimes.length > 24) beatTimes.shift();
+    punchAvg += ((e - bassAvg) - punchAvg) * 0.15; // how hard the kicks stand out from the bed of sound
+  }
   beat *= Math.exp(-dt * 7);
   // snare / hi-hat onsets from the mids and highs
   const hv = ex[1] * 0.4 + ex[2] * 0.6;
   hiAvg += (hv - hiAvg) * Math.min(1, dt * 4);
-  if (gateOpen && presence > 0.4 && hv - hiPrev > 0.008 && hv > hiAvg + 0.025 && t - lastHit > 0.08) { hit = 1; lastHit = t; hitCount++; }
+  if (gateOpen && presence > 0.25 && hv - hiPrev > 0.005 && hv > hiAvg + 0.014 && t - lastHit > 0.08) { hit = 1; lastHit = t; hitCount++; }
   hiPrev = hv;
   hit *= Math.exp(-dt * 10);
+  // spectral balance for the style guess (slow averages, so one loud hit doesn't flip it)
+  const tot = ex[0] + ex[1] + ex[2] + 1e-4;
+  bassShare += (ex[0] / tot - bassShare) * Math.min(1, dt * 0.5);
+  brightShare += (ex[2] / tot - brightShare) * Math.min(1, dt * 0.5);
+  updateDanceStyle(t);
   // log-spaced spectrum for the halo
   const hz = actx.sampleRate / analyser.fftSize, fMin = 32, fMax = 15000;
   let frameMax = 0;
@@ -807,8 +895,10 @@ const lyMeta = document.getElementById('ly-meta'), lyPrev = document.getElementB
 const lyCur = document.getElementById('ly-cur'), lyNext = document.getElementById('ly-next');
 const songBox = document.getElementById('songbox'), songQ = document.getElementById('song-q');
 const LY = { lines: [], synced: false, title: '', artist: '', t0: null, manualIdx: -1, snapIdx: -1, nudge: 0, heard: '', heardAt: 0, status: '', token: 0 };
+const LYRICS_FEATURE = false; // lyrics + song identification switched off for now — set true to bring them back
 let lyricsOn = true;
 try { lyricsOn = localStorage.getItem('pixelbloom.lyrics') !== '0'; } catch (e) {}
+if (!LYRICS_FEATURE) lyricsOn = false;
 
 function resetLyrics() {
   LY.token++; LY.lines = []; LY.synced = false; LY.title = LY.artist = ''; LY.t0 = null; LY.manualIdx = -1;
@@ -1053,6 +1143,7 @@ function updateLyrics(force) {
   lyEl.classList.toggle('has', !!(cur || prev || next));
 }
 function setLyricsOn(v) {
+  if (!LYRICS_FEATURE) v = false;
   lyricsOn = v;
   document.getElementById('c-ly').classList.toggle('on', v);
   try { localStorage.setItem('pixelbloom.lyrics', v ? '1' : '0'); } catch (e) {}
@@ -1158,7 +1249,7 @@ async function identifySong(reason) {
 }
 // decide when to (re)identify — called every frame, cheap
 function songWatch(t) {
-  if (!mode || mode === 'demo' || !lyricsOn || ID.busy) return;
+  if (!mode || mode === 'demo' || !lyricsOn || ID.busy || halted) return;
   if (mode === 'file') return; // files use tags/filename first; identifySong is called if that fails
   const playing = presence > 0.6;
   if (playing) { if (!ID.musicSince) ID.musicSince = t; if (ID.quietSince && t - ID.quietSince > 3) ID.needs = true; ID.quietSince = 0; }
@@ -1173,10 +1264,11 @@ function songWatch(t) {
    Dancing is spring physics: every beat kicks the body (squash, stretch, lean, hop) and it wobbles back like jelly.
    Idle: if nothing plays it stands, blinks and looks around; only after a long quiet spell does it doze off. */
 const bc = document.getElementById('brat'), bg2 = bc.getContext('2d');
-const spr = document.createElement('canvas'); spr.width = 32; spr.height = 36;
-const sil = document.createElement('canvas'); sil.width = 32; sil.height = 36;
+const spr = document.createElement('canvas'); spr.width = 40; spr.height = 36;
+const sil = document.createElement('canvas'); sil.width = 40; sil.height = 36;
 const sg = spr.getContext('2d'), lg = sil.getContext('2d');
-const BC = { body: '#eef1fa', shade: '#c3cbe3', dark: '#14162e', line: '#0a0b22', glow: '#ffffff' };
+const BC = { body: '#eef1fa', shade: '#c3cbe3', dark: '#14162e', line: '#0a0b22', glow: '#ffffff',
+  band: '#3d4380', cup: '#ffb3d1', cupHi: '#ffe3ee', cupDk: '#e889b0' }; // headphones: one soft pink accent
 const SLEEP_AFTER = 25; // seconds of silence before it falls asleep
 // springs: value, velocity, target
 const S = { sy: [1, 0, 1], sx: [1, 0, 1], lean: [0, 0, 0], hop: [0, 0, 0], ant: [0, 0, 0] };
@@ -1185,6 +1277,18 @@ function spring(s, k, c, dt) {
   if (!isFinite(s[0]) || !isFinite(s[1]) || Math.abs(s[0]) > 50) { s[0] = s[2]; s[1] = 0; }
 }
 let bState = 'sleep', bQuietFor = 99, bSeenBeat = 0, bSeenHit = 0, bAcc = 1, bArms = [0.3, 0.3], bArmT = [0.3, 0.3];
+const LISTEN_FOR = 1.8; // seconds he listens before he starts dancing
+/* One-off physical actions triggered by gestures. They override his pose for a moment, then hand back to the state machine.
+   lookup: crouch → big jump, both nubs up, eyes rolled up to the ceiling, antenna straight.
+   bump:   pulls a nub back → punches out toward the camera preview (top-right) → pixel impact burst → recoil. */
+let bAct = null;
+const bArmLen = [3, 3];
+function bratAct(type) {
+  bAct = { type, t0: performance.now() / 1000 };
+  bQuietFor = Math.min(bQuietFor, SLEEP_AFTER - 8); // an action wakes him up
+}
+let bListenAt = 0, bIdleAt = -99;
+let bGrooveStep = 0;
 let bLook = 0, bLookT = 0, bLookAt = 0, bBlinkAt = 2, bBlink = 0, bLastMove = 0, bLeanDir = 1;
 const zzz = []; let zzzNext = 0;
 
@@ -1200,29 +1304,75 @@ function drawBrat(dt, t) {
   const live = !!mode, pres = live ? presence : 0;
   bQuietFor = pres < 0.15 ? bQuietFor + dt : 0;
   const prev = bState;
-  if (pres > 0.45) bState = 'dance';
+  if (bState === 'listen') {
+    // perks up and listens first, then commits to dancing (or gives up if it was nothing)
+    const heardFor = t - bListenAt;
+    if (heardFor > LISTEN_FOR) bState = pres > 0.4 ? 'dance' : (pres < 0.12 ? 'idle' : 'listen');
+    if (bState === 'listen' && heardFor > LISTEN_FOR * 2.4) bState = pres > 0.2 ? 'dance' : 'idle';
+  } else if ((bState === 'sleep' || (bState === 'idle' && t - bIdleAt > 3)) && pres > 0.2) { bState = 'listen'; bListenAt = t; }
+  else if (pres > 0.45) bState = 'dance';
   else if (bQuietFor > SLEEP_AFTER) bState = 'sleep';
-  else if (bState === 'dance' && bQuietFor > 0.6) bState = 'idle';
+  else if (bState === 'dance' && bQuietFor > 1.2) bState = 'idle';
   else if (bState === 'sleep') bState = 'idle'; // poked awake
+  if (prev !== bState && bState === 'idle') bIdleAt = t;
   bratTalk(prev, t);
-  if (prev === 'sleep' && bState === 'dance') { S.sy[1] += 6; S.hop[1] += 18; } // jolts awake
+  if (prev === 'sleep' && bState === 'listen') { S.sy[1] += 6; S.hop[1] += 14; } // jolts awake, then listens
+  if (prev === 'listen' && bState === 'dance') { S.sy[1] -= 6; S.hop[1] += 22; }  // "oh this is good" — launches in
   if (prev !== bState && bState === 'idle') bLookAt = t + 0.6;
 
   if (bState === 'dance') {
     const e = Math.min(1.3, smooth.level * 0.7 + smooth.bass * 0.6);
-    if (beatCount !== bSeenBeat) {
-      bSeenBeat = beatCount; bLastMove = t;
-      S.sy[1] -= 7 + 9 * e;                              // squash on the hit, springs back into a stretch
-      S.sx[1] += 4 + 6 * e;
-      if (Math.random() < 0.7) bLeanDir = -bLeanDir;
-      S.lean[1] += bLeanDir * (6 + 10 * e);               // throws its weight side to side
-      if (smooth.bass > 0.45 || Math.random() < 0.3) S.hop[1] += 10 + 22 * e;
-      S.ant[1] += (Math.random() - 0.5) * 30;
-      const r = () => (Math.random() < 0.5 ? 0.2 + Math.random() * 0.6 : 1.6 + Math.random() * 1.3);
-      bArmT = [r(), r()];
-    } else if (t - bLastMove > 0.7) { bLastMove = t; S.lean[1] += (Math.random() - 0.5) * 6 * (0.3 + e); bArmT = [0.4 + Math.random() * 2, 0.4 + Math.random() * 2]; }
-    if (hitCount !== bSeenHit) { bSeenHit = hitCount; S.ant[1] += (Math.random() - 0.5) * 18; S.sx[1] -= 1.5; }
-    S.sy[2] = 1 + smooth.level * 0.08; S.sx[2] = 1; S.lean[2] = Math.sin(t * 5) * 0.08 * e; S.hop[2] = 0; S.ant[2] = 0;
+    const newBeat = beatCount !== bSeenBeat, newHit = hitCount !== bSeenHit;
+    bSeenBeat = beatCount; bSeenHit = hitCount;
+    const beatHz = (bpmEst || 90) / 60;
+    if (danceStyle === 'chill') {
+      // slow sway: one lean per two beats, floaty nubs in opposite phase, a soft bob — no jumping
+      const ph = t * Math.PI * beatHz * 0.5;
+      S.lean[2] = Math.sin(ph) * (0.22 + 0.08 * e);
+      S.sy[2] = 1 + Math.sin(ph * 2) * 0.025; S.sx[2] = 1; S.hop[2] = 0;
+      S.ant[2] = -Math.sin(ph - 0.6) * 0.5;                 // antenna trails the sway like a reed
+      bArmT = [0.9 + Math.sin(ph) * 0.6, 0.9 - Math.sin(ph) * 0.6];
+      if (newBeat) S.sy[1] -= 1.2;                          // the gentlest nod
+    } else if (danceStyle === 'groove') {
+      // head-nod on every beat, step side to side every other beat, nubs trade places
+      if (newBeat) {
+        bLastMove = t; bGrooveStep = (bGrooveStep + 1) % 4;
+        S.sy[1] -= 4 + 4 * e; S.sx[1] += 2;
+        if (bGrooveStep % 2 === 0) { bLeanDir = -bLeanDir; S.lean[1] += bLeanDir * (4 + 5 * e); }
+        if (smooth.bass > 0.7 && Math.random() < 0.35) S.hop[1] += 8 + 10 * e;
+        bArmT = bGrooveStep % 2 ? [2.3, 0.6] : [0.6, 2.3];
+        S.ant[1] += bLeanDir * 6;
+      }
+      S.sy[2] = 1 + smooth.level * 0.05; S.sx[2] = 1; S.lean[2] = bLeanDir * 0.1; S.hop[2] = 0; S.ant[2] = 0;
+    } else if (danceStyle === 'rock') {
+      // headbang: hard forward squash + antenna whip on every beat, nubs thrown up, shaking on hits
+      if (newBeat) { bLastMove = t; S.sy[1] -= 10 + 8 * e; S.ant[1] += (Math.random() < 0.5 ? -1 : 1) * 26; S.lean[1] += (Math.random() - 0.5) * 6; }
+      if (newHit) { S.sx[1] -= 2; bArmT = [2.5 + Math.random() * 0.5, 2.5 + Math.random() * 0.5]; }
+      if (t - bLastMove > 0.5) bArmT = [2.6, 2.6];
+      S.sy[2] = 0.97; S.sx[2] = 1.02; S.lean[2] = 0.06; S.hop[2] = 0; S.ant[2] = 0;
+    } else {
+      // hype: the full squash-and-stretch jumping fit
+      if (newBeat) {
+        bLastMove = t;
+        S.sy[1] -= 7 + 9 * e;                              // squash on the hit, springs back into a stretch
+        S.sx[1] += 4 + 6 * e;
+        if (Math.random() < 0.7) bLeanDir = -bLeanDir;
+        S.lean[1] += bLeanDir * (6 + 10 * e);               // throws its weight side to side
+        if (smooth.bass > 0.45 || Math.random() < 0.3) S.hop[1] += 10 + 22 * e;
+        S.ant[1] += (Math.random() - 0.5) * 30;
+        const r = () => (Math.random() < 0.5 ? 0.2 + Math.random() * 0.6 : 1.6 + Math.random() * 1.3);
+        bArmT = [r(), r()];
+      } else if (t - bLastMove > 0.7) { bLastMove = t; S.lean[1] += (Math.random() - 0.5) * 6 * (0.3 + e); bArmT = [0.4 + Math.random() * 2, 0.4 + Math.random() * 2]; }
+      if (newHit) { S.ant[1] += (Math.random() - 0.5) * 18; S.sx[1] -= 1.5; }
+      S.sy[2] = 1 + smooth.level * 0.08; S.sx[2] = 1; S.lean[2] = Math.sin(t * 5) * 0.08 * e; S.hop[2] = 0; S.ant[2] = 0;
+    }
+  } else if (bState === 'listen') {
+    // listening: stretches tall, tilts toward the sound, a nub up by his "ear", antenna quivering, eyes up and aside
+    if (beatCount !== bSeenBeat) { bSeenBeat = beatCount; S.sy[1] -= 2.5; S.ant[1] += 3; } // tiny nod on each beat
+    bSeenHit = hitCount;
+    S.sy[2] = 1.07 + smooth.level * 0.04; S.sx[2] = 0.95; S.lean[2] = 0.2; S.hop[2] = 0;
+    S.ant[2] = -0.45 + Math.sin(t * 19) * (0.08 + smooth.level * 0.15);
+    bArmT = [0.3, 2.55]; bLookT = 1;
   } else {
     bSeenBeat = beatCount; bSeenHit = hitCount;
     const sleeping = bState === 'sleep';
@@ -1231,27 +1381,57 @@ function drawBrat(dt, t) {
     bArmT = sleeping ? [0.15, 0.15] : [0.35, 0.35];
     if (!sleeping && t > bLookAt) { bLookT = [-1, 0, 1][Math.floor(Math.random() * 3)]; bLookAt = t + 1 + Math.random() * 2.5; }
   }
-  if (bState !== 'idle') bLookT = 0;
+  if (bState !== 'idle' && bState !== 'listen') bLookT = 0;
   if (bState !== 'sleep' && t > bBlinkAt) { bBlink = 0.14; bBlinkAt = t + 2 + Math.random() * 3; }
   bBlink = Math.max(0, bBlink - dt);
-  const stiff = bState === 'dance' ? 1 : 0.5;
+  let armLenT = [3, 3], fist = false, impact = 0, lookUp = false, jumpPx = 0;
+  if (bAct) {
+    const k = t - bAct.t0;
+    if (bAct.type === 'lookup') {
+      if (k > 2.4) bAct = null;
+      else {
+        if (k < 0.2) { S.sy[2] = 0.78; S.sx[2] = 1.1; }                          // crouch to load the jump
+        else {
+          if (!bAct.jumped) { bAct.jumped = true; S.sy[1] += 9; }               // launch
+          S.sy[2] = 1.08; S.sx[2] = 0.95;                                          // stretched tall, reaching up
+        }
+        S.lean[2] = 0; S.ant[2] = 0; bArmT = [2.75, 2.75]; armLenT = [5, 5]; bLookT = 0; lookUp = true;
+        if (k > 0.2 && k < 0.85) jumpPx = 7 * Math.sin(Math.PI * (k - 0.2) / 0.65); // a real jump arc, ~7px up (antenna stays on-canvas)
+      }
+    } else if (bAct.type === 'bump') {
+      if (k > 1.4) bAct = null;
+      else {
+        if (k < 0.28) { bArmT = [0.35, 0.5]; armLenT = [3, 2]; S.lean[2] = -0.22; S.sx[2] = 0.95; }   // wind up, lean back
+        else if (k < 0.85) {
+          if (!bAct.hitAt) { bAct.hitAt = t; S.lean[1] += 10; S.sx[1] += 7; S.hop[1] += 8; }        // punch!
+          bArmT = [0.35, 1.95]; armLenT = [3, 7]; S.lean[2] = 0.3; fist = true;
+        } else { bArmT = [0.35, 1.3]; armLenT = [3, 4]; fist = true; S.lean[2] = 0.05; }             // recoil
+        if (bAct && bAct.hitAt) impact = Math.max(0, 1 - (t - bAct.hitAt) / 0.4);
+      }
+    }
+  }
+  const stiff = bState === 'dance' ? (danceStyle === 'chill' ? 0.45 : 1) : (bState === 'listen' ? 0.8 : 0.5);
   spring(S.sy, 170 * stiff, 9, dt); spring(S.sx, 170 * stiff, 9, dt); spring(S.lean, 110 * stiff, 8, dt);
   spring(S.hop, 260, 16, dt); spring(S.ant, 90, 5, dt);
   if (S.hop[0] < 0) { S.hop[0] = 0; S.hop[1] = Math.abs(S.hop[1]) * 0.3; } // floor
-  for (let i = 0; i < 2; i++) bArms[i] += (bArmT[i] - bArms[i]) * Math.min(1, dt * 18);
+  for (let i = 0; i < 2; i++) {
+    bArms[i] += (bArmT[i] - bArms[i]) * Math.min(1, dt * (fist ? 30 : 18));
+    bArmLen[i] += (armLenT[i] - bArmLen[i]) * Math.min(1, dt * (fist ? 30 : 14));
+  }
   bLook += (bLookT - bLook) * Math.min(1, dt * 8);
 
   bAcc += dt; if (bAcc < 1 / 30) return; bAcc = 0;
-  sg.clearRect(0, 0, 32, 36);
+  sg.clearRect(0, 0, 40, 36);
   const ground = 33, sy = Math.max(0.55, Math.min(1.45, S.sy[0])), sx = Math.max(0.7, Math.min(1.4, S.sx[0] * (2 - sy) * 0.5 + 0.5));
   const rx = 8 * sx, ry = 9 * sy, lean = Math.max(-0.6, Math.min(0.6, S.lean[0]));
-  const hop = Math.min(5, S.hop[0] * 0.25);
-  const cy = ground - ry - hop, cx = 16;
+  let hop = Math.min(5, S.hop[0] * 0.25);
+  if (jumpPx > hop) hop = jumpPx;
+  const cy = ground - ry - hop, cx = 20;
   // body: superellipse, sheared by lean (top moves, base stays planted); shaded on the lower left
   for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
     const v = (y + 0.5 - cy) / ry; if (Math.abs(v) > 1) continue;
     const shear = lean * (cy + ry - y) * 0.45;
-    for (let x = 0; x < 32; x++) {
+    for (let x = 0; x < 40; x++) {
       const u = (x + 0.5 - cx - shear) / rx;
       if (Math.pow(Math.abs(u), 2.6) + Math.pow(Math.abs(v), 2.6) <= 1) {
         const shadeIt = (u < -0.55 && v > -0.2) || v > 0.72;
@@ -1265,29 +1445,76 @@ function drawBrat(dt, t) {
   bPx(cx - 4, fy, BC.dark); bPx(cx - 3, fy, BC.dark); bPx(cx + 3, fy, BC.dark); bPx(cx + 4, fy, BC.dark);
   // nubs (arms): 3px stubs from the sides, angle 0 = down, PI = up
   const armY = cy + ry * 0.1, shearA = lean * (cy + ry - armY) * 0.45;
-  for (const [side, a] of [[-1, bArms[0]], [1, bArms[1]]]) {
-    const x0 = cx + shearA + side * (rx + 0.2), x1 = x0 + side * Math.sin(a) * 3, y1 = armY + Math.cos(a) * 3;
+  for (const [i, side, a] of [[0, -1, bArms[0]], [1, 1, bArms[1]]]) {
+    const L = bArmLen[i];
+    const x0 = cx + shearA + side * (rx + 0.2), x1 = x0 + side * Math.sin(a) * L, y1 = armY + Math.cos(a) * L;
     bLine(x0, armY, x1, y1, BC.body);
+    if (fist && i === 1) {                                   // a chunky 2×2 fist with a knuckle line
+      const fx = Math.round(x1), fy2 = Math.round(y1);
+      bPx(fx, fy2 - 1, BC.body); bPx(fx + 1, fy2 - 1, BC.body); bPx(fx, fy2, BC.body); bPx(fx + 1, fy2, BC.body);
+      bPx(fx + 1, fy2 - 1, BC.shade);
+      if (impact > 0) {                                       // pixel "pow" burst flying out from the fist
+        const r = 2 + (1 - impact) * 3;
+        for (let d = 0; d < 8; d++) {
+          const ang = d * Math.PI / 4 - 0.6;
+          bPx(fx + 1 + Math.cos(ang) * r, fy2 - 1 + Math.sin(ang) * r, d % 2 ? BC.glow : BC.shade);
+        }
+      }
+    }
   }
   // antenna with a glowing tip that flares on the beat
   const antA = S.ant[0] * 0.5 + lean * 1.2, ax = topX + Math.sin(antA) * 5, ay = topY - Math.cos(antA) * 5;
   bLine(topX, topY, ax, ay, BC.shade);
   bPx(ax, ay, BC.glow); if (beat > 0.4 && bState === 'dance') { bPx(ax - 1, ay, BC.glow); bPx(ax + 1, ay, BC.glow); bPx(ax, ay - 1, BC.glow); }
+  // listening: pixel sound waves rolling in toward the raised nub, louder sound = brighter, wider arcs
+  if (bState === 'listen') {
+    const ox = cx + shearA + rx + 1, oy = armY - 4;
+    for (let k = 0; k < 2; k++) {
+      const ph = (t * 1.6 + k / 2) % 1, r = Math.round(8.5 - ph * 5); // two thin arcs rolling in toward him
+      if (r < 4) continue;
+      const col = ph > 0.6 ? BC.glow : BC.shade, span = 0.5 + smooth.level * 0.25;
+      for (let a = -span; a <= span + 1e-6; a += 1 / r) bPx(ox + Math.cos(a) * r, oy + Math.sin(a) * r, col);
+    }
+  }
+  // headphones: a band hugging the curve of his head from cup to cup, soft pink cups where ears would be
+  {
+    const cupY = cy - ry * 0.35;
+    for (let i = 0; i <= 80; i++) {                       // walk the head outline, 1px outside the body
+      const a = Math.PI * i / 80, c = Math.cos(a), sn = Math.sin(a);
+      const y = cy - (ry + 1) * Math.pow(sn, 2 / 2.6);
+      if (y > cupY - 2) continue;                         // stop where the cups begin
+      const x = cx + lean * (cy + ry - y) * 0.45 + Math.sign(c) * (rx + 1) * Math.pow(Math.abs(c), 2 / 2.6);
+      bPx(x, y, BC.band);
+    }
+    for (const side of [-1, 1]) {
+      const sh = lean * (cy + ry - cupY) * 0.45, x0 = Math.round(cx + sh + side * (rx - 0.5)) - 1; // 3px cup centred on the edge
+      for (let yy = 0; yy < 5; yy++) for (let xx = 0; xx < 3; xx++) {
+        if ((yy === 0 || yy === 4) && (side < 0 ? xx === 0 : xx === 2)) continue;  // rounded outer corners
+        bPx(x0 + xx, cupY - 2 + yy, BC.cup);
+      }
+      bPx(x0 + 1, cupY - 1, BC.cupHi);                    // little shine
+      bPx(x0 + (side < 0 ? 0 : 2), cupY + 1, BC.cupDk);
+    }
+  }
   // eyes
-  const ey = cy - ry * 0.2, exOff = lean * (cy + ry - ey) * 0.45 + bLook * 1.5;
+  const ey = cy - ry * 0.2 - (bState === 'listen' ? 1 : 0) - (lookUp ? 2 : 0), exOff = lean * (cy + ry - ey) * 0.45 + bLook * 1.5;
   for (const side of [-1, 1]) {
     const ex = cx + exOff + side * 3 - (side > 0 ? 1 : 0);
     if (bState === 'sleep') { bPx(ex - 1, ey + 1, BC.dark); bPx(ex, ey + 1, BC.dark); }              // closed — lines
+    else if (lookUp) { bPx(ex, ey, BC.dark); bPx(ex, ey - 1, BC.dark); }                             // pupils up at the ceiling
+    else if (fist) { bPx(ex - 1, ey, BC.dark); bPx(ex, ey, BC.dark); }                                // determined squint
     else if (bBlink > 0) { bPx(ex - 1, ey, BC.dark); bPx(ex, ey, BC.dark); }
+    else if (bState === 'dance' && danceStyle === 'chill') { bPx(ex - 1, ey, BC.dark); bPx(ex, ey - 1, BC.dark); bPx(ex + 1, ey, BC.dark); } // content ^ ^
+    else if (bState === 'dance' && danceStyle === 'rock' && beat > 0.4) { bPx(ex - 1, ey, BC.dark); bPx(ex, ey, BC.dark); bPx(ex + 1, ey, BC.dark); } // eyes squeezed shut mid-bang
     else if (bState === 'dance' && beat > 0.6) { bPx(ex - 1, ey, BC.dark); bPx(ex, ey - 1, BC.dark); bPx(ex + 1, ey, BC.dark); } // ^ ^ on big hits
     else { bPx(ex, ey, BC.dark); bPx(ex, ey + 1, BC.dark); }
   }
   // outline + ground shadow
-  lg.clearRect(0, 0, 32, 36); lg.globalCompositeOperation = 'source-over'; lg.drawImage(spr, 0, 0);
-  lg.globalCompositeOperation = 'source-in'; lg.fillStyle = BC.line; lg.fillRect(0, 0, 32, 36);
-  bg2.clearRect(0, 0, 32, 36);
+  lg.clearRect(0, 0, 40, 36); lg.globalCompositeOperation = 'source-over'; lg.drawImage(spr, 0, 0);
+  lg.globalCompositeOperation = 'source-in'; lg.fillStyle = BC.line; lg.fillRect(0, 0, 40, 36);
+  bg2.clearRect(0, 0, 40, 36);
   const sw = Math.round(rx * 2 - hop * 1.2);
-  bg2.fillStyle = 'rgba(0,0,40,.35)'; bg2.fillRect(Math.round(16 - sw / 2), ground + 1, sw, 1);
+  bg2.fillStyle = 'rgba(0,0,40,.35)'; bg2.fillRect(Math.round(20 - sw / 2), ground + 1, sw, 1);
   for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) bg2.drawImage(sil, ox, oy);
   bg2.drawImage(spr, 0, 0);
   if (bState === 'sleep' && t > zzzNext) { zzz.push({ x: topX + 4, y: topY - 2, age: 0 }); zzzNext = t + 1.4; }
@@ -1306,6 +1533,18 @@ function drawBrat(dt, t) {
    Speaks on events (wake, sleep, song recognised, poke…) and chatters now and then; never twice in a row the same line. */
 const QUIPS = {
   wake: ['huh? oh. music. fine, i\'m up.', 'i was napping. but ok, this is worth it.', 'who put on the good stuff? ...you? huh.', 'five more minu— oh wait, this slaps.', 'rude awakening. good song though.'],
+  listen: ['shh. listening.', 'hold on. analyzing.', 'wait wait. what is this.', 'hmm. let me hear this.', 'ooh. ok. wait for it...', 'is that... yeah. it is.'],
+  halt: ['ok ok. stopping. dramatic much?', 'fine. silence. my favourite. (it\'s not.)', 'talk to the hand? rude. but ok.', 'paused. i\'ll just stand here then.'],
+  unhalt: ['finally. thumbs up received.', 'we\'re back. good call.', 'yes. this. continue.'],
+  peace: ['peace. new colours. very artsy.', 'ooh, fresh paint.', 'peace sign? ok, hippie.'],
+  rock: ['ROCK ON. ok that was fun.', 'yeah! ...don\'t tell anyone i got excited.', 'horns up. respect.'],
+  fist: ['fist bump. *bumps with nub*', 'pow. we\'re friends now. ugh.', 'respect, buddy.'],
+  boo: ['thumbs down? to MY vibes? wow.', 'rude. accurate maybe, but rude.', 'noted. ignored, but noted.'],
+  up: ['what? up there? nothing\'s up there.', 'yes, the ceiling. very nice.', 'pointing is rude. i love it.'],
+  style_chill: ['slow one. swaying responsibly.', 'ballad mode. eyes closed. feelings: on.', 'lo-fi energy. i\'m basically a candle now.'],
+  style_groove: ['ok this groove is sneaky good.', 'nodding. involuntarily.', 'smooth. like me. mostly.'],
+  style_hype: ['oh it\'s a BANGER banger.', 'full send. hold my antenna.', 'tempo went up. so did i.'],
+  style_rock: ['headbang time. don\'t try this at home.', 'guitars? say less.', 'i don\'t have a neck and i\'m still headbanging.'],
   resume: ['finally. my nubs were getting bored.', 'ok ok, we\'re back.', 'there it is.', 'took you long enough.'],
   dance: [
     'don\'t look at me. look at the pixels.', 'i\'m not dancing. i\'m reacting rhythmically.', 'this slaps. don\'t tell anyone i said that.',
@@ -1349,7 +1588,8 @@ function say(cat, vars, force) {
 function bratTalk(prev, t) {
   if (t > sayUntil && bubbleEl.classList.contains('show')) bubbleEl.classList.remove('show');
   if (prev !== bState) {
-    if (prev === 'sleep' && bState === 'dance') say('wake', null, true);
+    if (prev === 'sleep' && bState === 'listen') say('wake', null, true);
+    else if (prev === 'idle' && bState === 'listen' && Math.random() < 0.7) say('listen', null, true);
     else if (prev === 'idle' && bState === 'dance' && Math.random() < 0.4) say('resume');
     else if (bState === 'sleep' && prev !== 'sleep' && mode) say('sleep', null, true);
     else if (prev === 'dance' && bState === 'idle' && Math.random() < 0.35) setTimeout(() => { if (bState === 'idle') say('stop'); }, 1500);
@@ -1366,6 +1606,96 @@ function bratTalk(prev, t) {
 }
 bc.addEventListener('click', () => { say('poke', null, true); S.hop[1] += 20; S.sy[1] -= 5; bQuietFor = Math.min(bQuietFor, SLEEP_AFTER - 8); });
 
+/* ---------------- Hand gestures ----------------
+   Webcam + MediaPipe Gesture Recognizer, all on-device (frames never leave the browser; only the library and model
+   are downloaded). A gesture has to be held ~0.4 s to count, then cools down so it doesn't repeat.
+   open palm = stop · thumbs up = play · victory = new colours · rock on = hype · fist = fist bump
+   thumbs down = he takes offence · point up = he looks up */
+const MP_VER = '0.10.14';
+const MP_BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@' + MP_VER;
+const MP_MODEL = 'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task';
+const camEl = document.getElementById('cam'), camCv = document.getElementById('cam-cv'), camLbl = document.getElementById('cam-lbl');
+const camCtx = camCv.getContext('2d'), haltEl = document.getElementById('halt');
+let halted = false;
+const HG = { on: false, loading: false, rec: null, video: null, stream: null, last: 'None', streak: 0, fired: {}, lastRun: 0, flashUntil: 0 };
+const GESTURES = {
+  Open_Palm:   { label: 'palm · stop',         act: () => haltAll(true) },
+  Thumb_Up:    { label: 'thumbs up · play',    act: () => haltAll(false) },
+  Victory:     { label: 'peace · new colours', act: () => { setColor(colIndex + 1); say('peace', null, true); } },
+  ILoveYou:    { label: 'rock on',             act: () => { S.hop[1] += 30; S.sy[1] -= 8; S.ant[1] += 20; say('rock', null, true); } },
+  Closed_Fist: { label: 'fist bump',           act: () => { bratAct('bump'); setTimeout(() => say('fist', null, true), 350); } },
+  Thumb_Down:  { label: 'thumbs down',         act: () => { S.sy[1] -= 4; say('boo', null, true); } },
+  Pointing_Up: { label: 'pointing up',         act: () => { bratAct('lookup'); setTimeout(() => say('up', null, true), 900); } },
+};
+function haltAll(on) {
+  if (on && !mode) return;
+  if (on === halted) return;
+  halted = on;
+  haltEl.hidden = !on;
+  if (on) {
+    if (audioEl) audioEl.pause();
+    if (mode === 'demo' && actx) actx.suspend();
+    say('halt', null, true);
+  } else {
+    if (audioEl) audioEl.play().catch(() => {});
+    if (actx && actx.state === 'suspended') actx.resume();
+    say('unhalt', null, true);
+  }
+}
+async function startHands() {
+  if (HG.on || HG.loading) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return toast('Camera access is not available in this view. Open the file in Chrome or Edge.');
+  HG.loading = true; camEl.hidden = false; camLbl.textContent = 'starting camera…';
+  document.getElementById('c-hands').classList.add('on');
+  try {
+    HG.stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 320 }, height: { ideal: 240 }, facingMode: 'user' }, audio: false });
+    const v = document.createElement('video');
+    v.srcObject = HG.stream; v.muted = true; v.playsInline = true; await v.play();
+    HG.video = v;
+    if (!HG.rec) {
+      camLbl.textContent = 'loading hand tracking…';
+      const vision = await import(MP_BASE + '/vision_bundle.mjs');
+      const files = await vision.FilesetResolver.forVisionTasks(MP_BASE + '/wasm');
+      const opts = d => ({ baseOptions: { modelAssetPath: MP_MODEL, delegate: d }, runningMode: 'VIDEO', numHands: 1 });
+      try { HG.rec = await vision.GestureRecognizer.createFromOptions(files, opts('GPU')); }
+      catch (e) { HG.rec = await vision.GestureRecognizer.createFromOptions(files, opts('CPU')); }
+    }
+    HG.on = true; camLbl.textContent = 'show a gesture';
+    let tipped = false; try { tipped = !!localStorage.getItem('pixelbloom.handsTip'); localStorage.setItem('pixelbloom.handsTip', '1'); } catch (e) {}
+    if (!tipped) toast('Hands on: ✋ palm = stop · 👍 thumbs up = play · ✌ = new colours · 🤟 ✊ 👎 ☝ = mess with your buddy');
+  } catch (e) {
+    const denied = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
+    toast(denied ? 'The camera is blocked here. Allow camera access (or open the file in Chrome) to use hand gestures.' : 'Hand tracking could not load. It needs an internet connection the first time.');
+    stopHands();
+  } finally { HG.loading = false; }
+}
+function stopHands() {
+  HG.on = false;
+  if (HG.stream) { HG.stream.getTracks().forEach(t => t.stop()); HG.stream = null; }
+  HG.video = null; camEl.hidden = true; HG.last = 'None'; HG.streak = 0;
+  document.getElementById('c-hands').classList.remove('on');
+}
+function handsTick(now) {
+  if (!HG.on || !HG.rec || !HG.video || HG.video.readyState < 2) return;
+  if (now - HG.lastRun < 90) return; // ~11 checks a second is plenty
+  HG.lastRun = now;
+  let res;
+  try { res = HG.rec.recognizeForVideo(HG.video, now); } catch (e) { return; }
+  // pixelated mirrored preview + landmark dots
+  camCtx.save(); camCtx.scale(-1, 1); camCtx.drawImage(HG.video, -48, 0, 48, 36); camCtx.restore();
+  const lm = res.landmarks && res.landmarks[0];
+  if (lm) { camCtx.fillStyle = '#fff'; for (const p of lm) camCtx.fillRect(Math.round((1 - p.x) * 47), Math.round(p.y * 35), 1, 1); }
+  const g = res.gestures && res.gestures[0] && res.gestures[0][0];
+  const name = g && g.score > 0.6 ? g.categoryName : 'None';
+  if (name === HG.last) HG.streak++; else { HG.last = name; HG.streak = 1; }
+  const G = GESTURES[name];
+  camLbl.textContent = G ? G.label : (lm ? 'hand' : 'show a gesture');
+  if (G && HG.streak === 4 && now - (HG.fired[name] || 0) > 1500) { // held ~0.4 s: fire once per hold
+    HG.fired[name] = now; G.act(); HG.flashUntil = now + 500;
+  }
+  camEl.classList.toggle('fired', now < HG.flashUntil);
+}
+
 /* ---------------- Render loop ---------------- */
 let last = performance.now(), T = 0, shakeSeen = 0;
 const shakeV = [0, 0];
@@ -1375,7 +1705,7 @@ function frame(now) {
   T += dt * (mode ? presence : 1);
   analyze(dt, now / 1000);
   stepField(dt * (reduceMotion ? 0.5 : 1), now / 1000);
-  for (let i = 0; i < 6; i++) colNow[i] += (colTarget[i] - colNow[i]) * Math.min(1, dt * 2);
+  for (let i = 0; i < 16; i++) colNow[i] += (colTarget[i] - colNow[i]) * Math.min(1, dt * 2);
 
   gl.viewport(0, 0, W, H);
   gl.useProgram(prog);
@@ -1393,6 +1723,10 @@ function frame(now) {
   gl.uniform2f(U.uShake, shakeV[0] * sk, shakeV[1] * sk);
   gl.uniform3f(U.uBg, colNow[0], colNow[1], colNow[2]);
   gl.uniform3f(U.uHi, colNow[3], colNow[4], colNow[5]);
+  gl.uniform3f(U.uInkA, colNow[6], colNow[7], colNow[8]);
+  gl.uniform3f(U.uInkB, colNow[9], colNow[10], colNow[11]);
+  gl.uniform3f(U.uInkC, colNow[12], colNow[13], colNow[14]);
+  gl.uniform1f(U.uTint, colNow[15]);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 
   if (!barEl.classList.contains('hidden-ui')) {
@@ -1403,6 +1737,7 @@ function frame(now) {
   updateLyrics();
   drawBrat(dt, now / 1000);
   songWatch(now / 1000);
+  handsTick(now);
   requestAnimationFrame(frame);
 }
 
@@ -1451,6 +1786,7 @@ on('c-size', () => setSize(sizeIndex + 1));
 on('c-fs', fullscreen);
 on('c-ly', () => setLyricsOn(!lyricsOn));
 on('c-song', () => toggleSongBox());
+on('c-hands', () => (HG.on ? stopHands() : startHands()));
 document.getElementById('file').addEventListener('change', e => { playFile(e.target.files[0]); e.target.value = ''; });
 document.getElementById('sens').addEventListener('input', e => { gainK = parseFloat(e.target.value); });
 addEventListener('dragover', e => { e.preventDefault(); });
@@ -1464,19 +1800,25 @@ addEventListener('keydown', e => {
   else if (k === 'arrowleft') setColor(colIndex - 1);
   else if (k === 's') setSize(sizeIndex + 1);
   else if (k === 'h') hideUI();
-  else if (k === 'l') setLyricsOn(!lyricsOn);
-  else if (k === ']') nudgeLyrics(0.25);
-  else if (k === '[') nudgeLyrics(-0.25);
-  else if (k === '\\') { LY.nudge = 0; nudgeLyrics(0); }
-  else if (k === 'n') { e.preventDefault(); toggleSongBox(); }
+  else if (LYRICS_FEATURE && k === 'l') setLyricsOn(!lyricsOn);
+  else if (LYRICS_FEATURE && k === ']') nudgeLyrics(0.25);
+  else if (LYRICS_FEATURE && k === '[') nudgeLyrics(-0.25);
+  else if (LYRICS_FEATURE && k === '\\') { LY.nudge = 0; nudgeLyrics(0); }
+  else if (LYRICS_FEATURE && k === 'n') { e.preventDefault(); toggleSongBox(); }
+  else if (k === 'g') { if (HG.on) stopHands(); else startHands(); }
+  else if (k === ' ' && halted) { e.preventDefault(); haltAll(false); }
   else if (k === ' ' && audioEl) { e.preventDefault(); audioEl.paused ? audioEl.play() : audioEl.pause(); }
   else return;
   poke();
 });
 
 let savedCol = 0;
-try { savedCol = parseInt(localStorage.getItem('pixelbloom.col') || '0', 10) || 0; sizeIndex = parseInt(localStorage.getItem('pixelbloom.size') || '1', 10); if (!(sizeIndex >= 0 && sizeIndex < SIZES.length)) sizeIndex = 1; } catch (e) {}
+try { savedCol = parseInt(localStorage.getItem('pixelbloom.theme') || '0', 10) || 0; /* new key: Nebula is the default for everyone */ sizeIndex = parseInt(localStorage.getItem('pixelbloom.size') || '1', 10); if (!(sizeIndex >= 0 && sizeIndex < SIZES.length)) sizeIndex = 1; } catch (e) {}
 setColor(savedCol, true);
+if (!LYRICS_FEATURE) { // hide every trace of it: overlay, song box, both chips
+  lyricsOn = false;
+  ['lyrics', 'songbox', 'c-ly', 'c-song'].forEach(id => { document.getElementById(id).hidden = true; });
+}
 document.getElementById('c-ly').classList.toggle('on', lyricsOn);
 document.getElementById('c-size').firstChild.nodeValue = SIZES[sizeIndex].name;
 resize();
