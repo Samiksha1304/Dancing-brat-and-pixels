@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ask Riff · Samiksha Anasane</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Press+Start+2P&family=Syne:wght@500;800&display=swap">
+<style>
+/* Prototype: the Pixel Bloom buddy as a portfolio guide. Nebula theme (dark field, blue + purple pixels), the buddy in the middle,
+   his answer in a pixel speech bubble, a question box and suggested questions at the bottom. */
+:root {
+  --field: #04040a; --ink: #0a0b22; --text: #fff; --muted: rgba(255,255,255,.66); --line: rgba(255,255,255,.18);
+  --glass: rgba(12, 10, 32, .62); --blue: #3b6dff; --purple: #8a46ff; --magenta: #d158ff;
+  --mono: "DM Mono", ui-monospace, Menlo, Consolas, monospace;
+  --pixel: "Press Start 2P", ui-monospace, monospace;
+  --bw: clamp(150px, 26vmin, 240px);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--field); color: var(--text); font-family: var(--mono); -webkit-font-smoothing: antialiased;
+  display: grid; grid-template-rows: auto 1fr auto; min-height: 100dvh; overflow: hidden;
+}
+/* the Nebula field from Pixel Bloom (WebGL), behind everything */
+#gl { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; display: block; }
+#listen[aria-pressed="true"] { background: linear-gradient(90deg, var(--blue), var(--purple)); border-color: transparent; }
+header { padding: max(18px, env(safe-area-inset-top)) 22px 0; display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
+header p { flex: 1; }
+header h1 { margin: 0; font: 800 clamp(20px, 3.2vw, 30px)/1.1 "Syne", system-ui, sans-serif; letter-spacing: -.01em; }
+header p { margin: 0; color: var(--muted); font-size: 13px; }
+header h1 span { background: linear-gradient(90deg, var(--blue), var(--purple) 55%, var(--magenta)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* stage: bubble above, buddy below, both centred */
+main { display: grid; place-items: end center; padding: 12px 16px 0; min-height: 0; }
+.stage { display: flex; flex-direction: column; align-items: center; gap: 22px; width: 100%; max-width: 620px; }
+
+#bubble {
+  position: relative; max-width: min(520px, 92vw); min-height: 3.4em; padding: 12px 14px; background: #fff; color: var(--ink);
+  font: 400 clamp(10px, 1.6vw, 12px)/1.9 var(--pixel); overflow-wrap: anywhere;
+  box-shadow:
+    0 -4px #fff, 0 4px #fff, -4px 0 #fff, 4px 0 #fff,
+    0 -8px var(--ink), 0 8px var(--ink), -8px 0 var(--ink), 8px 0 var(--ink),
+    -4px -4px var(--ink), 4px -4px var(--ink), -4px 4px var(--ink), 4px 4px var(--ink),
+    8px 12px 0 rgba(0, 10, 60, .28);
+  transition: opacity .18s steps(3);
+}
+#bubble.thinking { color: rgba(10,11,34,.55); }
+/* stepped tail pointing down at the buddy */
+#bubble::after {
+  content: ""; position: absolute; left: 50%; bottom: -16px; width: 8px; height: 4px; background: #fff; margin-left: -4px;
+  box-shadow: 0 4px #fff, -4px 0 var(--ink), 8px 0 var(--ink), -4px 4px var(--ink), 4px 4px var(--ink), 0 8px var(--ink);
+}
+#bubble .caret { display: inline-block; width: 7px; height: 11px; background: var(--ink); vertical-align: -1px; margin-left: 3px; animation: caret .6s steps(1) infinite; }
+#bubble.done .caret { display: none; }
+@keyframes caret { 50% { opacity: 0; } }
+
+#buddy { width: var(--bw); aspect-ratio: 40 / 36; image-rendering: pixelated; image-rendering: crisp-edges; cursor: pointer; display: block; }
+
+/* back to the main page: always visible, top-left */
+.home {
+  display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px 9px 11px; border-radius: 999px;
+  color: var(--text); text-decoration: none; font: 500 13px var(--mono);
+  background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.home:hover { background: rgba(40, 32, 90, .75); }
+.home:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.home svg { width: 16px; height: 16px; }
+
+/* question box + suggestions */
+footer { padding: 18px 16px max(18px, env(safe-area-inset-bottom)); display: grid; gap: 12px; justify-items: center; }
+#ask { display: flex; gap: 8px; width: min(620px, 100%); }
+#ask input {
+  flex: 1; min-width: 0; padding: 13px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--glass);
+  color: var(--text); font: 400 15px var(--mono); outline: none; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+input::placeholder, textarea::placeholder { color: var(--muted); }
+input:focus-visible, textarea:focus-visible { border-color: #fff; }
+button { font: 500 13px var(--mono); color: var(--text); background: var(--glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: 999px; padding: 9px 14px; cursor: pointer; }
+button:hover { background: rgba(40, 32, 90, .75); }
+button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+#ask button, .primary { background: linear-gradient(90deg, var(--blue), var(--purple)); color: #fff; border-color: transparent; padding: 0 20px; font-weight: 500; }
+#ask button:hover, .primary:hover { filter: brightness(1.12); background: linear-gradient(90deg, var(--blue), var(--purple)); }
+.footrow { display: flex; gap: 10px 16px; align-items: center; justify-content: center; flex-wrap: wrap; }
+#review-open { border-color: rgba(209, 88, 255, .55); }
+
+/* review form: a native <dialog>, so Esc closes it and focus stays inside */
+#review { width: min(460px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--line); border-radius: 16px; color: var(--text);
+  background: rgba(14, 11, 36, .94); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 24px 80px rgba(0,0,0,.5); }
+#review::backdrop { background: rgba(4, 4, 10, .62); }
+#review form { display: grid; gap: 14px; padding: 22px; }
+#review h2 { margin: 0; font: 800 22px/1.15 "Syne", system-ui, sans-serif; }
+#review .sub { margin: -6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.fld { display: grid; gap: 6px; }
+.fld label { font-size: 13px; font-weight: 500; }
+.fld label small { color: var(--muted); font-weight: 400; }
+.fld input, .fld textarea {
+  width: 100%; padding: 11px 13px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.05);
+  color: var(--text); font: 400 15px/1.45 var(--mono); outline: none; resize: vertical;
+}
+.fld input[aria-invalid="true"], .fld textarea[aria-invalid="true"] { border-color: #ff7aa8; }
+.err { color: #ff9cc0; font-size: 12px; min-height: 0; margin: 0; }
+.err:empty { display: none; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.actions { display: flex; gap: 10px; justify-content: flex-end; }
+.actions button { padding: 11px 18px; }
+.privacy { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+
+/* the flower Riff gives you: pops out of his hand, floats up, grows, then settles away */
+#gift { position: fixed; z-index: 20; left: 0; top: 0; pointer-events: none; display: grid; justify-items: center; gap: 10px; opacity: 0; }
+#gift canvas { width: 104px; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; filter: drop-shadow(0 0 18px rgba(209, 88, 255, .55)); }
+#gift span { font: 400 10px/1.6 var(--pixel); color: #fff; text-shadow: 2px 2px 0 var(--ink); white-space: nowrap; }
+#chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 760px; }
+.note { color: var(--muted); font-size: 11px; text-align: center; margin: 0; }
+@media (prefers-reduced-motion: reduce) { #bubble { transition: none; } #bubble .caret { animation: none; } }
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<header>
+  <a class="home" href="pixel-bloom.html" aria-label="Back to the home page">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Back to home
+  </a>
+  <h1>Samiksha Anasane <span>· ask Riff</span></h1>
+  <p>UX · interaction · systems · visual design</p>
+  <button id="listen" type="button" aria-pressed="false" title="Let the background and Riff react to sound around you (uses your microphone, nothing is recorded or sent)">React to sound</button>
+</header>
+<main>
+  <div class="stage">
+    <div id="bubble" role="status" aria-live="polite"><span></span><i class="caret"></i></div>
+    <canvas id="buddy" width="40" height="36" role="img" aria-label="Riff, Samiksha's sidekick. Click to say hi."></canvas>
+  </div>
+</main>
+<footer>
+  <form id="ask" autocomplete="off">
+    <input id="q" type="text" placeholder="Ask anything about Samiksha…" aria-label="Your question about Samiksha" maxlength="200">
+    <button type="submit">Ask</button>
+  </form>
+  <div id="chips" aria-label="Suggested questions"></div>
+  <div class="footrow">
+    <button id="review-open" type="button">Leave a review for Samiksha</button>
+    <p class="note">Riff only knows what Samiksha has told him. He doesn't make things up.</p>
+  </div>
+</footer>
+
+<dialog id="review" aria-labelledby="review-title">
+  <form id="review-form" novalidate>
+    <h2 id="review-title">Leave a review for Samiksha</h2>
+    <p class="sub">Worked with her, met her, or just liked what you saw? Riff will pass it on.</p>
+    <div class="fld">
+      <label for="rv-name">Name <small>(required)</small></label>
+      <input id="rv-name" name="name" type="text" maxlength="80" autocomplete="name" required aria-describedby="rv-name-err">
+      <p class="err" id="rv-name-err"></p>
+    </div>
+    <div class="fld">
+      <label for="rv-email">Email <small>(optional)</small></label>
+      <input id="rv-email" name="email" type="email" maxlength="120" autocomplete="email" aria-describedby="rv-email-err">
+      <p class="err" id="rv-email-err"></p>
+    </div>
+    <div class="fld">
+      <label for="rv-text">Your review</label>
+      <textarea id="rv-text" name="review" rows="4" maxlength="1000" required aria-describedby="rv-text-err" placeholder="What should Samiksha know?"></textarea>
+      <p class="err" id="rv-text-err"></p>
+    </div>
+    <div class="hp" aria-hidden="true"><label>Leave this empty <input name="_gotcha" tabindex="-1" autocomplete="off"></label></div>
+    <p class="err" id="rv-send-err" role="alert"></p>
+    <p class="privacy">Only Samiksha sees your review and email. Your email is only used if she wants to say thanks.</p>
+    <div class="actions">
+      <button type="button" id="review-cancel">Cancel</button>
+      <button type="submit" class="primary" id="review-send">Send review</button>
+    </div>
+  </form>
+</dialog>
+<div id="gift" aria-hidden="true"><canvas width="15" height="19"></canvas><span></span></div>
+
+<script>
+/* =====================================================================
+   NEBULA FIELD: the exact background renderer and sound analysis from pixel-bloom.html
+   (copied, not linked, so this prototype stays separate). Idle, it breathes on its own;
+   with "React to sound" on, it listens through the microphone and blooms with the room.
+   Exposes window.FIELD for Riff: listen(), stop(), pulse(), state().
+   ===================================================================== */
+(() => {
+'use strict';
+const SIZES = [{ name: 'Fine', px: 15 }, { name: 'Medium', px: 22 }, { name: 'Bold', px: 32 }];
+let sizeIndex = 1;
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+// Nebula: bg, hi, inks a → b → c, tint
+const colNow = new Float32Array([...hex('#04040a'), ...hex('#1d1546'), ...hex('#3b6dff'), ...hex('#8a46ff'), ...hex('#d158ff'), 1]);
+const SPEC_N = 256, specBytes = new Uint8Array(SPEC_N);
+let actx = null, analyser = null, freq = null, stream = null, srcNode = null, mode = null;
+const halted = false;
+
+/* ---------------- WebGL ---------------- */
+const canvas = document.getElementById('gl');
+const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false });
+if (!gl) return; // no WebGL2: plain dark background, Riff still works
+gl.bindVertexArray(gl.createVertexArray());
+
+const VERT = `#version 300 es
+void main(){ vec2 p = vec2(float((gl_VertexID<<1)&2), float(gl_VertexID&2)); gl_Position = vec4(p*2.0-1.0, 0.0, 1.0); }`;
+
+const FRAG = `#version 300 es
+precision highp float;
+out vec4 o;
+uniform sampler2D uGrid;
+uniform ivec2 uDims;
+uniform vec2 uRes;
+uniform float uCell, uTime, uLevel, uBeat;
+uniform vec2 uShake;
+uniform vec3 uBg, uHi, uInkA, uInkB, uInkC;
+uniform float uTint;
+float cellV(ivec2 c){ c = clamp(c, ivec2(0), uDims - 1); return texelFetch(uGrid, c, 0).r; }
+float h21(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x*p.y); }
+float band(float d, float w, float aa){ return 1.0 - smoothstep(w - aa, w + aa, d); }
+void main(){
+  vec2 fc = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
+  fc = (fc - uRes * 0.5) * (1.0 - uBeat * 0.035) + uRes * 0.5 + uShake; // punch-zoom + shake on the beat
+  vec2 g = fc / uCell;
+  ivec2 ci = ivec2(floor(g));
+  vec2 p = fract(g) - 0.5;
+  float aa = 1.2 / uCell;
+  float v = cellV(ci);
+  float h = h21(vec2(ci) + 0.37);
+
+  // soft light pooling under active clusters
+  vec2 gg = g - 0.5; ivec2 i0 = ivec2(floor(gg)); vec2 f = smoothstep(0.0, 1.0, fract(gg));
+  float sm = mix(mix(cellV(i0), cellV(i0 + ivec2(1,0)), f.x), mix(cellV(i0 + ivec2(0,1)), cellV(i0 + ivec2(1,1)), f.x), f.y);
+  vec2 sp = fc / uRes.y;
+  float drift = 0.5 + 0.5*sin(sp.x*2.3 + uTime*0.15) * sin(sp.y*1.7 - uTime*0.11);
+  vec3 col = mix(uBg, uHi, sm*0.26 + drift*0.05 + uBeat*0.32 + uLevel*0.14);
+
+  float sA = smoothstep(0.03, 0.30, v);   // outline ring
+  float sB = smoothstep(0.32, 0.58, v);   // white flower dot
+  float sC = smoothstep(0.70, 0.94, v);   // patterned tile
+
+  float r = length(p);
+  float ang = atan(p.y, p.x);
+  vec3 white = vec3(1.0);
+  // highlight ink: per cell, blue → purple → violet, drifting slowly across the screen; white for classic themes
+  float ct = fract(h * 0.55 + sp.x * 0.22 - sp.y * 0.12 + uTime * 0.025);
+  ct = ct < 0.5 ? ct * 2.0 : (1.0 - ct) * 2.0;                       // ping-pong so a→b→c→b→a has no seam
+  vec3 inkCol = ct < 0.5 ? mix(uInkA, uInkB, ct * 2.0) : mix(uInkB, uInkC, ct * 2.0 - 1.0);
+  vec3 ink = mix(white, inkCol, uTint);
+
+  // resting speck: the whole field shimmers with overall loudness
+  float speck = band(r, 0.035, aa);
+  col = mix(col, ink, speck * (0.10 + uLevel*0.55 + uBeat*0.2) * (1.0 - sB));
+
+  // stage 1: thin ring
+  float ring = band(abs(r - 0.34), 0.022, aa);
+  col = mix(col, ink, ring * (0.05 + sA*0.55) * (1.0 - sB));
+
+  // stage 2: scalloped white disc with a blue asterisk
+  float Rf = mix(0.16, 0.43, sB) * (1.0 + 0.07*cos(8.0*ang + h*6.28));
+  float disc = band(r, Rf, aa);
+  vec2 pr = p;
+  float dl = min(min(abs(pr.x), abs(pr.y)), abs(abs(pr.x) - abs(pr.y)) * 0.7071);
+  float spokes = band(dl, 0.028, aa) * step(0.07, r) * band(r, Rf*0.74, aa);
+  float flower = disc * (1.0 - spokes);
+  col = mix(col, mix(ink, white, 0.18 * uTint), flower * sB * (1.0 - sC)); // a touch of white keeps coloured flowers glowing
+
+  // stage 3: square tile with a lattice pattern cut into it
+  vec2 q = abs(p);
+  float box = max(q.x, q.y);
+  float bs = mix(0.40, 0.495, sC);
+  float tile = band(box, bs, aa);
+  float xl = abs(q.x - q.y) * 0.7071;
+  float pat;
+  if (h < 0.34) {
+    pat = max(band(xl, 0.03, aa), band(abs(r - 0.25), 0.025, aa));
+  } else if (h < 0.67) {
+    pat = max(band(abs(q.x + q.y - 0.36), 0.026, aa), band(r, 0.06, aa));
+    pat = max(pat, band(abs(box - 0.43), 0.02, aa));
+  } else {
+    vec2 sub = fract(p*3.0 + 0.5) - 0.5;
+    pat = max(band(abs(length(sub) - 0.28), 0.06, aa*3.0), band(xl, 0.022, aa));
+  }
+  vec3 tileCol = mix(mix(uHi, ink, 0.6 + 0.3 * uTint), mix(white, ink, 0.55 * uTint), smoothstep(0.9, 1.0, v)); // hottest cells flare toward white
+  col = mix(col, tileCol, tile * sC);
+  col = mix(col, mix(uBg, uHi, 0.25), tile * sC * pat * (1.0 - 0.6*smoothstep(0.96, 1.0, v)));
+
+  // fine grain keeps the flat colour from banding
+  col += (h21(fc + fract(uTime*3.0)*91.0) - 0.5) * 0.012;
+  o = vec4(col, 1.0);
+}`;
+
+function compile(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+const prog = gl.createProgram();
+gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT)); gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG));
+gl.linkProgram(prog);
+if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+const U = {}; ['uGrid', 'uDims', 'uRes', 'uCell', 'uTime', 'uLevel', 'uBeat', 'uShake', 'uBg', 'uHi', 'uInkA', 'uInkB', 'uInkC', 'uTint'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
+
+const gridTex = gl.createTexture();
+gl.bindTexture(gl.TEXTURE_2D, gridTex);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+
+/* ---------------- Cell field ---------------- */
+let W = 0, H = 0, cellPx = 22, COLS = 0, ROWS = 0, E, E2, D, bytes;
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(2, Math.floor(innerWidth * dpr)), h = Math.max(2, Math.floor(innerHeight * dpr));
+  if (w === W && h === H) return;
+  W = w; H = h; canvas.width = W; canvas.height = H;
+  const small = Math.min(innerWidth, innerHeight) < 700;
+  cellPx = SIZES[sizeIndex].px * (small ? 0.85 : 1) * dpr;
+  const cols = Math.ceil(W / cellPx) + 1, rows = Math.ceil(H / cellPx) + 1;
+  const oldE = E, oc = COLS, or = ROWS;
+  COLS = cols; ROWS = rows;
+  E = new Float32Array(COLS * ROWS); E2 = new Float32Array(COLS * ROWS); D = new Float32Array(COLS * ROWS); bytes = new Uint8Array(COLS * ROWS);
+  if (oldE) for (let y = 0; y < Math.min(or, ROWS); y++) for (let x = 0; x < Math.min(oc, COLS); x++) E[y * COLS + x] = D[y * COLS + x] = oldE[y * oc + x];
+  gl.bindTexture(gl.TEXTURE_2D, gridTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, COLS, ROWS, 0, gl.RED, gl.UNSIGNED_BYTE, bytes);
+}
+addEventListener('resize', resize);
+
+function hash3(x, y, z) {
+  let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(z | 0, 1274126177);
+  h = Math.imul(h ^ (h >>> 13), 1103515245); h ^= h >>> 16;
+  return (h >>> 0) / 4294967295;
+}
+const fade = t => t * t * (3 - 2 * t);
+function noise3(x, y, z) {
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+  const xf = fade(x - xi), yf = fade(y - yi), zf = fade(z - zi);
+  const l = (a, b, t) => a + (b - a) * t;
+  const c = (dx, dy, dz) => hash3(xi + dx, yi + dy, zi + dz);
+  return l(l(l(c(0,0,0), c(1,0,0), xf), l(c(0,1,0), c(1,1,0), xf), yf), l(l(c(0,0,1), c(1,0,1), xf), l(c(0,1,1), c(1,1,1), xf), yf), zf);
+}
+
+let zB = 0, zM = 100, seedShift = 0, idleBeatAt = 0;
+function burst(strength) {
+  // more, smaller, sparser clusters scattered across the grid
+  const n = 2 + Math.floor(strength * 4 + Math.random() * 2);
+  for (let k = 0; k < n; k++) {
+    const cx = Math.random() * COLS, cy = Math.random() * ROWS;
+    const rad = 0.8 + Math.random() * (1.2 + strength * 2.6);
+    const elong = 0.4 + Math.random() * 1.4;
+    for (let y = Math.floor(cy - rad - 1); y <= cy + rad + 1; y++) {
+      if (y < 0 || y >= ROWS) continue;
+      for (let x = Math.floor(cx - rad * elong - 1); x <= cx + rad * elong + 1; x++) {
+        if (x < 0 || x >= COLS) continue;
+        const dx = (x - cx) / elong, dy = y - cy;
+        if (dx * dx + dy * dy <= rad * rad && Math.random() < 0.8) {
+          const i = y * COLS + x; E[i] = Math.max(E[i], 0.45 + 0.55 * Math.random() * (0.5 + strength));
+        }
+      }
+    }
+  }
+  // loose single-pixel scatter on every hit
+  const lone = Math.floor((COLS * ROWS) * (0.001 + 0.003 * strength));
+  for (let k = 0; k < lone; k++) {
+    const i = Math.floor(Math.random() * COLS * ROWS);
+    E[i] = Math.max(E[i], 0.35 + Math.random() * 0.6);
+  }
+}
+/* Random motifs: short-lived moving shapes picked at random (kind, place, direction, speed, life).
+   They give the motion a loose structure without ever repeating a fixed pattern. */
+const motifs = [];
+const MOTIF_KINDS = ['ripple', 'sweep', 'walker', 'spiral', 'rain', 'walker'];
+function lit(x, y, v, prob) {
+  x = Math.round(x); y = Math.round(y);
+  if (x < 0 || y < 0 || x >= COLS || y >= ROWS || Math.random() > prob) return;
+  const i = y * COLS + x; if (v > E[i]) E[i] = v;
+}
+function spawnMotif(strength, forceKind) {
+  if (motifs.length >= 6) motifs.shift();
+  const big = Math.max(COLS, ROWS);
+  const kind = forceKind || MOTIF_KINDS[Math.floor(Math.random() * MOTIF_KINDS.length)];
+  const m = {
+    kind, age: 0, s: strength,
+    x: Math.random() * COLS, y: Math.random() * ROWS,
+    ang: Math.random() * Math.PI * 2,
+    speed: big * (0.12 + Math.random() * 0.3) * (0.6 + strength),
+    turn: (Math.random() - 0.5) * 5,
+    density: 0.35 + Math.random() * 0.5,
+    life: 0.8 + Math.random() * 1.8,
+    dir: Math.random() < 0.5 ? -1 : 1,
+  };
+  if (kind === 'sweep') { // enter from an edge and cross the grid
+    const dx = Math.cos(m.ang), dy = Math.sin(m.ang);
+    m.x = COLS / 2 - dx * big * 0.7; m.y = ROWS / 2 - dy * big * 0.7;
+    m.len = big * (0.15 + Math.random() * 0.5);
+    m.life = (big * 1.4) / m.speed;
+  } else if (kind === 'rain') {
+    m.drops = Array.from({ length: 4 + Math.floor(Math.random() * 8 * (0.5 + strength)) }, () => ({ x: Math.random() * COLS, y: Math.random() * ROWS, v: 0.6 + Math.random() * 0.8 }));
+    m.ang = Math.PI / 2 + (Math.random() - 0.5) * 1.4; // mostly downward, tilted at random
+  } else if (kind === 'walker') {
+    m.life = 1.5 + Math.random() * 2.5; m.speed *= 0.6;
+  } else if (kind === 'spiral') {
+    m.arms = 1 + Math.floor(Math.random() * 3); m.speed *= 0.5;
+  }
+  motifs.push(m);
+}
+function updateMotifs(mdt) {
+  if (mdt < 1e-4) return; // silence: hold still, don't redraw (avoids flicker)
+  for (let k = motifs.length - 1; k >= 0; k--) {
+    const m = motifs[k];
+    m.age += mdt;
+    const fadeV = Math.max(0, 1 - m.age / m.life);
+    if (fadeV <= 0) { motifs.splice(k, 1); continue; }
+    const v = (0.45 + 0.5 * m.s) * (0.4 + 0.6 * fadeV);
+    if (m.kind === 'ripple') {
+      const r = m.age * m.speed, wob = 0.6 + Math.random() * 0.8;
+      const steps = Math.max(8, Math.floor(r * 6.3));
+      for (let j = 0; j < steps; j++) {
+        const a = (j / steps) * Math.PI * 2;
+        const rr = r + (Math.random() - 0.5) * wob;
+        lit(m.x + Math.cos(a) * rr, m.y + Math.sin(a) * rr, v, m.density * fadeV);
+      }
+    } else if (m.kind === 'sweep') {
+      const dx = Math.cos(m.ang), dy = Math.sin(m.ang);
+      m.x += dx * m.speed * mdt; m.y += dy * m.speed * mdt;
+      for (let j = -m.len; j <= m.len; j += 0.8) {
+        const jag = (Math.random() - 0.5) * 2.2;
+        lit(m.x - dy * j + dx * jag, m.y + dx * j + dy * jag, v, m.density);
+      }
+    } else if (m.kind === 'walker') {
+      m.ang += (m.turn + (Math.random() - 0.5) * 9) * mdt;
+      if (Math.random() < mdt * 1.2) m.turn = (Math.random() - 0.5) * 6; // change its mind now and then
+      m.x += Math.cos(m.ang) * m.speed * mdt; m.y += Math.sin(m.ang) * m.speed * mdt;
+      if (m.x < 0 || m.x >= COLS) { m.ang = Math.PI - m.ang; m.x = Math.max(0, Math.min(COLS - 1, m.x)); }
+      if (m.y < 0 || m.y >= ROWS) { m.ang = -m.ang; m.y = Math.max(0, Math.min(ROWS - 1, m.y)); }
+      lit(m.x, m.y, Math.min(1, v + 0.2), 1);
+      lit(m.x + (Math.random() - 0.5) * 3, m.y + (Math.random() - 0.5) * 3, v * 0.8, 0.5);
+    } else if (m.kind === 'spiral') {
+      const r = m.age * m.speed;
+      for (let a = 0; a < m.arms; a++) {
+        const th = m.dir * m.age * 4 + a * (Math.PI * 2 / m.arms) + m.ang;
+        for (let q = 0; q < 3; q++) {
+          const rq = r - q * 0.7;
+          if (rq > 0) lit(m.x + Math.cos(th - m.dir * q * 0.15) * rq, m.y + Math.sin(th - m.dir * q * 0.15) * rq, v, m.density + 0.3);
+        }
+      }
+    } else if (m.kind === 'rain') {
+      const dx = Math.cos(m.ang), dy = Math.sin(m.ang);
+      for (const d of m.drops) {
+        d.x += dx * m.speed * d.v * mdt; d.y += dy * m.speed * d.v * mdt;
+        lit(d.x, d.y, v, 1); lit(d.x - dx, d.y - dy, v * 0.7, 0.7);
+      }
+    }
+  }
+}
+
+let prevBeatCount = 0, prevHitCount = 0;
+function stepField(dt, t) {
+  const live = !!mode;
+  let bass = smooth.bass, mid = smooth.mid, high = smooth.high, level = smooth.level;
+  if (!live) { // a calm, breathing field before music starts
+    level = 0.22 + 0.08 * Math.sin(t * 0.7); bass = 0.25 + 0.15 * Math.sin(t * 0.5); mid = 0.2; high = 0.12;
+    if (t > idleBeatAt) { idleBeatAt = t + 1.6 + Math.random() * 1.6; burst(0.25); seedShift += 0.35; if (Math.random() < 0.5) spawnMotif(0.2); }
+  } else if (beatCount !== prevBeatCount) {
+    prevBeatCount = beatCount; burst(Math.min(1.4, bass * 1.3 + 0.3)); seedShift += 1.1 + Math.random() * 0.8;
+    const s = Math.min(1, bass + 0.25);
+    if (bass > 0.55 || beat > 0.9 && Math.random() < 0.5) spawnMotif(Math.min(1, bass + 0.3), 'ripple'); // shockwave on strong kicks
+    spawnMotif(s); if (Math.random() < 0.15 + 0.2 * s) spawnMotif(s * 0.8);
+  }
+  if (live && hitCount !== prevHitCount) { // snare / hat: quick sparkle scatter, sometimes a small motif
+    prevHitCount = hitCount;
+    const nSp = Math.floor(COLS * ROWS * (0.0012 + 0.003 * high));
+    for (let k = 0; k < nSp; k++) { const i = Math.floor(Math.random() * COLS * ROWS); E[i] = Math.max(E[i], 0.55 + Math.random() * 0.45); }
+    if (Math.random() < 0.12) spawnMotif(0.35 + high * 0.4);
+  } else if (live && presence > 0.5 && Math.random() < dt * mid * 0.8) {
+    spawnMotif(0.3 + mid * 0.4); // melodic movement between beats
+  }
+  // while listening, all drift scales with how sure we are that music is playing (0 = hold still)
+  const p = live ? presence : 1;
+  zB += dt * (0.12 * p + level * 1.3 + beat * 1.5); zM += dt * (0.25 * p + mid * 2.0 + hit * 1.2);
+  // thresholds use capped values so loud passages hit hard but never wash out the whole screen
+  const bq = Math.min(1, bass), mq = Math.min(1, mid);
+  const thB = 0.86 - bq * 0.26 - beat * 0.2, thM = 0.90 - mq * 0.24 - hit * 0.1;
+  const ampB = 0.4 + 0.6 * Math.min(1, bass * 1.6 + beat * 0.6), ampM = 0.3 + 0.7 * Math.min(1, mid * 1.5 + hit * 0.3);
+  // faster fall-off so each hit reads as its own pulse instead of smearing into the next
+  const decay = Math.pow(0.8 - 0.14 * (1 - p), dt * 60), spread = 0.42 + Math.min(1, level) * 0.1 + beat * 0.2; // beats bloom outward briefly
+  const sparkP = (0.0008 * p + high * 0.004 + high * high * 0.012) * dt * 60;
+  const jit = 0.12 * p; // per-cell jitter breaks up smooth noise blobs
+  // motifs move faster with louder music and freeze in silence
+  if (live && p < 0.2) motifs.length = 0; // music stopped: drop moving shapes so the field settles
+  updateMotifs(p < 0.05 ? 0 : dt * p * (0.5 + level * 1.3 + beat * 0.6));
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS; x++) {
+      const i = y * COLS + x;
+      const jx = jit ? (Math.random() - 0.5) * jit : 0, jy = jit ? (Math.random() - 0.5) * jit : 0;
+      const nb = noise3((x + jx) * 0.2, (y + jy) * 0.2, zB + seedShift);
+      const nm = noise3((x - jy) * 0.42 + 40, (y + jx) * 0.42, zM);
+      let target = Math.max(
+        fade(Math.min(1, Math.max(0, (nb - thB) / 0.07))) * ampB,
+        fade(Math.min(1, Math.max(0, (nm - thM) / 0.05))) * ampM
+      );
+      let nmax = 0;
+      if (x > 0) nmax = E[i - 1]; if (x < COLS - 1 && E[i + 1] > nmax) nmax = E[i + 1];
+      if (y > 0 && E[i - COLS] > nmax) nmax = E[i - COLS]; if (y < ROWS - 1 && E[i + COLS] > nmax) nmax = E[i + COLS];
+      let e = Math.max(E[i] * decay, target, nmax * spread - 0.04);
+      if (Math.random() < sparkP) e = Math.max(e, 0.45 + Math.random() * 0.5 * (0.5 + high));
+      E2[i] = Math.min(1, e);
+    }
+  }
+  const tmp = E; E = E2; E2 = tmp;
+  const up = Math.min(1, dt * 35), down = Math.min(1, dt * (10 + 12 * (1 - (live ? presence : 1))));
+  for (let i = 0; i < E.length; i++) {
+    const d = D[i], e = E[i];
+    D[i] = d + (e - d) * (e > d ? up : down);
+    bytes[i] = D[i] * 255;
+  }
+}
+
+/* Analysis */
+const bands = { bass: 0, mid: 0, high: 0, level: 0 };
+const smooth = { bass: 0, mid: 0, high: 0, level: 0 };
+const peaks = new Float32Array(4).fill(0.2);
+const specSmooth = new Float32Array(SPEC_N);
+let specPeak = 0.3, beat = 0, lastBeat = 0, bassAvg = 0, bassVar = 0, beatCount = 0;
+let gainK = 1;
+// noise gate / floor tracking (values in byte-spectrum units: 0.1 ≈ 7.4 dB)
+const floorL = new Float32Array(4);
+let floorAge = 0, gateOpen = false, gateHold = 0, presence = 0, onsetPrev = 0;
+const CALIBRATE_S = 1.0;   // listen to the room for this long after the mic starts
+const NOISE_MARGIN = 0.02;  // ~1.5 dB above the floor before a band counts at all
+const GATE_OPEN = 0.045;    // overall level must rise ~3.3 dB above the room — small sounds count
+const GATE_CLOSE = 0.03;    // ...and stays on until it falls back within ~2.2 dB
+const MIN_LEVEL = 0.12;     // absolute floor: ignore anything quieter than this
+const PEAK_MIN = 0.1;       // excess (~7 dB) already maps to full motion
+let hit = 0, lastHit = 0, hitCount = 0, hiAvg = 0, hiPrev = 0; // snare / hi-hat onsets
+/* ---- Music style guess → dance style ----
+   Not a true genre classifier: it reads tempo (from beat spacing), how punchy the kicks are, and bass vs treble balance.
+   chill  : slow / soft / few beats (ballads, ambient, lo-fi)  → slow swaying, floaty nubs, eyes closed in bliss
+   groove : mid-tempo, steady (pop, hip-hop, R&B, funk)       → head-nods, side steps, alternating nubs
+   hype   : fast + bass-heavy (EDM, house, dance)              → big squash-and-stretch jumps
+   rock   : driving + bright, less sub-bass (rock, metal, punk)→ headbanging, nubs up                          */
+const beatTimes = [];
+let punchAvg = 0.06, bassShare = 0.33, brightShare = 0.25;
+let danceStyle = 'groove', styleCand = 'groove', styleCandSince = 0, bpmEst = 0;
+function estimateBpm(t) {
+  const bt = beatTimes.filter(x => t - x < 8);
+  if (bt.length < 5) return 0;
+  const iv = []; for (let i = 1; i < bt.length; i++) iv.push(bt[i] - bt[i - 1]);
+  iv.sort((a, b) => a - b);
+  let bpm = 60 / iv[iv.length >> 1];
+  while (bpm < 70) bpm *= 2; while (bpm > 180) bpm /= 2;
+  return bpm;
+}
+function updateDanceStyle(t) {
+  if (!gateOpen || presence < 0.5) return;
+  bpmEst = estimateBpm(t);
+  const recentBeats = beatTimes.filter(x => t - x < 4).length;
+  let c;
+  if (recentBeats < 3 || (bpmEst && bpmEst < 88) || punchAvg < 0.035) c = 'chill';
+  else if (bpmEst >= 118 && bassShare > 0.36) c = 'hype';
+  else if (brightShare > 0.3 && bassShare < 0.36 && bpmEst >= 95) c = 'rock';
+  else c = 'groove';
+  if (c !== styleCand) { styleCand = c; styleCandSince = t; }
+  if (c !== danceStyle && t - styleCandSince > (danceStyle === 'chill' || c === 'chill' ? 2.5 : 4)) {
+    danceStyle = c;
+    if (typeof say === 'function' && Math.random() < 0.7) say('style_' + c);
+  }
+}
+function bandAvg(lo, hi) {
+  const hz = actx.sampleRate / analyser.fftSize;
+  let a = Math.max(1, Math.floor(lo / hz)), b = Math.min(freq.length - 1, Math.ceil(hi / hz)), s = 0;
+  for (let i = a; i <= b; i++) s += freq[i];
+  return s / ((b - a + 1) * 255);
+}
+function analyze(dt, t) {
+  const active = mode && analyser;
+  if (!active) {
+    // a slow idle breath so the screen is alive before music starts
+    const v = { bass: 0.18 + 0.12 * Math.sin(t * 0.9), mid: 0.2 + 0.1 * Math.sin(t * 0.53 + 1), high: 0.15 + 0.1 * Math.sin(t * 1.7), level: 0.25 };
+    for (const k in v) smooth[k] += (v[k] - smooth[k]) * Math.min(1, dt * 3);
+    for (let i = 0; i < SPEC_N; i++) {
+      const x = i / SPEC_N, target = 0.18 + 0.12 * Math.sin(x * 18 + t * 1.3) * Math.sin(x * 7 - t * 0.7) + 0.1 * Math.max(0, 1 - x * 3) * (1 + Math.sin(t * 2.0));
+      specSmooth[i] += (target - specSmooth[i]) * Math.min(1, dt * 4);
+      specBytes[i] = Math.max(0, Math.min(255, specSmooth[i] * 255));
+    }
+    beat *= Math.exp(-dt * 5);
+    return;
+  }
+  if (halted) { // stopped by gesture: behave like silence, but don't let the noise floor learn from it
+    for (const k in smooth) smooth[k] *= Math.exp(-dt * 12);
+    presence += (0 - presence) * Math.min(1, dt * 8); gateOpen = false;
+    beat *= Math.exp(-dt * 6); hit *= Math.exp(-dt * 10);
+    for (let i = 0; i < SPEC_N; i++) { specSmooth[i] *= Math.exp(-dt * 8); specBytes[i] = specSmooth[i] * 255; }
+    return;
+  }
+  analyser.getByteFrequencyData(freq);
+  // byte spectrum is dB-scaled, so these values are "fraction of the 74 dB range" (0.1 ≈ 7.4 dB)
+  const raw = [bandAvg(25, 140), bandAvg(140, 2000), bandAvg(2000, 12000)];
+  raw[3] = raw[0] * 0.45 + raw[1] * 0.35 + raw[2] * 0.2;
+  const keys = ['bass', 'mid', 'high', 'level'];
+
+  // --- music gate: only react when the sound is clearly above the room's noise floor ---
+  const isMic = mode === 'mic';
+  if (!isMic) floorL.fill(0);
+  const sens = Math.max(0.4, gainK);
+  const exLevel = raw[3] - floorL[3];
+  const openAt = GATE_OPEN / sens, closeAt = GATE_CLOSE / sens;
+  const calibrating = isMic && floorAge < CALIBRATE_S;
+  const loudEnough = raw[3] > MIN_LEVEL / Math.sqrt(sens);
+  if (!calibrating && loudEnough && exLevel > (gateOpen ? closeAt : openAt)) { gateOpen = true; gateHold = t + 0.25; }
+  else if (t > gateHold) gateOpen = false;
+  presence += ((gateOpen ? 1 : 0) - presence) * Math.min(1, dt * (gateOpen ? 18 : 6));
+
+  // learn the noise floor (mic only): drop fast, rise slowly, almost freeze while music plays
+  if (isMic) {
+    for (let i = 0; i < 4; i++) {
+      const r = raw[i];
+      if (calibrating) floorL[i] = floorAge === 0 ? r : floorL[i] + (r - floorL[i]) * Math.min(1, dt * 4);
+      else if (r < floorL[i]) floorL[i] += (r - floorL[i]) * Math.min(1, dt * 2.5);
+      else floorL[i] += Math.min(r - floorL[i], dt * (gateOpen ? 0.0015 : 0.02));
+      floorL[i] = Math.min(floorL[i], 0.5);
+    }
+    floorAge += dt;
+  }
+
+  const ex = [0, 0, 0, 0];
+  for (let i = 0; i < 4; i++) {
+    ex[i] = Math.max(0, raw[i] - floorL[i] - (isMic ? NOISE_MARGIN : 0));
+    // loudness-aware gain: louder music fills the range, quiet sound stays small
+    peaks[i] = Math.max(ex[i], peaks[i] * Math.pow(0.8, dt));
+    const n = Math.min(1.8, (ex[i] / Math.max(peaks[i], PEAK_MIN)) * gainK * 1.7) * presence;
+    const shaped = Math.pow(Math.max(0, n), 0.75); // lifts the quiet end so small sounds show clearly
+    const k = keys[i], up = shaped > smooth[k];
+    smooth[k] += (shaped - smooth[k]) * Math.min(1, dt * (up ? 40 : (gateOpen ? 11 : 16))); // near-instant attack, quick release
+  }
+  // beat detection: onsets in the low end (with a little low-mid) above the floor, only while music is present
+  const e = ex[0] * 0.8 + ex[1] * 0.2;
+  bassAvg += (e - bassAvg) * Math.min(1, dt * 3);
+  bassVar += ((e - bassAvg) ** 2 - bassVar) * Math.min(1, dt * 3);
+  const thresh = bassAvg + Math.max(0.01, Math.sqrt(bassVar) * 0.7);
+  const rising = e - onsetPrev > 0.003;
+  onsetPrev = e;
+  if (gateOpen && presence > 0.25 && rising && e > thresh && e > 0.022 && t - lastBeat > 0.15) {
+    beat = 1; lastBeat = t; beatCount++;
+    beatTimes.push(t); if (beatTimes.length > 24) beatTimes.shift();
+    punchAvg += ((e - bassAvg) - punchAvg) * 0.15; // how hard the kicks stand out from the bed of sound
+  }
+  beat *= Math.exp(-dt * 7);
+  // snare / hi-hat onsets from the mids and highs
+  const hv = ex[1] * 0.4 + ex[2] * 0.6;
+  hiAvg += (hv - hiAvg) * Math.min(1, dt * 4);
+  if (gateOpen && presence > 0.25 && hv - hiPrev > 0.005 && hv > hiAvg + 0.014 && t - lastHit > 0.08) { hit = 1; lastHit = t; hitCount++; }
+  hiPrev = hv;
+  hit *= Math.exp(-dt * 10);
+  // spectral balance for the style guess (slow averages, so one loud hit doesn't flip it)
+  const tot = ex[0] + ex[1] + ex[2] + 1e-4;
+  bassShare += (ex[0] / tot - bassShare) * Math.min(1, dt * 0.5);
+  brightShare += (ex[2] / tot - brightShare) * Math.min(1, dt * 0.5);
+  updateDanceStyle(t);
+  // log-spaced spectrum for the halo
+  const hz = actx.sampleRate / analyser.fftSize, fMin = 32, fMax = 15000;
+  let frameMax = 0;
+  for (let i = 0; i < SPEC_N; i++) {
+    const f0 = fMin * Math.pow(fMax / fMin, i / SPEC_N), f1 = fMin * Math.pow(fMax / fMin, (i + 1) / SPEC_N);
+    const a = Math.floor(f0 / hz), b = Math.max(a, Math.floor(f1 / hz));
+    let m = 0; for (let j = a; j <= b && j < freq.length; j++) m = Math.max(m, freq[j]);
+    const v = (m / 255) * (0.75 + 0.6 * i / SPEC_N); // lift treble a little
+    frameMax = Math.max(frameMax, v);
+    const up = v > specSmooth[i];
+    specSmooth[i] += (v - specSmooth[i]) * Math.min(1, dt * (up ? 25 : 7));
+  }
+  specPeak = Math.max(frameMax, specPeak * Math.pow(0.85, dt));
+  const norm = presence * gainK / Math.max(specPeak, 0.25);
+  for (let i = 0; i < SPEC_N; i++) {
+    const nb = (specSmooth[Math.max(0, i - 1)] + specSmooth[i] * 2 + specSmooth[Math.min(SPEC_N - 1, i + 1)]) / 4;
+    specBytes[i] = Math.max(0, Math.min(255, Math.pow(nb * norm, 1.5) * 255));
+  }
+}
+
+
+
+/* ---------------- Microphone ---------------- */
+async function listen() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('unsupported');
+  if (!actx) {
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    analyser = actx.createAnalyser();
+    analyser.fftSize = 2048; analyser.smoothingTimeConstant = 0.35; analyser.minDecibels = -92; analyser.maxDecibels = -18;
+    freq = new Uint8Array(analyser.frequencyBinCount);
+  }
+  if (actx.state === 'suspended') await actx.resume();
+  const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  stop(); stream = s;
+  srcNode = actx.createMediaStreamSource(s); srcNode.connect(analyser);
+  floorL.fill(0); floorAge = 0; gateOpen = false; gateHold = 0; presence = 0; onsetPrev = 0;
+  bassAvg = 0; bassVar = 0; hiAvg = 0; hiPrev = 0; peaks.fill(0);
+  mode = 'mic';
+}
+function stop() {
+  if (srcNode) { try { srcNode.disconnect(); } catch (e) {} srcNode = null; }
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  mode = null;
+}
+
+/* ---------------- Render loop ---------------- */
+let last = performance.now(), T = 0, shakeSeen = 0;
+const shakeV = [0, 0];
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(now) {
+  const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
+  T += dt * (mode ? presence : 1);
+  analyze(dt, now / 1000);
+  stepField(dt * (reduceMotion ? 0.5 : 1), now / 1000);
+  gl.viewport(0, 0, W, H);
+  gl.useProgram(prog);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, gridTex);
+  gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, COLS, ROWS, gl.RED, gl.UNSIGNED_BYTE, bytes);
+  gl.uniform1i(U.uGrid, 0);
+  gl.uniform2i(U.uDims, COLS, ROWS);
+  gl.uniform2f(U.uRes, W, H);
+  gl.uniform1f(U.uCell, cellPx);
+  gl.uniform1f(U.uTime, T);
+  gl.uniform1f(U.uLevel, mode ? smooth.level : 0.15);
+  gl.uniform1f(U.uBeat, beat);
+  if (beatCount !== shakeSeen) { shakeSeen = beatCount; const a = Math.random() * 6.283, m = cellPx * (0.25 + 0.5 * Math.min(1, smooth.bass)); shakeV[0] = Math.cos(a) * m; shakeV[1] = Math.sin(a) * m; }
+  const sk = reduceMotion ? 0 : beat * beat;
+  gl.uniform2f(U.uShake, shakeV[0] * sk, shakeV[1] * sk);
+  gl.uniform3f(U.uBg, colNow[0], colNow[1], colNow[2]);
+  gl.uniform3f(U.uHi, colNow[3], colNow[4], colNow[5]);
+  gl.uniform3f(U.uInkA, colNow[6], colNow[7], colNow[8]);
+  gl.uniform3f(U.uInkB, colNow[9], colNow[10], colNow[11]);
+  gl.uniform3f(U.uInkC, colNow[12], colNow[13], colNow[14]);
+  gl.uniform1f(U.uTint, colNow[15]);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  requestAnimationFrame(frame);
+}
+resize();
+requestAnimationFrame(frame);
+
+window.FIELD = {
+  listen, stop,
+  // Riff talking: little blooms of cells; 'ripple' sends a shockwave (used while he headbangs)
+  pulse(strength, kind) { burst(strength); seedShift += 0.4; if (kind) spawnMotif(Math.min(1, strength + 0.2), kind); },
+  state: () => ({ listening: mode === 'mic', presence, beatCount, level: smooth.level, bass: smooth.bass }),
+};
+})();
+</script>
+<script>
+(() => {
+'use strict';
+
+/* =====================================================================
+   1. FACTS: everything the buddy knows. He never answers beyond this.
+   ===================================================================== */
+const ME = {
+  name: 'Samiksha',
+  fullName: 'Samiksha Anasane',
+  age: 23,
+  years: '3 years',
+  companies: ['Lemon Yellow', 'Multibagg'],
+  interests: ['UX design', 'interaction design', 'systems thinking', 'visual design'],
+  now: 'a Master\'s in Integrated Design and Technology at IIT Gandhinagar',
+  bachelors: 'a B.Tech in Computer Science',
+  contact: '',                                        // TODO: email or LinkedIn link; blank = "ask her directly"
+};
+/* Where reviews go. Every review is saved in this browser (localStorage 'riff.reviews').
+   To actually receive them, paste a form endpoint here, e.g. a free Formspree form: 'https://formspree.io/f/xxxxxxx'.
+   Reviews are POSTed to it as JSON { name, email, review, page, sentAt }. Open riff.html#reviews to see this browser's copies. */
+const REVIEWS = { endpoint: '' };
+const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+
+/* =====================================================================
+   2. PERSONALITY: how he talks. Placeholder voice until Samiksha's traits arrive:
+      friendly, proud of her, honest, humble, a little playful. Never says anything bad,
+      never invents facts, politely declines personal questions.
+   ===================================================================== */
+const INTENTS = [
+  { id: 'greet', keys: ['hi', 'hello', 'hey', 'hiya', 'yo', 'sup', 'good morning', 'good afternoon', 'good evening', 'namaste'],
+    say: [
+      `hi! i'm Riff, ${ME.name}'s sidekick. ask me anything about her work, studies or what she's into. fair warning: i'm a bit of a fan.`,
+      `hey there! recruiter? curious human? either way, ask me about ${ME.name}. i know things.`,
+    ] },
+  { id: 'how', keys: ['how is', 'hows', 'what is she like', 'what\'s she like', 'is she good', 'good designer', 'any good', 'tell me about her', 'describe', 'opinion', 'think of her', 'personality', 'kind of person', 'strength', 'strengths', 'best at', 'great', 'talented'],
+    say: [
+      `honestly? really good. she's a designer with a computer science brain, so she thinks about how it works AND how it feels. i'm biased, but i'm not wrong.`,
+      `she thinks big: systems, people, the whole experience, not just the screen. and she can talk to engineers in their own language. ${ME.years} of real work backs that up.`,
+      `short version: curious, thoughtful, and she does the work. she went back to study at IIT Gandhinagar after ${ME.years} in the field. that says a lot.`,
+    ] },
+  { id: 'who', keys: ['who is', 'who\'s', 'about samiksha', 'about her', 'introduce', 'summary', 'overview', 'background', 'samiksha'],
+    say: [
+      `${ME.fullName} is a designer with ${ME.years} of experience. she has ${ME.bachelors}, and she's now doing ${ME.now}.`,
+    ] },
+  { id: 'years', keys: ['how many years', 'how long', 'years of experience', 'how experienced', 'seniority', 'senior', 'junior'],
+    say: [
+      `${ME.years} of experience. real projects, real teams, real deadlines.`,
+      `${ME.years}. long enough to know what works, curious enough to keep learning.`,
+    ] },
+  { id: 'work', keys: ['experience', 'worked', 'work', 'companies', 'company', 'job', 'jobs', 'career', 'previous', 'employer', 'agency', 'studio', 'lemon yellow', 'multibagg', 'multibag', 'projects', 'portfolio', 'case study', 'case studies'],
+    say: [
+      `she has ${ME.years} of experience, including work at ${list(ME.companies)}. ask her about the projects. she tells those stories better than i do.`,
+      `${list(ME.companies)}, ${ME.years} in total. i'm still learning her project list, so for the details, go straight to the source: her.`,
+    ] },
+  { id: 'interests', keys: ['interest', 'interests', 'interested', 'passion', 'passionate', 'love', 'enjoy', 'focus', 'skills', 'skill', 'specialize', 'specialise', 'specialty', 'good at', 'what does she do', 'what kind of design', 'domain'],
+    say: [
+      `${list(ME.interests)}. basically: how things work and how they feel, at the same time.`,
+      `she's into ${list(ME.interests)}. she zooms out: how the whole system fits together, and how it feels to the people inside it.`,
+    ] },
+  { id: 'now', keys: ['currently', 'right now', 'these days', 'now', 'doing', 'studying', 'student', 'masters', 'master', 'iit', 'gandhinagar', 'idt', 'integrated design'],
+    say: [
+      `right now she's doing ${ME.now}. design and technology, together. very her.`,
+    ] },
+  { id: 'edu', keys: ['education', 'degree', 'degrees', 'study', 'studied', 'college', 'university', 'bachelor', 'bachelors', 'btech', 'b.tech', 'qualification', 'qualifications', 'graduate', 'graduated'],
+    say: [
+      `${ME.bachelors}, then ${ME.now} (in progress). code first, then design. strong combo.`,
+    ] },
+  { id: 'tech', keys: ['code', 'coding', 'developer', 'engineer', 'engineering', 'technical', 'computer science', 'programming', 'developers', 'tech'],
+    say: [
+      `yes, she studied computer science, so she understands how things actually get built. engineers like working with designers like that.`,
+    ] },
+  { id: 'hire', keys: ['why hire', 'why should', 'hire her', 'should we hire', 'good fit', 'fit for', 'why her', 'stand out', 'unique', 'different'],
+    say: [
+      `design skills, plus a computer science background, plus ${ME.years} of experience, plus she's at IIT Gandhinagar sharpening all of it. i'd hire her. i can't, i'm a sprite. you can.`,
+    ] },
+  { id: 'music', keys: ['music', 'taste in music', 'music taste', 'song', 'songs', 'listen', 'listens', 'listening', 'band', 'bands', 'rock', 'metal', 'playlist', 'spotify', 'genre', 'genres', 'singer', 'singers', 'bollywood', 'retro', 'headphones'],
+    weight: 1.5,
+    say: [
+      `oh, you found my favourite topic. she's a rock kid at heart: alternative rock and pop, metal, indie folk and rock, classic rock. if it's emotionally intense, it's on her playlist. plot twist: she also loves old retro Bollywood. headbanging one minute, golden-era Bollywood the next. range.`,
+      `her playlist has no chill. metal, alternative, classic rock, indie folk... anything that hits right in the feelings. then she switches to retro Bollywood like it's nothing. why do you think i wear headphones?`,
+    ] },
+  { id: 'weak', keys: ['weakness', 'weaknesses', 'bad', 'worst', 'flaw', 'flaws', 'red flag', 'improve', 'negative', 'cons', 'struggle', 'fail', 'failure', 'mistake'],
+    say: [
+      `honest answer? that's a great one to ask her directly. she'll give you a real answer, not a rehearsed one. what i can say: she's still learning on purpose. that's why she went back for a master's.`,
+    ] },
+  { id: 'age', keys: ['age', 'how old', 'old', 'years old', 'young'],
+    weight: 1.5,
+    say: [
+      `she's ${ME.age}, and full of passion for creating things. young, curious, and already ${ME.years} into the craft. imagine where she'll be in a few more.`,
+      `${ME.age}! young enough to question everything, experienced enough to know what's worth questioning. and she loves to create.`,
+    ] },
+  { id: 'private', keys: ['salary', 'pay', 'ctc', 'married', 'boyfriend', 'girlfriend', 'relationship', 'address', 'phone', 'religion', 'family', 'kids', 'live', 'lives'],
+    say: [
+      `that one's for ${ME.name} to answer, not me. i only gossip about her work.`,
+      `personal stuff? i'll let her share that herself. ask me about her design work instead!`,
+    ] },
+  { id: 'contact', keys: ['contact', 'email', 'reach', 'linkedin', 'connect', 'talk to her', 'meet', 'available', 'availability', 'open to', 'hiring', 'internship', 'resume', 'cv'],
+    say: () => [ME.contact
+      ? `best way to reach her: ${ME.contact}. tell her the buddy sent you.`
+      : `the best way is to reach out to her directly. she'd love to chat. (her contact details are coming to this page soon.)`] },
+  { id: 'buddy', keys: ['who are you', 'what are you', 'are you ai', 'are you a bot', 'are you real', 'your name', 'you'],
+    say: [
+      `me? i'm Riff, ${ME.name}'s sidekick. i dance, i answer questions, i brag about her. mostly the last one.`,
+    ] },
+  { id: 'review', keys: ['review', 'reviews', 'feedback', 'testimonial', 'recommend', 'recommendation', 'leave a review', 'rate her', 'compliment'],
+    weight: 1.5,
+    say: [`ooh, a review? she'll love that. here, write it down and i'll make sure she gets it.`] },
+  { id: 'thanks', keys: ['thanks', 'thank you', 'thx', 'ty', 'cool', 'nice', 'great thanks', 'awesome', 'bye', 'goodbye'],
+    say: [
+      `anytime! anything else you want to know about ${ME.name}?`,
+      `happy to help. ask me more, i'm not going anywhere. literally, i'm a sprite.`,
+    ] },
+];
+const FALLBACK = [
+  `hmm, she hasn't told me that one yet, and i don't make things up. try asking about her experience, studies or interests. or ask her directly!`,
+  `good question. i don't know that one, and i'd rather say so than guess. ask me about her work, her studies or what she's into.`,
+];
+const POKES = ['hey! hi. ask me something about Samiksha.', 'boop received. now ask me a question.', 'i\'m ticklish. also very informative. try me.'];
+const SUGGEST = ['How is Samiksha?', 'How many years of experience?', 'Where has she worked?', 'What is she interested in?', 'What is she doing now?', 'Why should we hire her?', 'What is Samiksha\'s taste in music?'];
+
+/* =====================================================================
+   3. MATCHING: score every intent by the phrases it finds in the question.
+      Longer phrases count more, so "how many years" beats a bare "years".
+   ===================================================================== */
+const norm = s => ' ' + s.toLowerCase().replace(/[’']/g, '\'').replace(/[^a-z0-9.' ]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+function pickIntent(q) {
+  const t = norm(q);
+  let best = null, bestScore = 0;
+  for (const it of INTENTS) {
+    let score = 0;
+    for (const k of it.keys) if (t.includes(' ' + k + ' ')) score += (k.split(' ').length * 2 + k.length / 20) * (it.weight || 1);
+    if (score > bestScore) { best = it; bestScore = score; }
+  }
+  return best;
+}
+const recent = [];
+function answerFor(q) {
+  const it = pickIntent(q);
+  const lines = it ? (typeof it.say === 'function' ? it.say() : it.say) : FALLBACK;
+  const fresh = lines.filter(l => !recent.includes(l));
+  const line = (fresh.length ? fresh : lines)[Math.floor(Math.random() * (fresh.length || lines.length))];
+  recent.push(line); if (recent.length > 8) recent.shift();
+  return { line, intent: it ? it.id : 'unknown' };
+}
+
+/* =====================================================================
+   4. THE BUDDY: same pixel blob as Pixel Bloom (body, nubs, antenna, pink headphones),
+      with conversational moods instead of music: idle, think, talk, proud.
+   ===================================================================== */
+const bc = document.getElementById('buddy'), out = bc.getContext('2d');
+const spr = document.createElement('canvas'); spr.width = 40; spr.height = 36;
+const sil = document.createElement('canvas'); sil.width = 40; sil.height = 36;
+const sg = spr.getContext('2d'), lg = sil.getContext('2d');
+const BC = { body: '#eef1fa', shade: '#c3cbe3', dark: '#14162e', line: '#0a0b22', glow: '#ffffff', band: '#3d4380', cup: '#ffb3d1', cupHi: '#ffe3ee', cupDk: '#e889b0' };
+const S = { sy: [1, 0, 1], sx: [1, 0, 1], lean: [0, 0, 0], hop: [0, 0, 0], ant: [0, 0, 0] };
+function spring(s, k, c, dt) {
+  for (let i = 0; i < 4; i++) { const h = dt / 4, a = -k * (s[0] - s[2]) - c * s[1]; s[1] += a * h; s[0] += s[1] * h; }
+  if (!isFinite(s[0]) || Math.abs(s[0]) > 50) { s[0] = s[2]; s[1] = 0; }
+}
+let mood = 'idle', moodUntil = 0, arms = [0.35, 0.35], armT = [0.35, 0.35];
+let look = 0, lookT = 0, lookAt = 0, blinkAt = 2, blink = 0, acc = 1, talkTick = 0;
+function px(x, y, c) { sg.fillStyle = c; sg.fillRect(Math.round(x), Math.round(y), 1, 1); }
+function line(x0, y0, x1, y1, c) {
+  x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
+  const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+  let err = dx + dy;
+  for (;;) { px(x0, y0, c); if (x0 === x1 && y0 === y1) break; const e2 = 2 * err; if (e2 >= dy) { err += dy; x0 += sx; } if (e2 <= dx) { err += dx; y0 += sy; } }
+}
+let seenBeat = 0;
+const FL = { P: '#ffb3d1', M: '#d158ff', Y: '#ffd84a', O: '#ffa62b', G: '#3ccf7a', D: '#1f8f52' };
+const heard = () => !!(window.FIELD && window.FIELD.state().listening && window.FIELD.state().presence > 0.35);
+function setMood(m, secs) { mood = m; moodUntil = secs ? performance.now() / 1000 + secs : 0; }
+function bounce(power) { S.sy[1] -= 3 * power; S.hop[1] += 6 * power; S.ant[1] += (Math.random() - 0.5) * 10 * power; }
+
+function draw(dt, t) {
+  dt = Math.max(0, Math.min(0.05, dt || 0));
+  if (moodUntil && t > moodUntil) { mood = 'idle'; moodUntil = 0; }
+  if (mood === 'think') {          // listening hard: tall, tilted, nub to chin, antenna quivering, eyes up
+    S.sy[2] = 1.06; S.sx[2] = 0.96; S.lean[2] = 0.18; S.hop[2] = 0; S.ant[2] = -0.4 + Math.sin(t * 22) * 0.12;
+    armT = [0.3, 2.3]; lookT = 1;
+  } else if (mood === 'talk') {    // chatty: little bob on every few letters, nubs gesturing
+    S.sy[2] = 1 + Math.sin(t * 9) * 0.02; S.sx[2] = 1; S.lean[2] = Math.sin(t * 2.4) * 0.08; S.hop[2] = 0; S.ant[2] = 0;
+    if (t > talkTick) { talkTick = t + 0.28 + Math.random() * 0.25; armT = [0.3 + Math.random() * 1.6, 0.3 + Math.random() * 1.6]; S.sy[1] -= 1.4; }
+    lookT = 0;
+  } else if (mood === 'rock') {    // music talk: headbanging, antenna whipping, both nubs thrown up
+    S.sx[2] = 1.02; S.lean[2] = 0.06; S.hop[2] = 0; S.ant[2] = 0;
+    S.sy[2] = 0.97;
+    if (t > talkTick) { talkTick = t + 0.36; S.sy[1] -= 12; S.ant[1] += (Math.random() < 0.5 ? -1 : 1) * 24; S.lean[1] += (Math.random() - 0.5) * 5; }
+    armT = [2.6 + Math.sin(t * 11) * 0.25, 2.6 - Math.sin(t * 11) * 0.25]; lookT = 0;
+  } else if (mood === 'proud') {   // bragging: chest out, both nubs up, happy eyes, a hop now and then
+    S.sy[2] = 1.08; S.sx[2] = 1.02; S.lean[2] = Math.sin(t * 3) * 0.1; S.hop[2] = 0; S.ant[2] = Math.sin(t * 6) * 0.3;
+    if (t > talkTick) { talkTick = t + 0.55; S.hop[1] += 10; S.sy[1] -= 2; }
+    armT = [2.6 + Math.sin(t * 8) * 0.2, 2.6 - Math.sin(t * 8) * 0.2]; lookT = 0;
+  } else if (mood === 'gift') {    // holding a flower out to you: right nub forward and up, happy eyes, little bounces
+    S.sy[2] = 1.05; S.sx[2] = 1; S.lean[2] = 0.12; S.hop[2] = 0; S.ant[2] = Math.sin(t * 5) * 0.3;
+    if (t > talkTick) { talkTick = t + 0.9; S.hop[1] += 6; }
+    armT = [0.5, 2.05]; lookT = 0.6;
+  } else if (heard()) {            // idle, but the room has music: he bops along on every beat
+    const F = window.FIELD.state();
+    S.sy[2] = 1 + F.level * 0.05; S.sx[2] = 1; S.lean[2] = Math.sin(t * 2) * 0.06; S.hop[2] = 0; S.ant[2] = 0;
+    if (F.beatCount !== seenBeat) { seenBeat = F.beatCount; S.sy[1] -= 4 + 5 * F.bass; S.ant[1] += (Math.random() - 0.5) * 16; if (F.bass > 0.6 && Math.random() < 0.4) S.hop[1] += 10; armT = Math.random() < 0.5 ? [2.3, 0.6] : [0.6, 2.3]; }
+    lookT = 0;
+  } else {                         // idle: breathing, blinking, looking around
+    S.sy[2] = 1 + Math.sin(t * 2.2) * 0.015; S.sx[2] = 1; S.lean[2] = 0; S.hop[2] = 0; S.ant[2] = 0;
+    armT = [0.35, 0.35];
+    if (t > lookAt) { lookT = [-1, 0, 1][Math.floor(Math.random() * 3)]; lookAt = t + 1 + Math.random() * 2.5; }
+  }
+  if (t > blinkAt) { blink = 0.14; blinkAt = t + 2 + Math.random() * 3; }
+  blink = Math.max(0, blink - dt);
+  spring(S.sy, 140, 9, dt); spring(S.sx, 140, 9, dt); spring(S.lean, 90, 8, dt); spring(S.hop, 260, 16, dt); spring(S.ant, 90, 5, dt);
+  if (S.hop[0] < 0) { S.hop[0] = 0; S.hop[1] = Math.abs(S.hop[1]) * 0.3; }
+  for (let i = 0; i < 2; i++) arms[i] += (armT[i] - arms[i]) * Math.min(1, dt * 14);
+  look += (lookT - look) * Math.min(1, dt * 8);
+
+  acc += dt; if (acc < 1 / 30) return; acc = 0;
+  sg.clearRect(0, 0, 40, 36);
+  const ground = 33, sy = Math.max(0.6, Math.min(1.4, S.sy[0])), sx = Math.max(0.75, Math.min(1.35, S.sx[0] * (2 - sy) * 0.5 + 0.5));
+  const rx = 8 * sx, ry = 9 * sy, lean = Math.max(-0.5, Math.min(0.5, S.lean[0])), hop = Math.min(5, S.hop[0] * 0.25);
+  const cy = ground - ry - hop, cx = 20;
+  for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
+    const v = (y + 0.5 - cy) / ry; if (Math.abs(v) > 1) continue;
+    const shear = lean * (cy + ry - y) * 0.45;
+    for (let x = 0; x < 40; x++) {
+      const u = (x + 0.5 - cx - shear) / rx;
+      if (Math.pow(Math.abs(u), 2.6) + Math.pow(Math.abs(v), 2.6) <= 1) px(x, y, (u < -0.55 && v > -0.2) || v > 0.72 ? BC.shade : BC.body);
+    }
+  }
+  const topY = cy - ry, topX = cx + lean * (2 * ry) * 0.45;
+  const fy = Math.min(ground, Math.round(cy + ry));
+  px(cx - 4, fy, BC.dark); px(cx - 3, fy, BC.dark); px(cx + 3, fy, BC.dark); px(cx + 4, fy, BC.dark);
+  const armY = cy + ry * 0.1, shearA = lean * (cy + ry - armY) * 0.45;
+  for (const [side, a] of [[-1, arms[0]], [1, arms[1]]]) {
+    const x0 = cx + shearA + side * (rx + 0.2), x1 = x0 + side * Math.sin(a) * 3, y1 = armY + Math.cos(a) * 3;
+    line(x0, armY, x1, y1, BC.body);
+    if (side > 0 && mood === 'gift') {               // a tiny flower in his right nub
+      const hx = Math.round(x1) + 1, hy = Math.round(y1);
+      px(hx, hy - 1, FL.G); px(hx, hy - 2, FL.G); px(hx - 1, hy - 2, FL.D);
+      const fx = hx, fy = hy - 4;
+      px(fx - 1, fy, FL.P); px(fx + 1, fy, FL.P); px(fx, fy - 1, FL.P); px(fx, fy + 1, FL.M);
+      px(fx - 1, fy - 1, FL.M); px(fx + 1, fy - 1, FL.M); px(fx - 1, fy + 1, FL.M); px(fx + 1, fy + 1, FL.M);
+      px(fx, fy, FL.Y);
+    }
+  }
+  const antA = S.ant[0] * 0.5 + lean * 1.2, ax = topX + Math.sin(antA) * 5, ay = topY - Math.cos(antA) * 5;
+  line(topX, topY, ax, ay, BC.shade);
+  px(ax, ay, BC.glow);
+  if (mood === 'think' && Math.sin(t * 10) > 0) { px(ax - 1, ay, BC.glow); px(ax + 1, ay, BC.glow); px(ax, ay - 1, BC.glow); }
+  // headphones
+  const cupY = cy - ry * 0.35;
+  for (let i = 0; i <= 80; i++) {
+    const a = Math.PI * i / 80, c = Math.cos(a), sn = Math.sin(a);
+    const y = cy - (ry + 1) * Math.pow(sn, 2 / 2.6);
+    if (y > cupY - 2) continue;
+    px(cx + lean * (cy + ry - y) * 0.45 + Math.sign(c) * (rx + 1) * Math.pow(Math.abs(c), 2 / 2.6), y, BC.band);
+  }
+  for (const side of [-1, 1]) {
+    const x0 = Math.round(cx + lean * (cy + ry - cupY) * 0.45 + side * (rx - 0.5)) - 1;
+    for (let yy = 0; yy < 5; yy++) for (let xx = 0; xx < 3; xx++) {
+      if ((yy === 0 || yy === 4) && (side < 0 ? xx === 0 : xx === 2)) continue;
+      px(x0 + xx, cupY - 2 + yy, BC.cup);
+    }
+    px(x0 + 1, cupY - 1, BC.cupHi); px(x0 + (side < 0 ? 0 : 2), cupY + 1, BC.cupDk);
+  }
+  // eyes
+  const ey = cy - ry * 0.2 - (mood === 'think' ? 1 : 0), exOff = lean * (cy + ry - ey) * 0.45 + look * 1.5;
+  for (const side of [-1, 1]) {
+    const ex = cx + exOff + side * 3 - (side > 0 ? 1 : 0);
+    if (mood === 'think') { px(ex, ey, BC.dark); px(ex, ey - 1, BC.dark); }                                     // eyes up, thinking
+    else if (mood === 'rock' && Math.sin(t * 17) > 0) { px(ex - 1, ey, BC.dark); px(ex, ey, BC.dark); px(ex + 1, ey, BC.dark); } // eyes squeezed shut mid-bang
+    else if (mood === 'proud' || mood === 'rock' || mood === 'gift') { px(ex - 1, ey, BC.dark); px(ex, ey - 1, BC.dark); px(ex + 1, ey, BC.dark); }    // ^ ^
+    else if (blink > 0) { px(ex - 1, ey, BC.dark); px(ex, ey, BC.dark); }
+    else { px(ex, ey, BC.dark); px(ex, ey + 1, BC.dark); }
+  }
+  // outline + shadow
+  lg.clearRect(0, 0, 40, 36); lg.globalCompositeOperation = 'source-over'; lg.drawImage(spr, 0, 0);
+  lg.globalCompositeOperation = 'source-in'; lg.fillStyle = BC.line; lg.fillRect(0, 0, 40, 36);
+  out.clearRect(0, 0, 40, 36);
+  const sw = Math.round(rx * 2 - hop * 1.2);
+  out.fillStyle = 'rgba(0,0,40,.35)'; out.fillRect(Math.round(20 - sw / 2), ground + 1, sw, 1);
+  for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) out.drawImage(sil, ox, oy);
+  out.drawImage(spr, 0, 0);
+}
+let last = 0;
+function frame(ms) { const t = ms / 1000; draw(t - last, t); last = t; requestAnimationFrame(frame); }
+requestAnimationFrame(frame);
+
+/* =====================================================================
+   5. CONVERSATION: think for a beat, then type the answer out in the bubble.
+   ===================================================================== */
+const bubble = document.getElementById('bubble'), bubbleTxt = bubble.querySelector('span');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let typeTimer = 0, thinkTimer = 0;
+const PROUD = new Set(['how', 'hire', 'who', 'years', 'work']);
+function speak(text, intent) {
+  clearInterval(typeTimer); clearTimeout(thinkTimer);
+  bubble.classList.remove('thinking', 'done');
+  setMood(intent === 'gift' ? 'gift' : intent === 'music' ? 'rock' : PROUD.has(intent) ? 'proud' : 'talk');
+  bounce(PROUD.has(intent) ? 2 : 1);
+  if (reduced) { bubbleTxt.textContent = text; bubble.classList.add('done'); setMood(mood === 'gift' ? 'gift' : 'idle', mood === 'gift' ? 6 : 0); return; }
+  let i = 0; bubbleTxt.textContent = '';
+  typeTimer = setInterval(() => {
+    i += 1; bubbleTxt.textContent = text.slice(0, i);
+    if (window.FIELD && i % (mood === 'rock' ? 6 : 10) === 0) window.FIELD.pulse(mood === 'rock' ? 0.55 : 0.22, mood === 'rock' && i % 24 === 0 ? 'ripple' : null);
+    if (i >= text.length) { clearInterval(typeTimer); bubble.classList.add('done'); setMood(mood, mood === 'gift' ? 6 : 1.2); }
+  }, 26);
+}
+function ask(q) {
+  q = q.trim(); if (!q) return;
+  clearInterval(typeTimer); clearTimeout(thinkTimer);
+  bubble.classList.remove('done'); bubble.classList.add('thinking');
+  bubbleTxt.textContent = '"' + q + '" … hmm';
+  setMood('think');
+  const { line, intent } = answerFor(q);
+  thinkTimer = setTimeout(() => { speak(line, intent); if (intent === 'review') setTimeout(openReview, reduced ? 0 : 1600); }, reduced ? 0 : 650 + Math.random() * 400);
+}
+
+const form = document.getElementById('ask'), input = document.getElementById('q');
+form.addEventListener('submit', e => { e.preventDefault(); ask(input.value); input.value = ''; });
+const chips = document.getElementById('chips');
+for (const s of SUGGEST) {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = s;
+  b.addEventListener('click', () => ask(s));
+  chips.append(b);
+}
+const listenBtn = document.getElementById('listen');
+listenBtn.addEventListener('click', async () => {
+  if (!window.FIELD) { speak(`this browser can't draw my background, sorry. i can still answer questions though!`, 'talk'); return; }
+  if (window.FIELD.state().listening) {
+    window.FIELD.stop(); listenBtn.setAttribute('aria-pressed', 'false'); listenBtn.textContent = 'React to sound';
+    speak(`ok, ears off. it's quiet in here now.`, 'talk'); return;
+  }
+  try {
+    await window.FIELD.listen();
+    listenBtn.setAttribute('aria-pressed', 'true'); listenBtn.textContent = 'Listening';
+    speak(`ooh, i can hear the room now. play something good. ${ME.name} would pick rock.`, 'music');
+  } catch (e) {
+    speak(`i couldn't get to the microphone. that's ok, i'll just vibe on my own.`, 'talk');
+  }
+});
+/* =====================================================================
+   6. REVIEWS: name required, email optional, review required. Saved locally, and sent to
+      REVIEWS.endpoint when one is set. When it's in, Riff hands the visitor a flower.
+   ===================================================================== */
+const dlg = document.getElementById('review'), rvForm = document.getElementById('review-form');
+const rvName = document.getElementById('rv-name'), rvEmail = document.getElementById('rv-email'), rvText = document.getElementById('rv-text');
+const rvSend = document.getElementById('review-send'), rvSendErr = document.getElementById('rv-send-err');
+const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+function openReview() {
+  if (dlg.open) return;
+  rvSendErr.textContent = '';
+  dlg.showModal(); rvName.focus();
+}
+function fieldError(el, msg) {
+  document.getElementById(el.id + '-err').textContent = msg;
+  el.setAttribute('aria-invalid', msg ? 'true' : 'false');
+  return !msg;
+}
+function validate() {
+  const okName = fieldError(rvName, rvName.value.trim() ? '' : 'Please tell Samiksha who this is from.');
+  const em = rvEmail.value.trim();
+  const okEmail = fieldError(rvEmail, !em || EMAIL_OK.test(em) ? '' : 'That email doesn\'t look right. You can also leave it empty.');
+  const okText = fieldError(rvText, rvText.value.trim() ? '' : 'Write a few words for her review.');
+  const first = !okName ? rvName : !okEmail ? rvEmail : !okText ? rvText : null;
+  if (first) first.focus();
+  return !first;
+}
+for (const el of [rvName, rvEmail, rvText]) el.addEventListener('input', () => { if (el.getAttribute('aria-invalid') === 'true') fieldError(el, ''); });
+function loadReviews() { try { return JSON.parse(localStorage.getItem('riff.reviews') || '[]'); } catch (e) { return []; } }
+async function storeReview(r) {
+  if (REVIEWS.endpoint) {
+    const res = await fetch(REVIEWS.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(r) });
+    if (!res.ok) throw new Error('send failed: ' + res.status);
+  }
+  try { const all = loadReviews(); all.push(r); localStorage.setItem('riff.reviews', JSON.stringify(all)); } catch (e) {}
+}
+rvForm.addEventListener('submit', async e => {
+  e.preventDefault();
+  rvSendErr.textContent = '';
+  if (!validate()) return;
+  const name = rvName.value.trim().slice(0, 80);
+  const review = { name, email: rvEmail.value.trim(), review: rvText.value.trim(), page: 'riff', sentAt: new Date().toISOString() };
+  if (rvForm.elements._gotcha.value) { dlg.close(); return; }  // a bot filled the hidden field: drop it quietly
+  rvSend.disabled = true; rvSend.textContent = 'Sending…';
+  try {
+    await storeReview(review);
+    rvForm.reset(); dlg.close();
+    try { localStorage.setItem('riff.flowerFor', name); } catch (e) {}
+    giveFlower(name);
+  } catch (err) {
+    rvSendErr.textContent = 'Riff couldn\'t send that just now. Check your connection and try again.';
+  } finally {
+    rvSend.disabled = false; rvSend.textContent = 'Send review';
+  }
+});
+document.getElementById('review-cancel').addEventListener('click', () => dlg.close());
+document.getElementById('review-open').addEventListener('click', openReview);
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); }); // click outside the form closes it
+
+/* The flower: a 13×17 pixel bloom in the Nebula colours, drawn once with a dark outline. */
+const FLOWER = [
+  '....MM.MM....',
+  '...MPPMPPM...',
+  '..MPPPMPPPM..',
+  '.MMPPYYYPPMM.',
+  'MPPPYOYOYPPPM',
+  'MPPPYYOYYPPPM',
+  '.MMPPYYYPPMM.',
+  '..MPPPMPPPM..',
+  '...MPPMPPM...',
+  '....MM.MM....',
+  '......G......',
+  '..GG..G......',
+  '.GDDG.G..GG..',
+  '..GDDGG.GDDG.',
+  '......GGDDG..',
+  '......G......',
+  '......G......',
+];
+const giftEl = document.getElementById('gift'), giftCv = giftEl.querySelector('canvas'), giftTxt = giftEl.querySelector('span');
+(function paintFlower() {
+  const g = giftCv.getContext('2d'), m = document.createElement('canvas'); m.width = 15; m.height = 19;
+  const mg = m.getContext('2d');
+  FLOWER.forEach((row, y) => [...row].forEach((ch, x) => { if (FL[ch]) { mg.fillStyle = FL[ch]; mg.fillRect(x + 1, y + 1, 1, 1); } }));
+  const o = document.createElement('canvas'); o.width = 15; o.height = 19; const og = o.getContext('2d');
+  og.drawImage(m, 0, 0); og.globalCompositeOperation = 'source-in'; og.fillStyle = BC.line; og.fillRect(0, 0, 15, 19);
+  for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.drawImage(o, dx, dy);
+  g.drawImage(m, 0, 0);
+})();
+function giveFlower(name) {
+  speak(`a flower for you, ${name}. thank you! samiksha's going to read every word. (i peeked. it's lovely.)`, 'gift');
+  if (window.FIELD) { window.FIELD.pulse(1, 'ripple'); setTimeout(() => window.FIELD.pulse(0.7, 'spiral'), 400); }
+  giftTxt.textContent = 'for ' + name.toLowerCase();
+  const r = bc.getBoundingClientRect();
+  const from = { x: r.left + r.width * 0.82, y: r.top + r.height * 0.45 };
+  // land beside the speech bubble if there's room, otherwise just above it
+  const b = bubble.getBoundingClientRect();
+  const to = b.right + 150 < innerWidth
+    ? { x: b.right + 80, y: b.top + b.height / 2 + 40 }
+    : { x: b.left + b.width / 2, y: Math.max(130, b.top - 20) };
+  giftEl.style.opacity = '1';
+  const W2 = 104 / 2;
+  const anim = giftEl.animate([
+    { transform: `translate(${from.x - W2}px, ${from.y - 60}px) scale(.15)`, opacity: 0 },
+    { transform: `translate(${from.x - W2}px, ${from.y - 90}px) scale(.35)`, opacity: 1, offset: .12 },
+    { transform: `translate(${to.x - W2}px, ${to.y - 80}px) scale(1.12)`, opacity: 1, offset: .32 },
+    { transform: `translate(${to.x - W2}px, ${to.y - 70}px) scale(1)`, opacity: 1, offset: .42 },
+    { transform: `translate(${to.x - W2}px, ${to.y - 76}px) scale(1) rotate(-4deg)`, opacity: 1, offset: .7 },
+    { transform: `translate(${to.x - W2}px, ${to.y - 70}px) scale(1) rotate(3deg)`, opacity: 1, offset: .86 },
+    { transform: `translate(${to.x - W2}px, ${to.y - 110}px) scale(.9)`, opacity: 0 },
+  ], { duration: reduced ? 4000 : 7000, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
+  anim.onfinish = () => { giftEl.style.opacity = '0'; };
+}
+
+/* Samiksha's view: riff.html#reviews lists the reviews saved in this browser, with a download. */
+function showSavedReviews() {
+  const all = loadReviews();
+  const box = document.createElement('dialog'); box.id = 'saved';
+  box.style.cssText = 'width:min(560px,calc(100vw - 32px));max-height:80vh;padding:22px;border:1px solid var(--line);border-radius:16px;background:rgba(14,11,36,.96);color:#fff;font:400 13px/1.5 var(--mono)';
+  const h = document.createElement('h2'); h.textContent = `Reviews saved in this browser (${all.length})`; h.style.cssText = 'margin:0 0 12px;font:800 20px/1.2 Syne,system-ui,sans-serif';
+  box.append(h);
+  if (!all.length) { const p = document.createElement('p'); p.textContent = 'None yet.'; box.append(p); }
+  for (const r of all.slice().reverse()) {
+    const d = document.createElement('div'); d.style.cssText = 'padding:10px 0;border-top:1px solid var(--line)';
+    const who = document.createElement('b'); who.textContent = r.name + (r.email ? ' · ' + r.email : '');
+    const when = document.createElement('div'); when.textContent = new Date(r.sentAt).toLocaleString(); when.style.color = 'var(--muted)';
+    const txt = document.createElement('p'); txt.textContent = r.review; txt.style.margin = '6px 0 0'; txt.style.whiteSpace = 'pre-wrap';
+    d.append(who, when, txt); box.append(d);
+  }
+  const row = document.createElement('div'); row.className = 'actions'; row.style.marginTop = '14px';
+  const dl = document.createElement('button'); dl.type = 'button'; dl.textContent = 'Download JSON';
+  dl.onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(all, null, 2)], { type: 'application/json' })); a.download = 'riff-reviews.json'; a.click(); };
+  const close = document.createElement('button'); close.type = 'button'; close.className = 'primary'; close.textContent = 'Close';
+  close.onclick = () => { box.close(); box.remove(); history.replaceState(null, '', location.pathname); };
+  row.append(dl, close); box.append(row);
+  document.body.append(box); box.showModal();
+}
+if (location.hash === '#reviews') showSavedReviews();
+
+bc.addEventListener('click', () => speak(POKES[Math.floor(Math.random() * POKES.length)], 'poke'));
+let flowerFor = ''; try { flowerFor = localStorage.getItem('riff.flowerFor') || ''; } catch (e) {}
+setTimeout(() => speak(flowerFor
+  ? `${flowerFor}! you're back. still got that flower? ask me anything else about ${ME.name}.`
+  : `hi! i'm Riff, ${ME.name}'s sidekick. ask me anything about her: work, studies, what she's into. fair warning: i'm a bit of a fan.`, 'greet'), 500);
+})();
+</script>
+</body>
+</html>
