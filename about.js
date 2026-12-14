@@ -48,7 +48,7 @@ const INTERESTS = [
     say: 'interaction design is all about the little moments. go on: flip the big switch, slide the slider, press the red button!',
     blurb: 'The little moments: how a toggle flips, how a button gives, how a slider feels under your thumb.' },
   { key: 'music', name: 'Music', floor: '#7a4a2a', wall: '#2e2a44', label: '#ffb35c', ink: '#2e2a44',
-    say: 'the music room! she plays piano and ukulele, but singing is her greatest talent. the vinyls on the wall are her playlist. tap the piano or the ukulele!',
+    say: 'the music room! she plays piano and ukulele, but singing is her greatest talent. the posters are her favourite bands: tap one to hear their song. tap the piano or the ukulele too!',
     blurb: 'I play piano and ukulele, and singing is my greatest talent. The vinyls on the wall are my playlist.' },
   { key: 'cosmos', name: 'Cosmos', floor: '#121735', wall: '#1a2150', label: '#ffe680', ink: '#121735',
     say: 'her cosmos corner: she loves reading about stars, planets and how unbelievably big it all is. that\'s why this whole portfolio is set in space and the cosmos. want some space music while you look around?',
@@ -65,9 +65,7 @@ const INTERESTS = [
 ];
 // music room: fill these in and the room picks them up
 const MUSIC = {
-  instagram: '',            // link to her music page on Instagram, e.g. 'https://www.instagram.com/…'
-  video: '',                // a video of her playing, e.g. 'media/piano.mp4' (shown on the TV)
-  photos: [],               // up to 2 photos of her playing, e.g. ['media/uke.jpg', 'media/stage.jpg']
+  instagram: 'https://www.instagram.com/samiksha._.music/', // her music page on Instagram
   playlist: [               // the vinyls on the wall
     { title: 'Song title', artist: 'Artist' }, { title: 'Song title', artist: 'Artist' }, { title: 'Song title', artist: 'Artist' },
     { title: 'Song title', artist: 'Artist' }, { title: 'Song title', artist: 'Artist' }, { title: 'Song title', artist: 'Artist' },
@@ -88,9 +86,10 @@ const mix = (a, b, t) => a + (b - a) * t;
 const KEYS = [
   { name: 'sky', travel: 0, dwell: 0.3 },
   { name: 'board', travel: 2.0, dwell: 0.7 },
+  { name: 'photos', travel: 0.6, dwell: 0.8 }, // her photo board, just left of the About me board
   ...STAGES.map((s, i) => ({ name: 'stage' + i, stage: i, travel: i ? 0.5 : 0.6, dwell: 0.65 })),
   { name: 'museum', travel: 0.8, dwell: 0.7 },
-  ...INTERESTS.map((r, i) => ({ name: 'room' + i, room: i, travel: 1.1, dwell: 0.65 })),
+  ...INTERESTS.map((r, i) => ({ name: 'room' + i, room: i, travel: 1.1, dwell: 1.3 })), // a long stop in each room, so walking around doesn't scroll you out of it
   { name: 'end', travel: 0.5, dwell: 0.3 },
 ];
 {
@@ -149,7 +148,7 @@ const stopBtns = [['About me', 'board'], ...STAGES.map((s, i) => [s.title, 'stag
   const li = document.createElement('li'), b = document.createElement('button');
   b.type = 'button'; b.innerHTML = '<i></i><span></span>'; b.querySelector('span').textContent = label; b.setAttribute('aria-label', `Go to ${label}`);
   b.addEventListener('click', () => jumpTo(K[key].pM)); li.append(b); stopsEl?.append(li);
-  b._a = K[key].pA; b._b = key === 'museum' ? K['room' + (INTERESTS.length - 1)].pB : K[key].pB; return b;
+  b._a = K[key].pA; b._b = key === 'museum' ? K['room' + (INTERESTS.length - 1)].pB : key === 'board' ? K.photos.pB : K[key].pB; return b;
 });
 
 const flat = () => section.classList.add('flat');
@@ -329,6 +328,7 @@ function grab(obj, o = {}) { obj.userData.grab = o; grabbables.push(obj); return
 const BOARD = { w: 3.4, h: 2.0, d: 0.13, y: 1.0 }; // y: the bottom edge's height above the sand
 const board = new THREE.Group(); scene.add(board);
 const boardCenter = V(-0.9, 0, -1.3);
+const PHOTO_BOARD = { x: -5.0, z: -0.5, turn: 0.5, w: 2.9, h: 1.95, y: 0.75 }; // a cork board of her photos, to the left, turned toward the path
 board.position.copy(boardCenter);
 function paintBoard() {
   return paint(1024, Math.round(1024 * BOARD.h / BOARD.w), (g, W, H) => {
@@ -660,6 +660,52 @@ function framed(t, w, h, frame = '#3a2a1c') { // a picture in a frame; its front
   return g;
 }
 const loadPic = (src, fallback) => { if (!src) return fallback; const t = new THREE.TextureLoader().load(src); t.colorSpace = THREE.SRGBColorSpace; return t; };
+/* ---------- the music room's band posters: tap one and a 30-second preview of the song plays (Apple's public previews) ---------- */
+const POSTERS = [ // img, shape, band, song, Apple track id, its 30s preview, where it hangs
+  ['beatles', 1, 'The Beatles', 'While My Guitar Gently Weeps', 1441133281, 'AudioPreview211/v4/32/31/ec/3231ec27-d757-cd03-2f28-08919284c82a/mzaf_14594164292007939728', 'front', 2.0, 1.5, 0.75],
+  ['chainsmokers-coldplay', 749 / 742, 'The Chainsmokers & Coldplay', 'Something Just Like This', 1207120448, 'AudioPreview211/v4/64/7f/96/647f9601-aa94-3599-6c73-0143510b8b92/mzaf_13538528720942742126', 'back', -1.05, 2.0, 0.6],
+  ['lumineers', 1, 'The Lumineers', 'Ophelia', 1754016949, 'AudioPreview211/v4/e8/a4/79/e8a4797e-db30-5093-283c-b64c1d9d9d72/mzaf_8442144519741055851', 'back', 0.3, 1.95, 0.6],
+  ['pink-floyd', 518 / 800, 'Pink Floyd', 'Wish You Were Here', 1065973980, 'AudioPreview221/v4/ca/73/b0/ca73b075-9f43-5ba2-4a9c-494d2e2b1d6e/mzaf_16835053037302358726', 'right', 1.0, 1.45, 0.9],
+  ['twenty-one-pilots', 540 / 800, 'Twenty One Pilots', 'Stressed Out', 974485474, 'AudioPreview221/v4/a9/74/e8/a974e8f2-0693-9371-bb6c-87047a486254/mzaf_1898989387861959316', 'right', 2.05, 1.45, 0.9],
+  ['rhcp', 565 / 800, 'Red Hot Chili Peppers', 'Californication', 945575413, 'AudioPreview221/v4/fc/1a/01/fc1a01fe-375d-5cb2-93ef-55a693524abe/mzaf_6269587594887308656', 'left', -1.1, 1.45, 1.0],
+  ['linkin-park', 491 / 800, 'Linkin Park', 'Numb', 590423552, 'AudioPreview211/v4/1f/9d/28/1f9d2810-2ac3-efbd-ef02-623691ff9cd2/mzaf_17560018091772095942', 'left', 0.6, 1.45, 1.0],
+  ['strumbellas', 1, 'The Strumbellas', 'Spirits', 1771715850, 'AudioPreview211/v4/b3/ba/dc/b3badcf9-282d-def3-f050-cccb9e5d6a7a/mzaf_15962627985341854291', 'back', -2.2, 2.0, 0.6],
+].map(([img, a, band, song, id, pv, wall, at, y, h]) => ({ src: `media/posters/${img}.jpg`, a, band, song, id, url: `https://audio-ssl.itunes.apple.com/itunes-assets/${pv}.plus.aac.p.m4a`, wall, at, y, h }));
+let song = null; // { P, audio }
+const nowEl = document.createElement('div'); nowEl.id = 'now-song'; nowEl.setAttribute('aria-live', 'polite'); stage?.append(nowEl);
+function showNow(text, stopBtn) {
+  nowEl.textContent = text; nowEl.classList.toggle('show', !!text);
+  if (stopBtn) { const b = document.createElement('button'); b.type = 'button'; b.textContent = '■ stop'; b.addEventListener('click', stopSong); nowEl.append(b); }
+}
+function stopSong() {
+  if (!song) return; const { P, audio } = song; song = null;
+  audio.pause(); audio.removeAttribute('src'); P.frameM.emissive.set('#000000'); P.obj.scale.setScalar(1); showNow('');
+}
+let nowTimer = 0;
+function flashNow(text) { showNow(text); clearTimeout(nowTimer); nowTimer = setTimeout(() => { if (!song) showNow(''); }, 3500); }
+// Browsers only let sound start straight from a tap, so the song starts right here in the tap, from the stored preview.
+// If Apple has moved that preview, a fresh one is looked up and played (a second tap may be needed on strict browsers).
+function playPoster(P) {
+  const again = song?.P === P; stopSong(); if (again) return; // tap the playing poster again to stop it
+  if (space) stopSpace();
+  const audio = new Audio(), me = song = { P, audio };
+  audio.volume = 0.85;
+  audio.addEventListener('playing', () => { if (song === me) showNow(`♪ ${P.song} · ${P.band}`, true); });
+  audio.addEventListener('ended', () => { if (song === me) stopSong(); });
+  P.frameM.emissive.set('#8a46ff'); P.frameM.emissiveIntensity = 0.9; P.obj.scale.setScalar(1.05);
+  showNow(`♪ loading ${P.song}…`, true);
+  const fail = msg => { if (song === me) { stopSong(); flashNow(msg); } };
+  audio.src = P.url;
+  audio.play().catch(async err => {
+    if (song !== me) return;
+    if (err?.name === 'NotAllowedError') return fail('your browser blocked the sound: tap the poster again');
+    try { // the stored preview didn't load: ask Apple for the current one
+      const r = await (await fetch(`https://itunes.apple.com/lookup?id=${P.id}`)).json(), url = r.results?.find(x => x.previewUrl)?.previewUrl;
+      if (!url || song !== me) throw new Error('no preview');
+      P.url = url; audio.src = url; await audio.play();
+    } catch (e) { fail(e?.name === 'NotAllowedError' ? 'tap the poster again to play' : `couldn't load ${P.song} right now`); }
+  });
+}
 const artTexs = new Map(), artTex = src => { if (!artTexs.has(src)) { const t = loadPic(src); t.anisotropy = 4; artTexs.set(src, t); } return artTexs.get(src); };
 
 /* ---------- her sketchbook: opens over the page; Enter, → or "next" turns a page ---------- */
@@ -743,6 +789,7 @@ function playPiano() { const c = AC(), n = MELODY[melodyAt++ % MELODY.length], t
 function strumUke() { const c = AC(), t = c.currentTime; [67, 60, 64, 72].forEach((n, k) => tone(NOTE(n), t + k * 0.035, 1.0, { type: 'sawtooth', vol: 0.06, cutoff: 1900 })); }
 let space = null; // the cosmos room's slow, starry pad
 function startSpace() {
+  if (typeof stopSong === 'function') stopSong();
   if (space) return;
   const c = AC(), out = c.createGain(), lp = c.createBiquadFilter(), echo = c.createDelay(1), fb = c.createGain();
   out.gain.setValueAtTime(0, c.currentTime); out.gain.linearRampToValueAtTime(0.5, c.currentTime + 2.5); out.connect(c.destination);
@@ -773,6 +820,52 @@ function stopSpace() {
 }
 let video = null;
 if (MUSIC.video) { video = Object.assign(document.createElement('video'), { src: MUSIC.video, muted: true, loop: true, playsInline: true, crossOrigin: 'anonymous' }); }
+
+/* ---------- her photo board: polaroids pinned to cork, next to the About me board; tap one to see it big ---------- */
+const PHOTOS = [1, 2, 3, 4, 5].map(n => `media/photos/me-${n}.jpg`);
+const photoAspect = [733 / 1000, 588 / 1000, 0.75, 0.75, 0.75];
+{
+  const B = PHOTO_BOARD, g = new THREE.Group(); g.position.set(B.x, 0, B.z); g.rotation.y = B.turn; scene.add(g);
+  const wood = std('#73461f', { roughness: 0.85 });
+  const cork = paint(512, 344, (c, w, h) => { c.fillStyle = '#c89a62'; c.fillRect(0, 0, w, h); let s = 9; const R = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let k = 0; k < 2600; k++) { c.fillStyle = R() < 0.5 ? 'rgba(120,80,40,.35)' : 'rgba(240,200,150,.35)'; c.fillRect(R() * w, R() * h, 2 + R() * 3, 2 + R() * 3); } });
+  const panel = new THREE.Mesh(new THREE.BoxGeometry(B.w, B.h, 0.08), [wood, wood, wood, wood, std('#ffffff', { map: cork, roughness: 0.95 }), wood]);
+  panel.position.y = B.y + B.h / 2; shade(panel); g.add(panel);
+  for (const [w, h, x, y] of [[B.w + 0.14, 0.08, 0, B.y + B.h], [B.w + 0.14, 0.08, 0, B.y], [0.08, B.h, -B.w / 2 - 0.03, B.y + B.h / 2], [0.08, B.h, B.w / 2 + 0.03, B.y + B.h / 2]]) box(w, h, 0.12, wood, x, y, 0.01, g);
+  for (const x of [-1.0, 1.0]) box(0.14, B.y + 0.6, 0.14, wood, x, (B.y + 0.6) / 2 - 0.3, -0.1, g);
+  // a paper tag with its title
+  const tag = pic(paint(420, 110, (c, w, h) => { c.fillStyle = '#fff8e6'; c.fillRect(0, 0, w, h); c.fillStyle = '#4a2a0c'; c.font = '700 58px Caveat, cursive'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('snapshots of me', w / 2, h / 2 + 4); }), 1.1, 0.29);
+  tag.position.set(0, B.y + B.h + 0.22, 0.09); tag.rotation.z = -0.03; g.add(tag);
+  for (const x of [-0.42, 0.42]) box(0.012, 0.2, 0.012, std('#4a2a0c'), x, B.y + B.h + 0.12, 0.08, g); // two strings holding it up
+  // the polaroids: three above, two below
+  const spots = [[-0.92, 0.47, 0.05], [0, 0.5, -0.04], [0.92, 0.46, 0.06], [-0.46, -0.45, -0.05], [0.46, -0.44, 0.04]];
+  const PINS = ['#ff5e7a', '#3b6dff', '#ffd23f', '#53c79a', '#8a46ff'];
+  PHOTOS.forEach((src, i) => {
+    const P = new THREE.Group(), [x, y, r] = spots[i], ph = 0.66, pw = ph * photoAspect[i];
+    P.position.set(x, B.y + B.h / 2 + y, 0.05); P.rotation.z = r; g.add(P);
+    box(pw + 0.08, ph + 0.16, 0.01, std('#fbf8f2', { roughness: 0.9 }), 0, -0.03, 0, P);
+    const img = pic(artTex(src), pw, ph); img.position.set(0, 0.0, 0.007); P.add(img);
+    sph(0.025, std(PINS[i], { roughness: 0.4 }), 0, ph / 2 + 0.01, 0.02, P, 10);
+    grab(P, { fixed: true, onClick: () => openPhoto(i) });
+  });
+}
+let pv = null;
+function openPhoto(i) {
+  if (!pv) {
+    const d = document.createElement('dialog'); d.id = 'photo-view'; d.setAttribute('aria-label', 'Photos of Samiksha');
+    d.innerHTML = `<button class="pv-close" type="button" aria-label="Close">✕</button><img alt=""><footer><button class="pv-prev" type="button" aria-label="Previous photo">←</button><span class="pv-count"></span><button class="pv-next" type="button" aria-label="Next photo">→</button></footer>`;
+    document.body.append(d);
+    pv = { d, i: 0, img: d.querySelector('img'), count: d.querySelector('.pv-count') };
+    const show = k => { pv.i = (k + PHOTOS.length) % PHOTOS.length; pv.img.src = PHOTOS[pv.i]; pv.img.alt = `Photo ${pv.i + 1} of ${PHOTOS.length} of Samiksha`; pv.count.textContent = `${pv.i + 1} / ${PHOTOS.length}`; };
+    pv.show = show;
+    d.querySelector('.pv-close').addEventListener('click', () => d.close());
+    d.querySelector('.pv-prev').addEventListener('click', () => show(pv.i - 1));
+    d.querySelector('.pv-next').addEventListener('click', () => show(pv.i + 1));
+    d.addEventListener('click', e => { if (e.target === d) d.close(); });
+    d.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); show(pv.i + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); show(pv.i - 1); } });
+  }
+  pv.show(i); pv.d.showModal(); pv.d.querySelector('.pv-next').focus();
+}
 
 /* ---------- the rooms ---------- */
 const ROOMS = {
@@ -887,7 +980,7 @@ const ROOMS = {
       [['default', '#ff7a59', 0], ['hover', '#ff9479', 0], ['pressed', '#d95b3d', 4]].forEach(([t, c, dy], k) => { const x = 40 + k * 190; g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(x + 6, 86, 150, 56); g.fillStyle = c; g.fillRect(x + dy, 80 + dy, 150, 56); g.fillStyle = '#fff'; g.fillText('button', x + 75 + dy, 114 + dy); g.fillStyle = '#20232f'; g.fillText(t, x + 75, 180); });
     }), 3.0, 1.1), 0.2, 1.12);
   },
-  music({ put, back, left, right, FY }) {
+  music({ put, back, left, right, front, FY }) {
     // a rug
     const rug = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.2), std('#ffffff', { map: paint(256, 176, (g, w, h) => { g.fillStyle = '#c9563c'; g.fillRect(0, 0, w, h); g.strokeStyle = '#ffb35c'; g.lineWidth = 8; g.strokeRect(12, 12, w - 24, h - 24); g.strokeStyle = '#2e2a44'; g.lineWidth = 4; g.strokeRect(28, 28, w - 56, h - 56); }) }));
     rug.rotation.x = -Math.PI / 2; put(rug, 0.3, 0.6, FY + 0.006); rug.rotation.z = 0; rug.receiveShadow = true;
@@ -921,6 +1014,12 @@ const ROOMS = {
     anim.push((t, dt) => { rec.rotation.y -= dt * 3.5; });
     // a poster above the record player: a monkey lost in his music
     back(framed(loadPic('media/music-monkey.jpg'), 0.8, 0.8, '#f4f0e6'), 1.95, 1.68);
+    // posters of the bands she loves: tap one to hear a bit of their best-known song
+    for (const P of POSTERS) {
+      const f = framed(artTex(P.src), P.h * P.a, P.h, '#141218'); P.frameM = f.children[0].material; P.obj = f;
+      ({ back, left, right, front })[P.wall](f, P.at, P.y);
+      grab(f, { fixed: true, onClick: () => playPoster(P) });
+    }
     // her playlist: vinyl covers on the right wall
     MUSIC.playlist.slice(0, 6).forEach((s, k) => {
       const hue = ['#ff7a59', '#3b6dff', '#ffd23f', '#53c79a', '#ff9ec7', '#ffb35c'][k];
@@ -931,14 +1030,6 @@ const ROOMS = {
       }), 0.56, 0.56, '#141218');
       right(cover, -1.9 + (k % 3) * 0.78, k < 3 ? 1.45 : 0.78);
     });
-    // photos of her playing, and a TV for a video
-    const photoPH = k => paint(240, 300, (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, k ? '#ffb35c' : '#3b6dff'); gr.addColorStop(1, '#2e2a44'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '16px "Press Start 2P", monospace'; g.textAlign = 'center'; g.fillText('PHOTO', w / 2, h / 2); });
-    [0, 1].forEach(k => left(framed(loadPic(MUSIC.photos[k], photoPH(k)), 0.62, 0.78, '#f4f0e6'), 1.0 + k * 0.95, 1.1));
-    const tv = new THREE.Group(); box(1.5, 0.9, 0.06, std('#141218'), 0, 0, 0, tv);
-    const vt = video ? new THREE.VideoTexture(video) : paint(320, 180, (g, w, h) => { g.fillStyle = '#1d1b26'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffb35c'; g.beginPath(); g.moveTo(w / 2 - 18, h / 2 - 24); g.lineTo(w / 2 + 26, h / 2); g.lineTo(w / 2 - 18, h / 2 + 24); g.fill(); g.fillStyle = 'rgba(255,255,255,.7)'; g.font = '12px "Press Start 2P", monospace'; g.textAlign = 'center'; g.fillText('VIDEO', w / 2, h - 26); });
-    if (video) vt.colorSpace = THREE.SRGBColorSpace;
-    const screen = pic(vt, 1.4, 0.8, true); screen.position.z = 0.035; tv.add(screen);
-    left(tv, -1.2, 1.15);
   },
   cosmos({ put, back, left, right, FY }) {
     const starsTex = (w, h, seed) => paint(w, h, (g, W, H) => {
@@ -1189,6 +1280,12 @@ function buildPoses() {
   const set = (k, pos, look, shipP, sc) => Object.assign(K[k], { pos, look, ship: shipP, sc });
   set('sky', pad.clone().add(V(3, 15, 18)), pad.clone().add(V(-1, 3, -10)), pad.clone().add(V(-3, 14, -4)), 0.44);
   set('board', c.clone().addScaledVector(dir, D).setY(ph ? 2.4 : 2.3), c.clone().add(V(ph ? 0 : 0.35, -0.3, 0)), pad.clone(), 0.34);
+  { // the photo board, square on; the saucer hovers just to its right
+    const B = PHOTO_BOARD, n = V(Math.sin(B.turn), 0, Math.cos(B.turn)), r = V(n.z, 0, -n.x), pc = V(B.x, B.y + B.h / 2, B.z);
+    let PD = 4.4; if (ph) { const hf = Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect); PD = Math.max(4.4, (B.w / 2 + 0.2) / Math.tan(hf)); }
+    set('photos', pc.clone().addScaledVector(n, PD).setY(ph ? 2.2 : 2.05), pc.clone().add(V(0, -0.15, 0)).addScaledVector(r, ph ? 0 : 0.35),
+      pc.clone().addScaledVector(r, ph ? 0.9 : 2.2).addScaledVector(n, 0.9).setY(ph ? 3.2 : 2.3), 0.3);
+  }
   // each stage: a little above the sand, looking ahead at a slant; the saucer drops into the stage, among its things
   STAGES.forEach((s, i) => {
     const u = STAGE_U[i], f = frameAt(u), k = K['stage' + i];
@@ -1312,13 +1409,20 @@ function roomUnder(x, y, floorOnly = false) { // which room is under the pointer
   return -1;
 }
 function roomBounds(i, v) { const [cx, cz] = ROOM_AT[i]; v.x = clamp(v.x, cx - ROOM.w / 2 + 0.45, cx + ROOM.w / 2 - 0.45); v.z = clamp(v.z, cz - ROOM.d / 2 + 0.5, cz + ROOM.d / 2 - 0.3); return v; }
-const WALK_KEYS = { w: 'f', s: 'b', a: 'l', d: 'r', arrowleft: 'tl', arrowright: 'tr' };
+const WALK_KEYS = { w: 'f', s: 'b', a: 'l', d: 'r', arrowup: 'f', arrowdown: 'b', arrowleft: 'tl', arrowright: 'tr', q: 'tl', e: 'tr' }; // in a room, the arrows walk instead of scrolling
 addEventListener('keydown', e => {
   const k = WALK_KEYS[e.key.toLowerCase()]; if (!k || EX.room < 0 || document.querySelector('dialog[open]') || e.metaKey || e.ctrlKey || e.altKey || /input|textarea|select/i.test(e.target.tagName)) return;
   e.preventDefault(); EX.keys.add(k); EX.goal = null;
 });
 addEventListener('keyup', e => { const k = WALK_KEYS[e.key.toLowerCase()]; if (k) EX.keys.delete(k); });
 addEventListener('blur', () => EX.keys.clear());
+// on-screen arrows, for a mouse or a finger: hold one to walk or turn
+const padEl = $('room-pad');
+padEl?.querySelectorAll('[data-k]').forEach(b => {
+  const on = e => { e.preventDefault(); EX.keys.add(b.dataset.k); EX.goal = null; b.setPointerCapture?.(e.pointerId); }, off = () => EX.keys.delete(b.dataset.k);
+  b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
+  b.addEventListener('contextmenu', e => e.preventDefault());
+});
 const fwd = V(), rgt = V();
 function explore(base, look, dt) { // base/look: where the tour puts the camera; returns them moved by your own wandering
   const k = 1 - Math.exp(-dt * 6);
@@ -1331,7 +1435,7 @@ function explore(base, look, dt) { // base/look: where the tour puts the camera;
     const step = V();
     if (EX.keys.has('f')) step.add(fwd); if (EX.keys.has('b')) step.sub(fwd); if (EX.keys.has('r')) step.add(rgt); if (EX.keys.has('l')) step.sub(rgt);
     if (EX.keys.has('tl')) EX.yaw += dt * 1.6; if (EX.keys.has('tr')) EX.yaw -= dt * 1.6;
-    if (step.lengthSq()) EX.off.addScaledVector(step.normalize(), dt * 1.8);
+    if (step.lengthSq()) EX.off.addScaledVector(step.normalize(), dt * 2.2);
     else if (EX.goal) { const to = V(EX.goal.x - base.x - EX.off.x, 0, EX.goal.z - base.z - EX.off.z), L = to.length();
       if (L < 0.05) EX.goal = null; else EX.off.addScaledVector(to, Math.min(1, dt * 1.8 / L)); }
     const at = roomBounds(EX.room, V().addVectors(base, EX.off)); EX.off.subVectors(at, base).setY(0);
@@ -1405,6 +1509,7 @@ function setBubble(id) {
   bubbleActs.textContent = '';
   if (!id) { bubbleEl.classList.remove('show'); return; }
   if (id === 'tip') bubbleP.textContent = 'psst: you can grab things here and move them around. try it!';
+  else if (id === 'photos') bubbleP.textContent = 'and here are a few snapshots of her! tap a photo to see it bigger.';
   else if (id === 'museum') bubbleP.textContent = `welcome to the museum of things she loves! ${INTERESTS.length} little rooms. tap any room to step straight in, or keep scrolling to visit them all.`;
   else {
     const r = INTERESTS[+id.slice(4)]; bubbleP.textContent = r.say;
@@ -1470,6 +1575,7 @@ function tick() {
   for (const o of falling) { o.position.y = mix(o.position.y, o.userData.baseY, 1 - Math.exp(-dt * 12)); if (Math.abs(o.position.y - o.userData.baseY) < 0.002) { o.position.y = o.userData.baseY; falling.delete(o); } }
   if (hoverAt && !held) { const o = pick(...hoverAt); canvas.classList.toggle('grab', !!o); canvas.classList.toggle('point', !o && atMuseum && roomUnder(...hoverAt) >= 0); hoverAt = null; }
   roomHintEl?.classList.toggle('show', EX.room >= 0 && !held);
+  padEl?.classList.toggle('show', EX.room >= 0); if (EX.room < 0 && EX.keys.size) EX.keys.clear();
 
   // overlays
   const near = k => k && pr >= k.pA - 0.006 && pr <= k.pB + 0.006;
@@ -1481,10 +1587,11 @@ function tick() {
   hintEl?.classList.toggle('show', near(K.board));
   showCard(STAGES.findIndex((s, i) => near(K['stage' + i])));
   const room = INTERESTS.findIndex((r, i) => near(K['room' + i]));
-  setBubble(room >= 0 ? 'room' + room : near(K.museum) ? 'museum' : near(K.stage0) ? 'tip' : '');
+  setBubble(room >= 0 ? 'room' + room : near(K.museum) ? 'museum' : near(K.photos) ? 'photos' : near(K.stage0) ? 'tip' : '');
   placeBubble();
   if (space && INTERESTS[room]?.key !== 'cosmos') { stopSpace(); bubbleFor = ''; }
   const music = INTERESTS[room]?.key === 'music';
+  if (song && !music && EX.room !== INTERESTS.findIndex(r => r.key === 'music')) stopSong(); // out of the music room: the song stops
   if (video && music !== inMusic) { inMusic = music; if (music) video.play().catch(() => {}); else video.pause(); }
   stopsEl?.parentNode.classList.toggle('show', pr > K.board.pA - 0.03 && pr < K.end.pA);
   stopBtns.forEach(b => { b.classList.toggle('on', pr >= b._a - 0.01 && pr <= b._b + 0.01); b.classList.toggle('seen', pr >= b._a - 0.01); });
