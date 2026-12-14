@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Circularity · Re.Wi.Re · Samiksha Anasane</title>
+<meta name="description" content="Case study: Re.Wi.Re, a Tata Motors Circularity platform that helps registered scrapping facilities recover and sell parts from scrap vehicles.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="project.css?v=20261214">
+</head>
+<body style="--c0:#17835a; --c1:#4fd6a0; --shadow:#0b4a3f">
+<a class="skip" href="#main">Skip to the case study</a>
+<canvas id="sky" aria-hidden="true"></canvas>
+<nav id="topnav" aria-label="Main">
+  <a href="../pixel-bloom.html">Home</a>
+  <a href="../pixel-bloom.html#work" aria-current="page">Work</a>
+  <a href="../pixel-bloom.html#about">About</a>
+  <a href="../resume.pdf" target="_blank" rel="noopener">Resume</a>
+</nav>
+
+<header class="hero">
+  <div class="hero-art" aria-hidden="true"><canvas data-dither="img/circularity/hero.jpg"></canvas></div>
+  <div class="wrap">
+    <p class="eyebrow">Case study <b>03</b> / 04 · Circularity · Re.Wi.Re · A Tata Motors initiative</p>
+    <h1>What happens to the vehicles in their afterlife?</h1>
+    <p class="sub">Recycle with Respect. Re.Wi.Re is the platform that helps recover and sell parts from scrap vehicles, by connecting the right people in one place.</p>
+    <ul class="tags"><li>Tata Motors</li><li class="alt">B2B platform</li><li>Design system</li><li class="alt">Information architecture</li></ul>
+  </div>
+  <div class="riff" aria-hidden="false"><p class="bubble" role="status" data-say="stop three! this one's about giving old cars a second life. scroll on, i'll wait here."></p><canvas class="riff-face" width="18" height="16" aria-hidden="true"></canvas></div>
+  <p class="scroll-cue" aria-hidden="true">scroll ↓</p>
+</header>
+
+<main id="main">
+  <section class="chapter" id="overview" data-stop="Overview" style="padding-top:0">
+    <div class="wrap reveal">
+      <div class="split wide-l center">
+        <div>
+          <p class="eyebrow">Overview</p>
+          <p class="lede">A vehicle isn’t over when it stops running. Its parts can still be used. <em>Circularity</em> is an initiative that extends the life of resources by recovering, reusing, and reintegrating them into the ecosystem instead of letting them die. <em>“Re.Wi.Re”</em> is the platform that helps recover and sell parts from scrap vehicles by connecting the right people in one place.</p>
+        </div>
+        <dl class="facts">
+          <div class="px"><dt>Client</dt><dd>Tata Motors · Circularity</dd></div>
+          <div class="px"><dt>Platform</dt><dd>Re.Wi.Re: Recycle with Respect</dd></div>
+          <div class="px"><dt>Users</dt><dd>RVSF sellers and their internal teams, and the Tata Motors admin</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="research" data-stop="Research">
+    <div class="wrap">
+      <header class="reveal"><span class="num">01</span><h2>Research</h2></header>
+      <div class="split center reveal">
+        <div>
+          <figure class="shot">
+            <button class="frame dark px" type="button"><img src="img/circularity/rvsf-map.jpg" alt="A glowing map of India, marking registered vehicle scrapping facilities across the country" loading="lazy"></button>
+          </figure>
+          <div class="stats g2 grid" style="margin-top:26px">
+            <div class="stat"><b>120–150</b><span>RVSFs</span></div>
+            <div class="stat"><b>5,000 – 15,000</b><span>vehicles / day</span></div>
+          </div>
+        </div>
+        <div>
+          <h3>What is an RVSF?</h3>
+          <p>A Registered Vehicle Scrapping Facility (RVSF) in India is a government-authorized center that <strong>dismantles and recycles end-of-life vehicles</strong> (ELVs) in an environmentally sound manner. It is a key component of India’s national vehicle scrappage policy to:</p>
+          <ul class="chips"><li>Reduce pollution</li><li>Recover materials (steel, aluminum, etc)</li><li>Formalize what was earlier an unorganized scrap ecosystem</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="problems" data-stop="Problems">
+    <div class="wrap">
+      <header class="reveal"><span class="num">02</span><h2>Core problems in the current system, and how Re.Wi.Re solves them</h2></header>
+      <div class="versus reveal">
+        <div class="row"><div class="card bad"><span class="tag">Problem</span><h4>Complex Process</h4><p>Deregistration, documentation, logistics</p></div><span class="arrow" aria-hidden="true">→</span>
+          <div class="card good"><span class="tag">Solution</span><h4>Making the System Scalable</h4><p>Standardized processes, Repeatable workflows</p></div></div>
+        <div class="row"><div class="card bad"><span class="tag">Problem</span><h4>Price Volatility</h4><p>Scrap prices change frequently due to market shifts</p></div><span class="arrow" aria-hidden="true">→</span>
+          <div class="card good"><span class="tag">Solution</span><h4>Real Time Price Tracking</h4><p>Having fixed contracts and ability to track and update the prices.</p></div></div>
+        <div class="row"><div class="card bad"><span class="tag">Problem</span><h4>Operational Inefficiencies (Inside RVSFs)</h4><ul class="dots" style="margin:6px 0 0;font-size:14px"><li>Tracking vehicles across stages</li><li>Inventory management</li><li>Data silos between teams</li></ul></div><span class="arrow" aria-hidden="true">→</span>
+          <div class="card good"><span class="tag">Solution</span><h4>Centralized Dashboard Systems</h4><p>Inventory view, Orders tracking, Operational visibility for teams</p></div></div>
+        <div class="row"><div class="card bad"><span class="tag">Problem</span><h4>Low Digital Adoption</h4><p>Many traders still rely on traditional offline sales, they’re not tech friendly.</p></div><span class="arrow" aria-hidden="true">→</span>
+          <div class="card good"><span class="tag">Solution</span><h4>Educate Sellers on Digital Tools/ Online Platforms</h4><p>Through training sessions and campaigns, and focussing on building a highly intuitive online platform</p></div></div>
+      </div>
+      <figure class="shot reveal" style="margin-top:40px">
+        <button class="frame pad px" type="button"><img src="img/circularity/rvsf-story.jpg" alt="Four sketched panels: 1. Old vehicle arrives at the RVSF. 2. Vehicle is dismantled manually. 3. Good parts kept, bad parts sent for scrapping. 4. All activity documented on the Re.Wi.Re portal for better workflow and transparency across teams." loading="lazy"></button>
+        <figcaption><b>How a vehicle moves through an RVSF</b>1. Old vehicle arrives at the RVSF · 2. Vehicle is dismantled manually · 3. Good parts kept, bad parts sent for scrapping · 4. All activity documented on the Re.Wi.Re portal, for better workflow and transparency across teams</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="chapter" id="role" data-stop="My role & users">
+    <div class="wrap">
+      <header class="reveal"><span class="num">03</span><h2>My responsibilities</h2></header>
+      <div class="split wide-r reveal">
+        <div>
+          <p>My responsibilities in this project:</p>
+          <ul class="dots">
+            <li>Understanding the problem, different types of personas involved and the business goals.</li>
+            <li>Creating a Design System</li>
+            <li>Creating Information Architecture</li>
+            <li>Creating User Flows</li>
+            <li>Wireframing: sketches/low-fidelity to high fidelity</li>
+          </ul>
+          <h3>Users</h3>
+          <p>The two user personas that I primarily worked on:</p>
+          <ol class="steps">
+            <li>The Seller (RVSF)
+              <ul class="dots" style="margin:8px 0 0">
+                <li>Internal Roles within an RVSF
+                  <ul><li>Inventory Manager → stock accuracy</li><li>Warehouse Manager → physical handling</li><li>Order Manager → order flow</li><li>Accounts Manager → payments</li></ul>
+                </li>
+              </ul>
+            </li>
+            <li>The Admin (Tata Motors)</li>
+          </ol>
+        </div>
+        <div>
+          <h3>User personas</h3>
+          <div class="grid" style="gap:22px">
+            <article class="persona px">
+              <div class="who"><img src="img/circularity/persona-ravi.jpg" alt="Ravi Kumar" loading="lazy"><b>RVSF Seller</b><span>Ravi Kumar</span></div>
+              <div class="cols">
+                <div><h4>Responsibilities</h4><ul><li>Manage inventory (online + offline)</li><li>Handle orders &amp; fulfillment</li><li>Track transactions &amp; pricing</li><li>Maintain operational efficiency across roles</li></ul></div>
+                <div class="pain"><h4>Pain points</h4><ul><li>Inventory inconsistencies due to offline sales</li><li>Poor coordination between internal roles</li><li>Lack of standardization in data</li><li>Fragmented workflows (inventory, orders, accounts)</li></ul></div>
+              </div>
+            </article>
+            <article class="persona px">
+              <div class="who"><img src="img/circularity/persona-ashok.jpg" alt="Ashok Sharma" loading="lazy"><b>Admin</b><span>Ashok Sharma</span></div>
+              <div class="cols">
+                <div><h4>Responsibilities</h4><ul><li>Approve/reject part listings</li><li>Verify scrap buyer certification</li><li>Monitor overall platform activity &amp; compliance</li><li>Ensure standardization across sellers</li></ul></div>
+                <div class="pain"><h4>Pain points</h4><ul><li>High volume of listings → approval delays</li><li>Inconsistent data quality from sellers</li></ul></div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="approach" data-stop="My approach">
+    <div class="wrap">
+      <header class="reveal"><span class="num">04</span><h2>My approach</h2></header>
+      <div class="split wide-l reveal">
+        <div>
+          <ol class="steps"><li>I started off by understanding the domain, business, user personas by asking questions to the stakeholders.</li></ol>
+          <div class="grid g3" style="gap:16px">
+            <figure class="shot cover"><button class="frame px" type="button"><img src="img/circularity/notes-1.jpg" alt="Handwritten notebook page: questions for the stakeholders" loading="lazy"></button></figure>
+            <figure class="shot cover"><button class="frame px" type="button"><img src="img/circularity/notes-2.jpg" alt="Handwritten notebook page: notes about the domain" loading="lazy"></button></figure>
+            <figure class="shot cover"><button class="frame px" type="button"><img src="img/circularity/notes-3.jpg" alt="Handwritten notebook page: notes about the users and the business" loading="lazy"></button></figure>
+          </div>
+          <ol class="steps" style="counter-reset:s 1;margin-top:32px"><li>The next step was to understand the Information Architecture designed by the team.</li></ol>
+          <figure class="shot">
+            <button class="frame px" type="button"><img src="img/circularity/ia.jpg" alt="The Information Architecture board for Re.Wi.Re in a whiteboard tool" loading="lazy"></button>
+            <figcaption>Initial count was a total of 32 pages.</figcaption>
+          </figure>
+        </div>
+        <figure class="shot cover" style="--ar: 3 / 4">
+          <button class="frame px" type="button"><img src="img/circularity/workspace.jpg" alt="Her workspace: a laptop on a stakeholder call, with a notebook full of handwritten notes" loading="lazy"></button>
+          <figcaption>Notes from the stakeholder conversations.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="ideation" data-stop="Ideation">
+    <div class="wrap">
+      <header class="reveal"><span class="num">05</span><h2>Ideation phase</h2></header>
+      <div class="split wide-l reveal">
+        <div>
+          <p>The ideation phase was where we, as a team, brainstormed about how to design the flow/user journey and the UI designs.</p>
+          <div class="panel px" style="margin-top:22px">
+            <p style="color:#fff">In this phase we answered questions like:</p>
+            <ul class="dots">
+              <li>What is the USP of this page?</li>
+              <li>Which data points are more useful for the persona here?</li>
+              <li>How and when will the user use this page?</li>
+              <li>From where the user will land here?</li>
+              <li>Is it connected to any other pages/features? If yes, how will we connect it?</li>
+            </ul>
+            <p>and so on...</p>
+          </div>
+        </div>
+        <figure class="shot cover" style="--ar: 9 / 14">
+          <button class="frame px" type="button"><img src="img/circularity/whiteboard.jpg" alt="Brainstorming at the whiteboard with a teammate" loading="lazy"></button>
+        </figure>
+      </div>
+      <div class="grid g5 reveal" style="margin-top:32px;gap:14px;align-items:start">
+        <figure class="shot"><button class="frame px" type="button"><img src="img/circularity/sketch-1.jpg" alt="Notebook sketch of a page flow" loading="lazy"></button></figure>
+        <figure class="shot"><button class="frame px" type="button"><img src="img/circularity/sketch-2.jpg" alt="Notebook wireframe sketch of a dashboard layout" loading="lazy"></button></figure>
+        <figure class="shot"><button class="frame px" type="button"><img src="img/circularity/sketch-3.jpg" alt="Notebook wireframe sketch of a page" loading="lazy"></button></figure>
+        <figure class="shot"><button class="frame px" type="button"><img src="img/circularity/sketch-4.jpg" alt="Notebook list of fields and their priority" loading="lazy"></button></figure>
+        <figure class="shot"><button class="frame px" type="button"><img src="img/circularity/sketch-5.jpg" alt="Whiteboard wireframes drawn by the team" loading="lazy"></button></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="orders" data-stop="Orders page">
+    <div class="wrap">
+      <header class="reveal"><span class="num">06</span><h2>Ideation of the Orders page</h2></header>
+      <div class="grid g2 reveal" style="align-items:start">
+        <figure class="shot"><button class="frame px" type="button"><span class="badge">1</span><img src="img/circularity/orders-v1.jpg" alt="Orders page, iteration 1: a low-fidelity grey wireframe" loading="lazy"></button></figure>
+        <figure class="shot"><button class="frame px" type="button"><span class="badge">2</span><img src="img/circularity/orders-v2.jpg" alt="Orders page, iteration 2: summary cards above a plain orders table" loading="lazy"></button></figure>
+      </div>
+      <div class="grid g3 reveal" style="margin-top:24px;align-items:start">
+        <figure class="shot"><button class="frame px" type="button"><span class="badge">3</span><img src="img/circularity/orders-v4.jpg" alt="Orders page, iteration 3: colour-coded order statuses" loading="lazy"></button></figure>
+        <figure class="shot"><button class="frame px" type="button"><span class="badge">4</span><img src="img/circularity/orders-v5.jpg" alt="Orders page, iteration 4: status chips and order tabs" loading="lazy"></button></figure>
+        <figure class="shot"><button class="frame px" type="button"><span class="badge">5</span><img src="img/circularity/orders-v6.jpg" alt="Orders page, iteration 5: the refined layout with growth figures on the summary cards" loading="lazy"></button></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="screens" data-stop="Final screens">
+    <div class="wrap">
+      <header class="reveal"><span class="num">07</span><h2>High fidelity screens</h2></header>
+      <div class="grid g2 reveal" style="gap:40px 28px;align-items:start">
+        <figure class="shot"><button class="frame px" type="button"><img src="img/circularity/hifi-orders.jpg" alt="The Orders page shown on a desktop monitor" loading="lazy"></button>
+          <figcaption><b>Orders page</b>This is the one place where the Seller/Admin can see all the Orders placed.</figcaption></figure>
+        <figure class="shot"><button class="frame px" type="button"><img src="img/circularity/hifi-inventory.jpg" alt="The Parts Inventory page shown on a desktop monitor" loading="lazy"></button>
+          <figcaption><b>Inventory page</b>This is the heart of the whole system. The page where the user can manage the stock for both Parts and Scrap. The RVSF seller has to request the Admin if a particular product needs to go live on the Buyer portal (in our terms we called it “Listing” a product).</figcaption></figure>
+        <figure class="shot"><button class="frame px" type="button"><img src="img/circularity/hifi-cart.jpg" alt="The over-the-counter cart page shown on a desktop monitor" loading="lazy"></button>
+          <figcaption><b>Over the counter Cart page</b>This is the page used to place an order over the counter. When a customer arrives over the counter to place an order, the seller uses this interface to place it.</figcaption></figure>
+        <figure class="shot"><button class="frame px" type="button"><img src="img/circularity/hifi-listing.jpg" alt="The three-step form for adding new inventory, shown on a desktop monitor" loading="lazy"></button>
+          <figcaption><b>Creating a new Inventory listing</b>We created a 3 step form to create a new product to list in the inventory. Just like filling in the details of a product you want to list on, say, Amazon.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="next">
+    <div class="wrap reveal">
+      <a class="card-next" href="multibagg.html" style="--n0:#3b6dff; --n1:#8a46ff"><span><small>Next stop · 01</small><strong>Multibagg</strong></span><span class="go" aria-hidden="true">→</span></a>
+      <div class="more"><a class="btn ghost" href="../pixel-bloom.html#work">← Back to the work tour</a><a class="btn" href="../riff.html">Chat with Riff</a></div>
+    </div>
+  </section>
+</main>
+<footer class="end">Samiksha Anasane · UX designer</footer>
+<nav class="stops" aria-label="Sections of this case study"><ol></ol></nav>
+<dialog id="lightbox" aria-label="Picture, full size"><header><p></p><button type="button">Close ✕</button></header><img alt=""></dialog>
+<script src="project.js?v=20261214" defer></script>
+</body>
+</html>

@@ -1,3 +1,6 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Samiksha Anasane</title>
@@ -8,6 +11,8 @@
 /* Layout: one full-bleed field of pixel cells on saturated blue; a floating control strip that fades while you listen. */
 :root {
   --field: #0055ff;
+  --sand: #d9a05f; /* her planet's sand */
+  --haze: #c4834f; /* her planet's dusk atmosphere: the work section's last frame and the About section's first */
   --glass: rgba(0, 18, 92, 0.34);
   --line: rgba(255, 255, 255, 0.22);
   --text: #ffffff;
@@ -125,13 +130,15 @@ body.idle-ui #riff-link { opacity: .55; }
 }
 /* ---------------- My work: the pixel 3D journey (work-pixel.js) ---------------- */
 #work { position: relative; z-index: 10; color: #fff; background: #12082e; }
-#work-track { height: 760vh; position: relative; }
+/* the section reaches up over the landing's bottom (its colour blend), so let clicks through to the landing's controls; only its own content takes them */
+#work { pointer-events: none; } #work-track, #work-list { pointer-events: auto; }
+#work-track { height: 840vh; position: relative; }
 #work-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
   background: radial-gradient(120% 90% at 50% 38%, #3a1678 0%, #1e0e48 46%, #0b0622 100%); }
 #work-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 /* film grain over everything, for the soft illustrated texture of the references */
 #work-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .22; mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+  background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23n)'/%3E%3C/svg%3E"); }
 .work-intro { position: absolute; z-index: 2; left: max(28px, env(safe-area-inset-left)); top: clamp(28px, 7vh, 72px); max-width: 520px; pointer-events: none; transition: opacity .6s, transform .6s; }
 .work-intro .eyebrow { margin: 0 0 10px; font: 500 12px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: #cdb8ff; }
 .work-intro h2 { margin: 0; font: 800 clamp(30px, 4.6vw, 58px)/1.02 var(--display); letter-spacing: -.02em; }
@@ -146,14 +153,15 @@ body.idle-ui #riff-link { opacity: .55; }
   opacity: 0; transition: opacity .5s; pointer-events: none; animation: hintBob 1.6s ease-in-out infinite; }
 #work-stage.flying .work-hint { opacity: .9; }
 @keyframes hintBob { 50% { transform: translate(-50%, 6px); } }
-.work-stops { position: absolute; z-index: 3; right: max(22px, env(safe-area-inset-right)); top: 50%; transform: translateY(-50%); opacity: 0; transition: opacity .6s; }
+.work-stops { position: absolute; z-index: 3; right: max(22px, env(safe-area-inset-right)); bottom: calc(96px + env(safe-area-inset-bottom)); opacity: 0; transition: opacity .6s; }
 #work-stage.launched .work-stops { opacity: 1; }
-.work-stops ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
-.work-stops button { display: flex; align-items: center; gap: 10px; flex-direction: row-reverse; background: none; border: 0; padding: 4px; cursor: pointer;
+.work-stops ol { list-style: none; margin: 0; display: grid; justify-items: start; gap: 8px; padding: 12px 14px 12px 10px;
+  background: rgba(12, 10, 36, .86); box-shadow: 0 0 0 3px #8a46ff, 5px 6px 0 rgba(0, 0, 0, .35); }
+.work-stops button { display: flex; align-items: center; justify-content: flex-start; gap: 10px; text-align: left; background: none; border: 0; padding: 4px; cursor: pointer;
   color: rgba(255,255,255,.55); font: 500 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
 .work-stops button i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid currentColor; flex: none; transition: background .3s, transform .3s; }
-.work-stops button span { white-space: nowrap; transition: transform .3s; text-shadow: 0 1px 6px rgba(10, 4, 30, .8); }
-.work-stops button:hover { color: #fff; } .work-stops button:hover span, .work-stops button.on span { transform: translateX(-4px); }
+.work-stops button span { white-space: nowrap; transition: transform .3s; }
+.work-stops button:hover { color: #fff; } .work-stops button:hover span, .work-stops button.on span { transform: translateX(4px); }
 .work-stops button.seen { color: rgba(255,255,255,.8); }
 .work-stops button.on { color: #fff; }
 .work-stops button.on i { background: #fff; transform: scale(1.25); }
@@ -169,22 +177,11 @@ body.idle-ui #riff-link { opacity: .55; }
   background: linear-gradient(90deg, var(--c0, #3b6dff), var(--c1, #8a46ff)); }
 #work-open:hover { filter: brightness(1.12); }
 #work-open:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-.work-end { position: absolute; z-index: 3; left: 50%; top: 32%; transform: translate(-50%, -44%); text-align: center; opacity: 0; pointer-events: none;
-  transition: opacity .5s, transform .5s; padding: 28px 30px; border-radius: 22px; background: rgba(20, 12, 52, .66); border: 1px solid rgba(255,255,255,.18);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); width: min(420px, calc(100vw - 40px)); }
-.work-end.show { opacity: 1; transform: translate(-50%, -50%); pointer-events: auto; }
-.work-end h3 { margin: 0; font: 800 34px/1.05 var(--display); }
-.work-end p { margin: 10px 0 20px; color: var(--muted); font-size: 14px; }
-.work-end div { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-.work-end a, .work-end button { border-radius: 999px; padding: 12px 18px; font: 500 13px/1 var(--mono); color: #fff; text-decoration: none; cursor: pointer;
-  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); }
-.work-end a { background: linear-gradient(90deg, #3b6dff, #8a46ff); border-color: transparent; }
-.work-end a:focus-visible, .work-end button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 /* the plain list: screen readers always; everyone when 3D isn't available */
 .work-list { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0; padding: 0; list-style: none; }
 #work.flat #work-track { height: auto; }
 #work.flat #work-stage { position: relative; height: auto; min-height: 0; padding: 12vh 0 4vh; }
-#work.flat #work-gl, #work.flat .work-stops, #work.flat .work-caption, #work.flat .work-end, #work.flat .work-hint, #work.flat #work-bubble { display: none; }
+#work.flat #work-gl, #work.flat .work-stops, #work.flat .work-caption, #work.flat .work-hint, #work.flat #work-bubble { display: none; }
 #work.flat .work-intro { position: static; margin: 0 auto; padding: 0 24px; max-width: 1100px; }
 #work.flat .work-list { position: static; width: auto; height: auto; clip: auto; overflow: visible; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 18px; max-width: 1100px; margin: 0 auto; padding: 24px 24px 14vh; background: #0b0622; }
@@ -219,10 +216,8 @@ body.away #intro, body.away #brat, body.away #bubble, body.away #bar, body.away 
 /* progressive blur: the field's pixels go softer the further down they are */
 #work-blend .soft { backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2);
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 34%, #000 60%, transparent 80%); mask-image: linear-gradient(to bottom, transparent 0%, #000 34%, #000 60%, transparent 80%); }
-/* the colours: the field's violet carries down, glows, and settles into the black of space */
-#work-blend .tint { background:
-    radial-gradient(80% 40% at 50% 46%, rgba(138,70,255,.30), rgba(59,109,255,.10) 55%, transparent 80%),
-    linear-gradient(to bottom, rgba(40,26,96,0) 0%, rgba(40,26,96,.55) 26%, #1a1244 42%, #0d0a26 66%, #000 92%); }
+/* no added colour: the field simply fades into the black of space */
+#work-blend .tint { background: linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,.55) 30%, #000 70%); }
 #work-stage { background: #000; }
 #work-gl { image-rendering: pixelated; image-rendering: crisp-edges; }
 #work-stage::after { opacity: .5; mix-blend-mode: normal; background-image: repeating-linear-gradient(to bottom, rgba(0,0,0,.22) 0 1px, transparent 1px 4px); } /* faint scanlines */
@@ -230,21 +225,152 @@ body.away #intro, body.away #brat, body.away #bubble, body.away #bar, body.away 
 .work-intro h2 { font: 400 clamp(18px, 2.6vw, 32px)/1.45 "Press Start 2P", ui-monospace, monospace; letter-spacing: 0; text-shadow: 4px 4px 0 #3b2a8a; }
 .work-intro .lede { font: 500 13px/1.6 var(--mono); }
 /* pixel chrome: stepped borders instead of rounded glass */
-.work-caption, .work-end { border-radius: 0; border: 0; background: #0c0a24; backdrop-filter: none; -webkit-backdrop-filter: none;
+.work-caption { border-radius: 0; border: 0; background: #0c0a24; backdrop-filter: none; -webkit-backdrop-filter: none;
   box-shadow: 0 -3px var(--c1, #8a46ff), 0 3px var(--c1, #8a46ff), -3px 0 var(--c1, #8a46ff), 3px 0 var(--c1, #8a46ff), 6px 8px 0 rgba(0,0,0,.45);
   transition: opacity .3s steps(3), transform .3s steps(3); }
 .work-caption { padding: 10px 10px 10px 18px; }
 .work-caption .n { font: 400 8px/1 "Press Start 2P", ui-monospace, monospace; letter-spacing: 0; }
-.work-caption h3, .work-end h3 { font: 400 clamp(12px, 1.4vw, 16px)/1.3 "Press Start 2P", ui-monospace, monospace; }
-.work-end h3 { font-size: 18px; }
-#work-open, .work-end a, .work-end button { border-radius: 0; font: 400 9px/1 "Press Start 2P", ui-monospace, monospace; letter-spacing: 0; padding: 12px 14px;
+.work-caption h3 { font: 400 clamp(12px, 1.4vw, 16px)/1.3 "Press Start 2P", ui-monospace, monospace; }
+#work-open { border-radius: 0; font: 400 9px/1 "Press Start 2P", ui-monospace, monospace; letter-spacing: 0; padding: 12px 14px;
   box-shadow: 3px 3px 0 rgba(0,0,0,.5); }
 #work-open { background: var(--c0, #3b6dff); }
-.work-end a { background: #3b6dff; }
-.work-end button { background: #1d1546; border: 0; }
 .work-stops button { font: 400 8px/1 "Press Start 2P", ui-monospace, monospace; letter-spacing: 0; }
 .work-stops button i { border-radius: 0; width: 10px; height: 10px; }
 .work-stops button.on i { transform: none; box-shadow: 0 0 0 3px rgba(138, 70, 255, .6); }
+/* the landing: the saucer dives into her planet's bright atmosphere (--s, set in work-pixel.js); the About scene opens out of the same haze */
+#work-stage { --s: 0; }
+#work-sand { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: var(--s); background: var(--haze); }
+#work-stage::after { opacity: calc(.5 * (1 - var(--s))); }
+/* ---------------- About: her sand planet in 3D, seen through Riff's eyes (about.js) ----------------
+   Same language as the work section: the scene goes through the pixel/dither pass, and the overlays are dark panels
+   with stepped borders and pixel type, so landing on her planet doesn't change the look of the site. */
+#about { position: relative; z-index: 11; color: #fff; margin-top: -160vh; margin-top: -160svh; pointer-events: none; }
+#about-track { pointer-events: none; }
+#about-stage { opacity: 0; }
+#about-stage.solid { pointer-events: auto; }
+#about.flat { margin-top: 0; background: #04040a; pointer-events: auto; } #about.flat #about-stage { opacity: 1; pointer-events: auto; }
+#about-track { height: 1130vh; position: relative; } /* longer, so each hop between rooms has room to move with the scroll */
+#about-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--haze); }
+/* faint scanlines over the scene, as on the work stage */
+#about-stage::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: .18; background-image: repeating-linear-gradient(to bottom, rgba(0,0,0,.22) 0 1px, transparent 1px 4px); }
+#about.flat #about-stage::after { display: none; }
+/* it opens out of the same bright haze the work section ends in, so the two read as one descent */
+#about-haze { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: var(--haze); opacity: .55; }
+#about-stage .work-stops { z-index: 3; }
+#about-stage .work-stops button { font-size: 10px; }
+#about-stage .work-stops.show { opacity: 1; }
+/* the stage card, top right: what she did at each stage and what she learned. Pixel chrome, like the work caption */
+#stage-card { position: absolute; z-index: 4; right: max(22px, env(safe-area-inset-right)); top: 22px; width: min(360px, calc(100vw - 44px)); padding: 16px 18px 18px;
+  background: #0c0a24; color: #fff; pointer-events: none;
+  box-shadow: 0 -3px #8a46ff, 0 3px #8a46ff, -3px 0 #8a46ff, 3px 0 #8a46ff, 6px 8px 0 rgba(0, 0, 0, .45);
+  opacity: 0; transform: translateY(-8px); transition: opacity .3s steps(3), transform .3s steps(3); }
+#stage-card.show { opacity: 1; transform: none; }
+#stage-card .sc-years { margin: 0; font: 400 10px/1.4 "Press Start 2P", ui-monospace, monospace; color: #b9a8ff; }
+#stage-card h3 { margin: 10px 0 6px; font: 400 14px/1.45 "Press Start 2P", ui-monospace, monospace; text-shadow: 3px 3px 0 #3b2a8a; }
+#stage-card .sc-role { margin: 0 0 10px; font: 500 13px/1.5 var(--mono); color: #e08bff; }
+#stage-card .sc-story { margin: 0; font: 400 14px/1.65 var(--mono); color: rgba(255, 255, 255, .9); }
+/* Riff talks in the museum: the same pixel speech bubble as in the work section */
+#about-bubble { position: absolute; z-index: 4; left: 0; top: 0; width: min(360px, 78vw); padding: 12px 14px; background: #fff; color: var(--ink);
+  font: 500 14px/1.55 var(--mono); opacity: 0; pointer-events: none; transition: opacity .25s steps(3);
+  box-shadow: 0 -4px #fff, 0 4px #fff, -4px 0 #fff, 4px 0 #fff, 0 -8px var(--ink), 0 8px var(--ink), -8px 0 var(--ink), 8px 0 var(--ink),
+    -4px -4px var(--ink), 4px -4px var(--ink), -4px 4px var(--ink), 4px 4px var(--ink), 8px 12px 0 rgba(0, 10, 60, .28); }
+#about-bubble.show { opacity: 1; pointer-events: auto; }
+#about-bubble p { margin: 0; }
+#about-bubble .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+#about-bubble .acts:empty { display: none; }
+#about-bubble .acts a, #about-bubble .acts button { border: 0; cursor: pointer; padding: 9px 10px; color: #fff; background: #3b6dff; text-decoration: none;
+  font: 500 13px/1 var(--mono); box-shadow: 3px 3px 0 rgba(0, 0, 0, .3); }
+#about-bubble .acts .off { background: #8d8a99; cursor: default; }
+#about-bubble .acts a:focus-visible, #about-bubble .acts button:focus-visible { outline: 3px solid #8a46ff; outline-offset: 2px; }
+#about-gl.grab { cursor: grab; } #about-gl.grabbing { cursor: grabbing; }
+@media (max-width: 640px) { #stage-card { top: 76px; padding: 12px 14px 14px; } #stage-card h3 { font-size: 12px; } #stage-card .sc-story { font-size: 12px; line-height: 1.55; } }
+/* "my journey": a small button, bottom left above the music pill, that opens her story in a pop-up */
+#journey-open { position: fixed; z-index: 41; left: max(18px, env(safe-area-inset-left, 0px)); bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 0; cursor: pointer; color: #fff;
+  font: 400 10px/1 "Press Start 2P", ui-monospace, monospace; background: #0c0a24;
+  box-shadow: 0 -3px #8a46ff, 0 3px #8a46ff, -3px 0 #8a46ff, 3px 0 #8a46ff, 5px 6px 0 rgba(0, 0, 0, .45);
+  opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .3s steps(3), transform .3s steps(3); }
+#journey-open.show { opacity: 1; transform: none; pointer-events: auto; }
+#journey-open:hover { background: #1d1546; }
+#journey-open:focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
+#journey-open b { width: 10px; height: 10px; background: #d158ff; flex: none; }
+#journey-dialog { width: min(620px, calc(100vw - 28px)); max-height: min(84vh, 820px); padding: 0; border: 0; color: #fff; background: #0c0a24;
+  box-shadow: 0 -4px #8a46ff, 0 4px #8a46ff, -4px 0 #8a46ff, 4px 0 #8a46ff, 10px 12px 0 rgba(0, 0, 0, .5); overflow: auto; }
+#journey-dialog::backdrop { background: rgba(4, 4, 10, .8); }
+#journey-dialog header { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 18px 22px; background: #1d1546; color: #fff; }
+#journey-dialog header h2 { margin: 0; font: 400 13px/1.4 "Press Start 2P", ui-monospace, monospace; text-shadow: 3px 3px 0 #3b2a8a; }
+.jd-close { border: 0; background: none; color: inherit; cursor: pointer; font: 400 12px/1 "Press Start 2P", ui-monospace, monospace; padding: 8px; }
+.jd-close:focus-visible, .jd-go:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+#journey-dialog ol { list-style: none; margin: 0; padding: 10px 22px 24px; }
+#journey-dialog li { position: relative; padding: 18px 0 18px 26px; border-left: 3px dashed rgba(185, 168, 255, .35); }
+#journey-dialog li::before { content: ""; position: absolute; left: -8px; top: 24px; width: 10px; height: 10px; background: #0c0a24; border: 3px solid #8a46ff; }
+#journey-dialog .jd-group { padding: 26px 0 6px 0; border: 0; font: 400 11px/1.4 "Press Start 2P", ui-monospace, monospace; color: #b9a8ff; }
+#journey-dialog .jd-group::before { display: none; }
+#journey-dialog li h3 { margin: 8px 0 6px; font: 400 13px/1.45 "Press Start 2P", ui-monospace, monospace; }
+.jd-years { margin: 0; font: 400 10px/1.4 "Press Start 2P", ui-monospace, monospace; color: #b9a8ff; }
+.jd-role { margin: 0 0 8px; font: 500 13px/1.5 var(--mono); color: #d158ff; }
+.jd-detail { margin: 0 0 12px; font: 400 14px/1.65 var(--mono); color: rgba(255, 255, 255, .8); }
+.jd-go { border: 0; cursor: pointer; padding: 10px 12px; color: #fff; background: #3b6dff; font: 400 10px/1 "Press Start 2P", ui-monospace, monospace; box-shadow: 3px 3px 0 rgba(0, 0, 0, .45); }
+.jd-go:hover { filter: brightness(1.15); }
+#about-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+.about-hint { position: absolute; z-index: 3; left: 50%; top: 9vh; margin: 0; transform: translateX(-50%); font: 700 26px/1 Caveat, cursive; color: #f3e9ff;
+  text-shadow: 0 2px 8px rgba(4, 4, 10, .8); opacity: 0; transition: opacity .5s; pointer-events: none; }
+.about-hint.show { opacity: .95; }
+.about-end { position: absolute; z-index: 3; left: 50%; top: 14vh; transform: translate(-50%, 12px); text-align: center; opacity: 0; pointer-events: none;
+  transition: opacity .4s steps(4), transform .4s steps(4); width: max-content; max-width: calc(100vw - 40px); }
+.about-end.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.about-end p { margin: 0 0 16px; font: 400 clamp(12px, 1.6vw, 16px)/1.5 "Press Start 2P", ui-monospace, monospace; color: #fff; text-shadow: 4px 4px 0 #3b2a8a; }
+.about-end div { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.about-end a, .about-end button { border: 0; cursor: pointer; padding: 14px 16px; color: #fff; text-decoration: none; font: 400 10px/1 "Press Start 2P", ui-monospace, monospace;
+  background: #0c0a24; box-shadow: 0 -3px #8a46ff, 0 3px #8a46ff, -3px 0 #8a46ff, 3px 0 #8a46ff, 5px 6px 0 rgba(0, 0, 0, .45); }
+.about-end a { background: #3b6dff; box-shadow: 4px 4px 0 rgba(0, 0, 0, .5); }
+.about-end a:hover, .about-end button:hover { filter: brightness(1.15); }
+.about-end a:focus-visible, .about-end button:focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
+/* her words: drawn onto the 3D board; read by screen readers, and shown as plain cards when there's no 3D */
+.about-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+#about.flat #about-track { height: auto; }
+#about.flat #about-stage { position: relative; height: auto; overflow: visible; background: none; padding-bottom: 12vh; }
+#about.flat #about-gl, #about.flat .about-hint, #about.flat #about-haze, #about.flat .work-stops { display: none; }
+#about.flat .about-text { position: static; width: auto; height: auto; overflow: visible; clip: auto; max-width: 680px; margin: 0 auto; padding: 12vh 24px; }
+#about.flat .about-text h2 { margin: 0 0 24px; font: 400 clamp(16px, 2.6vw, 26px)/1.5 "Press Start 2P", ui-monospace, monospace; text-shadow: 4px 4px 0 #3b2a8a; }
+#about.flat .board { padding: 28px; color: rgba(255, 255, 255, .85); font: 400 14px/1.7 var(--mono); background: #0c0a24;
+  box-shadow: 0 -3px #8a46ff, 0 3px #8a46ff, -3px 0 #8a46ff, 3px 0 #8a46ff, 6px 8px 0 rgba(0, 0, 0, .45); }
+#about.flat .board h3 { margin: 0 0 12px; font: 400 14px/1.5 "Press Start 2P", ui-monospace, monospace; color: #fff; }
+#about.flat .journey-list { margin: 32px 0 0; padding-left: 22px; font: 500 15px/1.9 var(--mono); }
+#about.flat .about-end { position: static; transform: none; opacity: 1; pointer-events: auto; margin: 32px auto 0; }
+
+/* ---------------- top navigation: Home · Work · About · Resume, on every part of the page ---------------- */
+#topnav { position: fixed; z-index: 50; left: 50%; top: calc(14px + env(safe-area-inset-top, 0px)); transform: translateX(-50%);
+  display: flex; gap: 2px; padding: 5px; background: rgba(10, 8, 28, .62); border: 1px solid rgba(255, 255, 255, .16);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 8px 24px rgba(0, 0, 0, .25); }
+#topnav a { display: block; padding: 10px 14px; color: rgba(255, 255, 255, .72); text-decoration: none; white-space: nowrap;
+  font: 400 9px/1 "Press Start 2P", ui-monospace, monospace; transition: background .2s, color .2s; }
+#topnav a:hover { color: #fff; background: rgba(255, 255, 255, .12); }
+#topnav a[aria-current="true"] { color: #0c0a24; background: #fff; }
+#topnav a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (max-width: 640px) {
+  #topnav { left: max(12px, env(safe-area-inset-left, 0px)); transform: none; padding: 4px; }
+  #topnav a { padding: 9px 9px; font-size: 8px; }
+}
+/* the elements that used to sit at the very top move down, out of the bar's way */
+#now { top: calc(70px + env(safe-area-inset-top, 0px)) !important; }
+#toast { top: calc(70px + env(safe-area-inset-top, 0px)) !important; }
+/* the nudge under her name: this screen listens */
+.sound-nudge { display: inline-flex; align-items: center; gap: 12px; margin-top: 18px; padding: 10px 16px 10px 12px; cursor: pointer;
+  color: #fff; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .28); border-radius: 999px;
+  font: 500 13px/1.35 "Inter", system-ui, sans-serif; text-align: left; transition: background .2s, transform .2s; animation: nudgeIn .8s 1.2s both; }
+.sound-nudge:hover { background: rgba(255, 255, 255, .16); transform: translateY(-2px); }
+.sound-nudge:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.sound-nudge b { font-weight: 600; }
+.sound-nudge .wave { display: flex; align-items: center; gap: 3px; height: 18px; flex: none; }
+.sound-nudge .wave i { width: 4px; height: 6px; background: #fff; animation: nudgeWave 1s ease-in-out infinite; }
+.sound-nudge .wave i:nth-child(2) { animation-delay: .15s; } .sound-nudge .wave i:nth-child(3) { animation-delay: .3s; } .sound-nudge .wave i:nth-child(4) { animation-delay: .45s; }
+.sound-nudge.live { border-color: #53c79a; }
+.sound-nudge.live .wave i { background: #53c79a; }
+@keyframes nudgeWave { 50% { height: 18px; } }
+@keyframes nudgeIn { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .sound-nudge, .sound-nudge .wave i { animation: none; } }
 #nogl { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; }
 /* Lyrics: centred stack — previous line, current line (large), next line; a soft shade behind for legibility */
 #lyrics {
@@ -346,16 +472,26 @@ body.away #intro, body.away #brat, body.away #bubble, body.away #bar, body.away 
 @media (max-width: 640px) { #cam-cv { width: 96px; height: 72px; } }
 @media (max-width: 640px) { .sens, .chip .k, #bar .sep { display: none; } }
 </style>
+</head>
+<body>
 
 <canvas id="gl"></canvas>
 <div id="nogl" hidden>This visualizer needs WebGL 2. Try a recent Chrome, Edge, Firefox or Safari.</div>
 
+<nav id="topnav" aria-label="Main">
+  <a href="#top" data-go="home">Home</a>
+  <a href="#work" data-go="work">Work</a>
+  <a href="#about" data-go="about">About</a>
+  <a href="resume.pdf" target="_blank" rel="noopener">Resume</a>
+</nav>
 <section id="intro" aria-label="About">
   <div class="intro-card">
     <p class="hero-hi">Hi, I’m</p>
     <h1 class="hero-name">Samiksha Anasane</h1>
     <p class="hero-role">UX designer &amp; M.Des student at IIT Gandhinagar</p>
     <ul class="hero-tags"><li>Systems thinking</li><li>UX design</li><li>Visual design</li></ul>
+    <button class="sound-nudge" id="sound-nudge" type="button"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="txt"><b>This screen reacts to your sounds.</b> Tap to turn on your mic, then clap, sing or hum.</span></button>
   </div>
 </section>
 
@@ -375,20 +511,16 @@ body.away #intro, body.away #brat, body.away #bubble, body.away #bar, body.away 
 <div id="now" class="hidden-ui"></div>
 <nav id="bar" aria-label="Visualizer controls">
   <button class="chip" id="c-mic" type="button">Mic</button>
-  <button class="chip" id="c-tab" type="button">Tab</button>
-  <button class="chip" id="c-file" type="button">File</button>
+  <button class="chip" id="c-file" type="button">Play your own song</button>
   <button class="chip" id="c-demo" type="button">Demo</button>
   <button class="chip" id="c-music" type="button" aria-pressed="false" title="Play or pause the homepage song (Space)">&#9654; Happy</button>
   <span class="sep"></span>
   <div class="meter" aria-hidden="true"><i id="m0"></i><i id="m1"></i><i id="m2"></i></div>
   <span class="sep"></span>
-  <button class="chip" id="c-pal" type="button">Cobalt<span class="k">P</span></button>
-  <button class="chip" id="c-size" type="button">Medium<span class="k">S</span></button>
-  <label class="sens" for="sens">Gain <input id="sens" type="range" min="0.4" max="2.5" step="0.05" value="1"></label>
+  <label class="sens" for="sens">Gain <input id="sens" type="range" min="0.6" max="4" step="0.05" value="2.4"></label>
   <span class="sep"></span>
   <button class="chip on" id="c-ly" type="button">Lyrics<span class="k">L</span></button>
   <button class="chip" id="c-song" type="button">Song<span class="k">N</span></button>
-  <button class="chip" id="c-hands" type="button">Hands<span class="k">G</span></button>
   <button class="chip" id="c-fs" type="button">Full<span class="k">F</span></button>
 </nav>
 <canvas id="brat" width="40" height="36" aria-label="Your dance buddy — click to poke" role="img"></canvas>
@@ -403,6 +535,7 @@ body.away #intro, body.away #brat, body.away #bubble, body.away #bar, body.away 
   <div id="work-track">
     <div id="work-stage">
       <canvas id="work-gl" aria-hidden="true"></canvas>
+      <div id="work-sand" aria-hidden="true"></div>
       <div class="work-intro">
         <p class="eyebrow">My work</p>
         <h2 id="work-title">Four projects.<br>One tiny spaceship.</h2>
@@ -412,14 +545,86 @@ body.away #intro, body.away #brat, body.away #bubble, body.away #bar, body.away 
       <p class="work-hint" aria-hidden="true">scroll to fly ↓</p>
       <nav class="work-stops" aria-label="Jump to a project"><ol id="work-stops"></ol></nav>
       <div class="work-caption" id="work-caption"><span class="n"></span><h3></h3><button id="work-open" type="button">Open case study →</button></div>
-      <div class="work-end" id="work-end"><h3>That's the tour!</h3><p>Want to know more about Samiksha?</p>
-        <div><a href="riff.html">Chat with Riff</a><button id="work-top" type="button">Back to top ↑</button></div></div>
     </div>
   </div>
   <ol id="work-list" class="work-list" aria-label="Selected work"></ol>
 </section>
+<section id="about" aria-labelledby="about-title">
+  <div class="about-text">
+    <h2 id="about-title">About me</h2>
+    <div class="board" id="about-board">
+      <h3>hi, i'm samiksha!</h3>
+      <p>I'm a UX designer who started out in computer science: a curious mind with a love for tech and stories.</p>
+      <p>From Multibagg to Lemon Yellow, I've been learning to turn complex things into experiences that feel simple and human. Next up: an M.Des, to keep designing for a more human future.</p>
+    </div>
+    <ol id="journey-list" class="journey-list" aria-label="My journey"></ol>
+  </div>
+  <div id="about-track">
+    <div id="about-stage">
+      <canvas id="about-gl" aria-hidden="true"></canvas>
+      <div id="about-haze" aria-hidden="true"></div>
+      <p class="about-hint" id="about-hint" aria-hidden="true">keep scrolling to fly along her path ↓</p>
+      <nav class="work-stops" aria-label="Jump to a stage of my journey"><ol id="about-stops"></ol></nav>
+      <div id="stage-card" aria-live="polite"><p class="sc-years"></p><h3></h3><p class="sc-role"></p><p class="sc-story"></p></div>
+      <div id="about-bubble" aria-live="polite"><p></p><div class="acts"></div></div>
+      <div class="about-end" id="about-end"><p>that's me, so far.</p>
+        <div><a href="riff.html">Chat with Riff</a><button id="about-top" type="button">Back to top ↑</button></div></div>
+    </div>
+  </div>
+</section>
+<button id="journey-open" type="button" aria-haspopup="dialog"><b aria-hidden="true"></b>my journey</button>
+<dialog id="journey-dialog" aria-labelledby="journey-dialog-title">
+  <header><h2 id="journey-dialog-title">My journey</h2><button class="jd-close" type="button" aria-label="Close">✕</button></header>
+  <ol></ol>
+</dialog>
 <button id="music-pill" type="button" hidden></button>
-<script src="work-pixel.js" defer></script>
+<script>
+/* Top navigation: Home, Work and About scroll to their sections (long trips jump rather than glide past everything);
+   the tab for the part you're in is highlighted. Resume opens resume.pdf. */
+(() => {
+  const nav = document.getElementById('topnav'); if (!nav) return;
+  const links = [...nav.querySelectorAll('a[data-go]')];
+  const work = document.getElementById('work-track'), about = document.getElementById('about');
+  const topOf = el => el.getBoundingClientRect().top + scrollY;
+  const go = y => scrollTo({ top: y, behavior: Math.abs(y - scrollY) > innerHeight * 3 ? 'auto' : 'smooth' });
+  nav.addEventListener('click', e => {
+    const a = e.target.closest('a[data-go]'); if (!a) return;
+    e.preventDefault();
+    const where = a.dataset.go;
+    if (where === 'home') go(0);
+    else if (where === 'work') go(topOf(work) + (work.offsetHeight - innerHeight) * 0.05 + 2); // where the flight past her projects begins
+    else if (where === 'about') { if (window.aboutGo) window.aboutGo(); else go(topOf(about)); }
+  });
+  const mark = () => {
+    const y = scrollY + innerHeight * 0.5, inAbout = scrollY >= topOf(about) + innerHeight * 0.35, inWork = !inAbout && y >= topOf(work);
+    const cur = inAbout ? 'about' : inWork ? 'work' : 'home';
+    links.forEach(a => a.setAttribute('aria-current', String(a.dataset.go === cur)));
+    document.body.classList.toggle('on-sand', inAbout && !about.classList.contains('flat'));
+  };
+  addEventListener('scroll', mark, { passive: true }); addEventListener('resize', mark); mark();
+  // arriving from a case study (pixel-bloom.html#work / #about): land where that tab would, not at the section's raw top
+  const fromHash = (tries = 0) => {
+    const h = location.hash;
+    if (h === '#work') scrollTo({ top: topOf(work) + (work.offsetHeight - innerHeight) * 0.05 + 2, behavior: 'auto' });
+    else if (h === '#about') { if (window.aboutGo) window.aboutGo(); else if (tries < 30) setTimeout(() => fromHash(tries + 1), 100); else go(topOf(about)); }
+  };
+  if (location.hash === '#work' || location.hash === '#about') addEventListener('load', () => setTimeout(fromHash, 60));
+  // the sound nudge turns the mic on, and says so once it's listening
+  const nudge = document.getElementById('sound-nudge'), mic = document.getElementById('c-mic');
+  if (nudge && mic) {
+    nudge.addEventListener('click', () => mic.click());
+    const sync = () => {
+      const live = mic.classList.contains('on');
+      nudge.classList.toggle('live', live);
+      nudge.querySelector('.txt').innerHTML = live ? '<b>Listening!</b> Clap, sing or hum and watch the pixels move.'
+        : '<b>This screen reacts to your sounds.</b> Tap to turn on your mic, then clap, sing or hum.';
+    };
+    new MutationObserver(sync).observe(mic, { attributes: true, attributeFilter: ['class'] }); sync();
+  }
+})();
+</script>
+<script src="work-pixel.js?v=20261214" defer></script>
+<script src="about.js?v=20261214" defer></script>
 <input id="file" type="file" accept="audio/*" hidden>
 
 <script>
@@ -437,11 +642,11 @@ const COLORS = [
   { name: 'Ember',   bg: '#ff3d14', hi: '#ff9a6b' },
   { name: 'Night',   bg: '#071a5c', hi: '#2f5dd6' },
 ];
-const SIZES = [{ name: 'Fine', px: 15 }, { name: 'Medium', px: 22 }, { name: 'Bold', px: 32 }];
+const SIZES = [{ name: 'Fine', px: 15 }]; // small pixels only
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 // bg(3) hi(3) a(3) b(3) c(3) tint(1) — all eased together when switching themes
 const colNow = new Float32Array(16), colTarget = new Float32Array(16);
-let colIndex = 0, sizeIndex = 1;
+let colIndex = 0, sizeIndex = 0;
 function setColor(i, instant) {
   colIndex = (i + COLORS.length) % COLORS.length;
   const C = COLORS[colIndex];
@@ -449,15 +654,8 @@ function setColor(i, instant) {
   colTarget.set(hex(C.a || '#ffffff'), 6); colTarget.set(hex(C.b || '#ffffff'), 9); colTarget.set(hex(C.c || '#ffffff'), 12);
   colTarget[15] = C.tint || 0;
   if (instant) colNow.set(colTarget);
-  document.getElementById('c-pal').firstChild.nodeValue = COLORS[colIndex].name;
   document.documentElement.style.setProperty('--field', COLORS[colIndex].bg);
   try { localStorage.setItem('pixelbloom.theme', String(colIndex)); } catch (e) {}
-}
-function setSize(i) {
-  sizeIndex = (i + SIZES.length) % SIZES.length;
-  document.getElementById('c-size').firstChild.nodeValue = SIZES[sizeIndex].name;
-  try { localStorage.setItem('pixelbloom.size', String(sizeIndex)); } catch (e) {}
-  W = 0; resize();
 }
 
 /* ---------------- WebGL ---------------- */
@@ -798,13 +996,13 @@ function ensureAudio() {
 function stopSource() {
   if (srcNode) { try { srcNode.disconnect(); } catch (e) {} srcNode = null; }
   if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
-  if (audioEl) { audioEl.pause(); URL.revokeObjectURL(audioEl.src); audioEl = null; }
+  if (audioEl) { const el = audioEl; audioEl = null; el.pause(); if (!el._home) URL.revokeObjectURL(el.src); }
   if (demo) { demo.stop(); demo = null; }
   mode = null; setNow(''); markChips(); resetLyrics();
 }
 function markChips() {
   const home = !!(audioEl && audioEl._home);
-  ['mic', 'tab', 'file', 'demo'].forEach(k => document.getElementById('c-' + k).classList.toggle('on', mode === k && !(k === 'file' && home)));
+  ['mic', 'tab', 'file', 'demo'].forEach(k => document.getElementById('c-' + k)?.classList.toggle('on', mode === k && !(k === 'file' && home)));
   markMusic();
 }
 function began(m, label) {
@@ -830,7 +1028,7 @@ async function useMic(auto) {
     LY.status = SR ? 'Listening for vocals · press N to name the song' : 'Press N to name the song for lyrics';
     startSpeech();
   } catch (e) {
-    toast(auto ? 'Allow the microphone so the pixels can hear the room, or pick Tab, File or Demo below.'
+    toast(auto ? 'Allow the microphone so the pixels can hear the room, or play your own song or the demo below.'
                : 'The microphone is blocked here. Open the offline copy of Pixel Bloom in Chrome to use your mic, or play a file instead.');
   }
 }
@@ -857,6 +1055,7 @@ function playFile(file) {
   ensureAudio(); stopSource();
   const el = new Audio(); el.src = URL.createObjectURL(file); el.loop = true; el.crossOrigin = 'anonymous';
   audioEl = el; el._file = file;
+  el.addEventListener('pause', () => toMic(el));
   srcNode = actx.createMediaElementSource(el); srcNode.connect(analyser); srcNode.connect(actx.destination); srcNode.connect(ensureTap());
   el.play().then(() => {
     const name = file.name.replace(/\.[^.]+$/, '');
@@ -926,23 +1125,34 @@ function homeStarted(el) {
   const b = document.createElement('b'); b.textContent = 'Playing'; now.append(b, ' · ' + HOME_SONG.title + ' · ' + HOME_SONG.artist);
   if (lyricsOn) fetchLyrics({ artist: HOME_SONG.artist, title: HOME_SONG.title, duration: isFinite(el.duration) ? el.duration : 0 });
 }
+/* Two states only: music or mic. Pausing the music switches the mic on; playing it again switches the mic off.
+   The home song element is kept while the mic listens, so it resumes where it left off. */
+let homeEl = null;
+const toMic = el => { if (audioEl === el && !el._switching && !el.ended) useMic(); };
 function playHome(auto) {
   auto = auto === true;
   ensureAudio(); stopSource();
+  if (homeEl) { // back from the mic: same song, same spot
+    const el = homeEl; audioEl = el; el._started = false;
+    if (el._src) { srcNode = el._src; srcNode.connect(analyser); srcNode.connect(ensureTap()); srcNode.connect(el._gain); }
+    homeVol = homeVolTarget = scrollVolume(); applyHomeVol(homeVol);
+    el.play().then(() => homeStarted(el)).catch(() => {});
+    return;
+  }
   const el = new Audio(HOME_SONG.src); el.loop = true; el._home = true;
-  audioEl = el;
+  audioEl = homeEl = el;
   // Chrome treats file:// pages as cross-origin for Web Audio and would mute the song, so only route it
   // through the analyser when the page is served over http(s). Opened from disk it still plays, the pixels just idle.
   if (location.protocol !== 'file:') {
-    srcNode = actx.createMediaElementSource(el); srcNode.connect(analyser); srcNode.connect(ensureTap());
+    srcNode = el._src = actx.createMediaElementSource(el); srcNode.connect(analyser); srcNode.connect(ensureTap());
     el._gain = actx.createGain(); srcNode.connect(el._gain); el._gain.connect(actx.destination); // fades as you scroll away
   }
   homeVol = homeVolTarget = scrollVolume(); applyHomeVol(homeVol);
   el.addEventListener('play', markMusic);
-  el.addEventListener('pause', markMusic);
+  el.addEventListener('pause', () => { markMusic(); toMic(el); });
   el.addEventListener('error', () => {
     if (audioEl !== el) return;
-    audioEl = null; homePending = null; markMusic();
+    audioEl = homeEl = null; homePending = null; markMusic();
     if (auto) useMic(true); // no song next to the page: fall back to listening to the room
     else toast('Could not find ' + HOME_SONG.src + '. Put it in the same folder as this page.');
   });
@@ -1019,15 +1229,15 @@ const smooth = { bass: 0, mid: 0, high: 0, level: 0 };
 const peaks = new Float32Array(4).fill(0.2);
 const specSmooth = new Float32Array(SPEC_N);
 let specPeak = 0.3, beat = 0, lastBeat = 0, bassAvg = 0, bassVar = 0, beatCount = 0;
-let gainK = 1;
+let gainK = 2.4; // sensitive by default: a clap, a hum or a voice should clearly move the pixels
 // noise gate / floor tracking (values in byte-spectrum units: 0.1 ≈ 7.4 dB)
 const floorL = new Float32Array(4);
 let floorAge = 0, gateOpen = false, gateHold = 0, presence = 0, onsetPrev = 0;
 const CALIBRATE_S = 1.0;   // listen to the room for this long after the mic starts
-const NOISE_MARGIN = 0.02;  // ~1.5 dB above the floor before a band counts at all
+const NOISE_MARGIN = 0.008; // ~0.6 dB above the floor before a band counts at all
 const GATE_OPEN = 0.045;    // overall level must rise ~3.3 dB above the room — small sounds count
 const GATE_CLOSE = 0.03;    // ...and stays on until it falls back within ~2.2 dB
-const MIN_LEVEL = 0.12;     // absolute floor: ignore anything quieter than this
+const MIN_LEVEL = 0.07;     // absolute floor: ignore anything quieter than this
 const PEAK_MIN = 0.1;       // excess (~7 dB) already maps to full motion
 let hit = 0, lastHit = 0, hitCount = 0, hiAvg = 0, hiPrev = 0; // snare / hi-hat onsets
 /* ---- Music style guess → dance style ----
@@ -1935,7 +2145,7 @@ async function startHands() {
   if (HG.on || HG.loading) return;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return toast('Camera access is not available in this view. Open the file in Chrome or Edge.');
   HG.loading = true; camEl.hidden = false; camLbl.textContent = 'starting camera…';
-  document.getElementById('c-hands').classList.add('on');
+  document.getElementById('c-hands')?.classList.add('on');
   try {
     HG.stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 320 }, height: { ideal: 240 }, facingMode: 'user' }, audio: false });
     const v = document.createElement('video');
@@ -1962,7 +2172,7 @@ function stopHands() {
   HG.on = false;
   if (HG.stream) { HG.stream.getTracks().forEach(t => t.stop()); HG.stream = null; }
   HG.video = null; camEl.hidden = true; HG.last = 'None'; HG.streak = 0;
-  document.getElementById('c-hands').classList.remove('on');
+  document.getElementById('c-hands')?.classList.remove('on');
 }
 function handsTick(now) {
   if (!HG.on || !HG.rec || !HG.video || HG.video.readyState < 2) return;
@@ -2076,16 +2286,12 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 const on = (id, fn) => document.getElementById(id).addEventListener('click', fn);
 on('c-mic', useMic);
-on('c-tab', useTab);
 on('c-file', pickFile);
 on('c-demo', useDemo);
 on('c-music', toggleHome);
-on('c-pal', () => setColor(colIndex + 1));
-on('c-size', () => setSize(sizeIndex + 1));
 on('c-fs', fullscreen);
 on('c-ly', () => setLyricsOn(!lyricsOn));
 on('c-song', () => toggleSongBox());
-on('c-hands', () => (HG.on ? stopHands() : startHands()));
 /* Reactive by default: start listening through the mic as soon as the page opens (the browser asks for permission once).
    Some browsers keep audio suspended until the first interaction, so any click / key / touch wakes it up. */
 function wakeAudio() { if (actx && actx.state === 'suspended') actx.resume(); }
@@ -2101,32 +2307,26 @@ addEventListener('keydown', e => {
   if (scrollY > innerHeight * 0.5) return; // landing shortcuts only on the landing (Space scrolls normally below)
   const k = e.key.toLowerCase();
   if (k === 'f') fullscreen();
-  else if (k === 'p' || k === 'arrowright') setColor(colIndex + 1);
-  else if (k === 'arrowleft') setColor(colIndex - 1);
-  else if (k === 's') setSize(sizeIndex + 1);
   else if (k === 'h') hideUI();
   else if (LYRICS_FEATURE && k === 'l') setLyricsOn(!lyricsOn);
   else if (LYRICS_FEATURE && k === ']') nudgeLyrics(0.25);
   else if (LYRICS_FEATURE && k === '[') nudgeLyrics(-0.25);
   else if (LYRICS_FEATURE && k === '\\') { LY.nudge = 0; nudgeLyrics(0); }
   else if (LYRICS_FEATURE && k === 'n') { e.preventDefault(); toggleSongBox(); }
-  else if (k === 'g') { if (HG.on) stopHands(); else startHands(); }
   else if (k === ' ' && halted) { e.preventDefault(); haltAll(false); }
   else if (k === ' ' && audioEl && audioEl._home) { e.preventDefault(); toggleHome(); }
   else if (k === ' ' && audioEl) { e.preventDefault(); audioEl.paused ? audioEl.play() : audioEl.pause(); }
+  else if (k === ' ' && mode === 'mic') { e.preventDefault(); toggleHome(); }
   else return;
   poke();
 });
 
-let savedCol = 0;
-try { savedCol = parseInt(localStorage.getItem('pixelbloom.theme') || '0', 10) || 0; /* new key: Nebula is the default for everyone */ sizeIndex = parseInt(localStorage.getItem('pixelbloom.size') || '1', 10); if (!(sizeIndex >= 0 && sizeIndex < SIZES.length)) sizeIndex = 1; } catch (e) {}
-setColor(savedCol, true);
+setColor(0, true); // the default theme for everyone; there is no colour switcher any more
 if (!LYRICS_FEATURE) { // hide every trace of it: overlay, song box, both chips
   lyricsOn = false;
   ['lyrics', 'songbox', 'c-ly', 'c-song'].forEach(id => { document.getElementById(id).hidden = true; });
 }
 document.getElementById('c-ly').classList.toggle('on', lyricsOn);
-document.getElementById('c-size').firstChild.nodeValue = SIZES[sizeIndex].name;
 resize();
 requestAnimationFrame(frame);
 })();
@@ -2160,3 +2360,5 @@ requestAnimationFrame(frame);
   g.drawImage(m, 0, 0);
 })();
 </script>
+</body>
+</html>

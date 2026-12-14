@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Multibagg · Samiksha Anasane</title>
+<meta name="description" content="Case study: Multibagg, an AI powered platform for stock research and analysis, with Iris, its conversational chatbot.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="project.css?v=20261214">
+</head>
+<body style="--c0:#3b6dff; --c1:#a98bff; --shadow:#3b2a8a">
+<a class="skip" href="#main">Skip to the case study</a>
+<canvas id="sky" aria-hidden="true"></canvas>
+<nav id="topnav" aria-label="Main">
+  <a href="../pixel-bloom.html">Home</a>
+  <a href="../pixel-bloom.html#work" aria-current="page">Work</a>
+  <a href="../pixel-bloom.html#about">About</a>
+  <a href="../resume.pdf" target="_blank" rel="noopener">Resume</a>
+</nav>
+
+<header class="hero duo">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Case study <b>01</b> / 04 · Sole designer</p>
+      <h1>Multibagg</h1>
+      <p class="sub">An AI powered platform for stock research and stock analysis.</p>
+      <ul class="tags"><li>Fintech</li><li class="alt">AI chatbot</li><li>Brand identity</li><li class="alt">Design system</li></ul>
+      <div class="riff"><p class="bubble" role="status" data-say="first stop: multibagg. she was the only designer here, so every screen you'll see is hers!"></p><canvas class="riff-face" width="18" height="16" aria-hidden="true"></canvas></div>
+    </div>
+    <figure class="hero-shot px" style="--b:#2a1f63;margin:0"><img src="img/multibagg/hero.jpg" alt="Multibagg on a laptop: the Tata Motors stock page with its price graph and investment checklist, surrounded by an Ask Iris answer and an AI financial summary"></figure>
+  </div>
+  <p class="scroll-cue" aria-hidden="true">scroll ↓</p>
+</header>
+
+<main id="main">
+  <section class="chapter" id="overview" data-stop="Overview" style="padding-top:24px">
+    <div class="wrap reveal">
+      <p class="eyebrow">Overview</p>
+      <p class="lede">Multibagg is an AI-powered stock research platform that simplifies investing through <em>Iris</em>, its conversational chatbot. It combines market analysis tools with real-time data to help users understand trends, evaluate stocks, and make confident, well-informed investment decisions.</p>
+    </div>
+  </section>
+
+  <section class="chapter" id="problem" data-stop="Problem space">
+    <div class="wrap">
+      <header class="reveal"><span class="num">01</span><h2>Understanding the problem space</h2></header>
+      <div class="grid g3 reveal" style="gap:16px">
+        <div class="card bad"><h4>Tip-Based Investing</h4><p>Retail investors depend on influencer recommendations, WhatsApp forwards, or advice from friends and relatives instead of understanding the company themselves.</p></div>
+        <div class="card bad"><h4>Information Overload</h4><p>Financial information exists everywhere, but it is scattered, technical, and overwhelming for new investors to process.</p></div>
+        <div class="card bad"><h4>Low Confidence in Independent Decision-Making</h4><p>People often want to invest, but don’t feel knowledgeable enough to make decisions confidently on their own.</p></div>
+      </div>
+      <div class="reveal" style="margin-top:56px">
+        <h3>The goal</h3>
+        <p class="lede">To build a <em>conversational-first</em> platform for investors, where users could interact with Iris (an AI chatbot), ask questions freely, and understand the market in a simpler, more human way instead of navigating complex financial tools alone.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="solutions" data-stop="How it solves them">
+    <div class="wrap">
+      <header class="reveal"><span class="num">02</span><h2>Problems of investors, and how Multibagg solves them</h2></header>
+      <div class="versus reveal">
+        <div class="row"><div class="card bad"><span class="tag">Problem</span><h4>Discovery is hard (finding opportunities)</h4></div><span class="arrow" aria-hidden="true">→</span>
+          <div class="card good"><span class="tag">Feature</span><h4>Stock Discovery</h4><p>You can surface companies linked to themes by reading signals across presentations, concalls, and filings, faster than manual scanning.</p></div></div>
+        <div class="row"><div class="card bad"><span class="tag">Problem</span><h4>Deep research takes too long</h4></div><span class="arrow" aria-hidden="true">→</span>
+          <div class="card good"><span class="tag">Feature</span><h4>Ask Iris (conversational research on company docs + structured financial tables)</h4><p>You can ask targeted questions (drivers, risks, segment changes, concall summary) and get structured answers instead of reading long PDFs end-to-end.</p></div></div>
+        <div class="row"><div class="card bad"><span class="tag">Problem</span><h4>Portfolio risk is unclear</h4></div><span class="arrow" aria-hidden="true">→</span>
+          <div class="card good"><span class="tag">Feature</span><h4>Portfolio Intelligence (broker-linked analytics + red flags + benchmarking)</h4><p>You can see concentration, sector exposure, diversification, and benchmark comparisons; then ask Iris portfolio-specific questions.</p></div></div>
+        <div class="row"><div class="card bad"><span class="tag">Problem</span><h4>Hard to track what changed</h4></div><span class="arrow" aria-hidden="true">→</span>
+          <div class="card good"><span class="tag">Feature</span><h4>Timeline / filing &amp; event feed</h4><p>You can monitor portfolio/watchlist developments without manually checking exchange announcements.</p></div></div>
+      </div>
+      <div class="split wide-l center reveal" style="margin-top:40px">
+        <figure class="shot"><button class="frame pad px" type="button"><img src="img/multibagg/data-to-insight.jpg" alt="Three sketches: an investor buried in charts and papers; annual reports, announcements and financial data flowing into AI; the investor calmly reading an AI summary on screen" loading="lazy"></button></figure>
+        <p>Multibagg pulls real data directly from trusted sources: company reports, official announcements, financial filings, and budget updates, and through APIs. It then feeds all of this into AI to break it down, connect the dots, and turn it into clear, easy-to-understand insights for the user.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="role" data-stop="My role & users">
+    <div class="wrap">
+      <header class="reveal"><span class="num">03</span><h2>My responsibilities</h2></header>
+      <div class="split wide-r center reveal">
+        <div>
+          <p>I worked as the sole designer and my responsibilities included:</p>
+          <ul class="dots">
+            <li>Understanding the problem, user needs and the business</li>
+            <li>Establishing the brand identity and brand guidelines</li>
+            <li>Creating a Design System</li>
+            <li>Competition analysis</li>
+            <li>Wireframing: sketches/low-fidelity to high fidelity</li>
+            <li>Visual Design</li>
+          </ul>
+          <h3>Users</h3>
+          <p>Young investors with disposable income looking to build wealth confidently through intelligent, insight-led investing.</p>
+        </div>
+        <figure class="shot"><button class="frame dark px" type="button"><img src="img/multibagg/team-call.jpg" alt="A video call with the Multibagg team" loading="lazy"></button></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="approach" data-stop="My approach">
+    <div class="wrap">
+      <header class="reveal"><span class="num">04</span><h2>My approach</h2></header>
+      <div class="reveal">
+        <p class="lede">I started with almost no understanding of the stock market. Over time, by watching my father trade daily, observing team discussions, learning through online resources and reading books, I gradually built a practical understanding of market concepts and user behavior.</p>
+        <p>Here are some screenshots from my workspace.</p>
+        <figure class="shot" style="--ar:16 / 9"><button class="frame px" type="button"><img src="img/multibagg/workspace.jpg" data-want="Screenshots from her workspace · add img/multibagg/workspace.jpg" alt="Screenshots from her workspace" loading="lazy"></button></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="ideation" data-stop="Ideation">
+    <div class="wrap">
+      <header class="reveal"><span class="num">05</span><h2>Ideation phase</h2></header>
+      <div class="split reveal">
+        <div>
+          <p>Here’s a glimpse of how I used to think while designing a page.</p>
+          <p><strong>Context:</strong> Stockhome is the place where users come to really understand a stock.</p>
+          <p>But it’s not about putting all the data on the screen. It’s about deciding what actually matters. What should be shown, what can be skipped, and what needs to stand out first. The way each data point is presented should make it easy to scan, understand, and act on without overthinking.</p>
+          <p>Because in the end, even the smallest piece of information can affect a decision in the stock market.</p>
+        </div>
+        <figure class="shot"><button class="frame pad px" type="button"><img src="img/multibagg/stockhome-first.jpg" alt="Stockhome's first thought wireframe: a sticky sidebar with the stock, its price and the investment checklist, and a sticky tab bar over the overview, price graph and company profile" loading="lazy"></button>
+          <figcaption><b>Stockhome’s first thought wireframe</b>A sticky navigation bar (Overview, Key metrics, Financials, Technicals, AI corner, Peers, Forecast) and a sticky sidebar.</figcaption></figure>
+      </div>
+      <figure class="shot reveal" style="margin-top:40px"><button class="frame pad px" type="button"><img src="img/multibagg/stockhome-iterated.jpg" alt="Stockhome after multiple iterations, annotated: stock name with ticker, price as hero with market cap and P/E, the description removed from the top, and a guide on how to read the checklist" loading="lazy"></button>
+        <figcaption><b>Stockhome after multiple iterations</b></figcaption></figure>
+      <div class="grid g2 reveal" style="margin-top:20px;gap:14px">
+        <div class="card"><h4>Stock name + ticker name</h4><p>For easier recognition.</p></div>
+        <div class="card"><h4>Price as hero</h4><p>Plus the 2 most important metrics (market cap and P/E ratio).</p></div>
+        <div class="card"><h4>Removed the description from the top</h4><p>Users usually want to see the price graph first, not read about the company right away. Overall, my aim was to cover the most relevant information in the first viewport itself.</p></div>
+        <div class="card"><h4>“How to read this checklist?”</h4><p>A clear guide for the users to help them understand how to read the investment checklist.</p></div>
+      </div>
+      <div class="split center reveal" style="margin-top:48px">
+        <figure class="shot" style="--ar:16 / 6"><button class="frame px" type="button"><img src="img/multibagg/investment-checklist.jpg" data-want="The Investment Checklist · add img/multibagg/investment-checklist.jpg" alt="The Investment Checklist: performance, valuation, growth and profitability, each with a simple signal" loading="lazy"></button></figure>
+        <div>
+          <p><strong>Investment Checklist</strong>, designed to help users quickly understand the stock without decoding complex finance data themselves.</p>
+          <p>Many users, especially beginner investors, struggle to quickly interpret financial metrics. So alongside the raw data, I introduced simple visual cues to help users quickly judge whether a signal is positive, neutral, or negative.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="trust" data-stop="Building trust">
+    <div class="wrap">
+      <header class="reveal"><span class="num">06</span><h2>Building trust</h2></header>
+      <div class="grid g3 reveal" style="align-items:start">
+        <figure class="shot"><button class="frame px" type="button"><img src="img/multibagg/trust-thinking.jpg" data-want="Iris thinking out loud · add img/multibagg/trust-thinking.jpg" alt="Ask Iris showing its thinking time and how the answer is being generated" loading="lazy"></button>
+          <figcaption><b>Showing the thinking</b>Since Ask Iris takes some time to generate responses, I decided to make the process visible to users by showing the thinking time and how the answer was being generated. This improved transparency and trust, while also making the loading experience feel less boring.</figcaption></figure>
+        <figure class="shot"><button class="frame px" type="button"><img src="img/multibagg/trust-sources.jpg" data-want="Reference sources · add img/multibagg/trust-sources.jpg" alt="An Iris answer with its reference sources listed" loading="lazy"></button>
+          <figcaption><b>Showing the sources</b>Showing the reference sources for the generated answers.</figcaption></figure>
+        <figure class="shot"><button class="frame px" type="button"><img src="img/multibagg/trust-mistakes.jpg" data-want="'AI can make mistakes' · add img/multibagg/trust-mistakes.jpg" alt="Iris with a note that AI can make mistakes" loading="lazy"></button>
+          <figcaption><b>Being honest</b>Admitting that AI can make mistakes.</figcaption></figure>
+      </div>
+      <div class="reveal" style="margin-top:36px">
+        <h3>Being transparent with the users</h3>
+        <p class="lede">In finance, trust plays a very important role. So it was important to make the system feel transparent by clearly showing users where the information comes from and how insights are being generated.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="screens" data-stop="Final screens">
+    <div class="wrap">
+      <header class="reveal"><span class="num">07</span><h2>High fidelity screens</h2></header>
+      <div class="grid g2 reveal" style="gap:40px 28px;align-items:start">
+        <figure class="shot"><button class="frame px" type="button"><img src="img/multibagg/hifi-stockhome.jpg" data-want="Stockhome page · add img/multibagg/hifi-stockhome.jpg" alt="The Stockhome page in a device mockup" loading="lazy"></button>
+          <figcaption><b>Stockhome page</b>This page is essentially a single-company dashboard which combines live market data, company fundamentals, and future estimates to help users evaluate a stock from multiple perspectives.</figcaption></figure>
+        <figure class="shot"><button class="frame px" type="button"><img src="img/multibagg/hifi-ask-iris.jpg" data-want="Ask Iris page · add img/multibagg/hifi-ask-iris.jpg" alt="The Ask Iris page in a device mockup" loading="lazy"></button>
+          <figcaption><b>Ask Iris page</b>Ask Iris is an AI-powered equity research assistant inside Multibagg that helps users understand markets, analyze companies, compare peers, and interpret news, quickly and in simple language.</figcaption></figure>
+        <figure class="shot"><button class="frame px" type="button"><img src="img/multibagg/hifi-dashboard.jpg" data-want="User Dashboard · add img/multibagg/hifi-dashboard.jpg" alt="The user dashboard in a device mockup" loading="lazy"></button>
+          <figcaption><b>User Dashboard</b>A personalized dashboard that shows user metrics and insights based on their activity and usage on Multibagg.</figcaption></figure>
+        <figure class="shot"><button class="frame px" type="button"><img src="img/multibagg/hifi-discovery.jpg" data-want="Discovery page · add img/multibagg/hifi-discovery.jpg" alt="The Discovery page in a device mockup" loading="lazy"></button>
+          <figcaption><b>Discovery page</b>Instead of searching for stocks one by one, this page lets users explore the market through themes.</figcaption></figure>
+      </div>
+      <p class="note reveal">Note: The device mockups and backgrounds were generated using ChatGPT, while the screens inside are completely designed by me.</p>
+    </div>
+  </section>
+
+  <section class="chapter" id="visual" data-stop="Visual design">
+    <div class="wrap">
+      <header class="reveal"><span class="num">08</span><h2>Visual designs</h2></header>
+      <div class="reveal">
+        <p>Since this was a new platform, I wanted users to quickly understand what it offers, visually. To make that easier, I <strong>grouped</strong> related features together instead of showing everything separately.</p>
+        <p>For example, the top 4 key features from the stock home were placed in one section, all AI-driven features were grouped together, and everyday essentials like market analysis and commonly tracked investor data were kept in another group.</p>
+        <p><strong>This ended up being one of my favorite challenges to work on.</strong> Here are some of the visual designs for the homepage, designed from scratch.</p>
+      </div>
+      <figure class="shot reveal" style="margin-top:28px"><button class="frame pad px" type="button"><img src="img/multibagg/visual-designs.jpg" alt="Homepage feature cards: Financial Statements, Key Metrics, Screener with Voice Input, Watchlist, Technical Analysis, Forecasting, AI Assistant, Summarize with a click, Market Analysis, F.I.R.E, Timeline and MB Corner" loading="lazy"></button>
+        <figcaption>Financial Statements · Key Metrics · Screener with Voice Input · Watchlist · Technical Analysis · Forecasting · AI Assistant · Summarize with a click · Market Analysis · F.I.R.E · Timeline · MB Corner</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="chapter" id="iterations" data-stop="Iterations">
+    <div class="wrap">
+      <header class="reveal"><span class="num">09</span><h2>Glimpse of iterations</h2></header>
+      <figure class="shot reveal"><button class="frame pad px" type="button"><img src="img/multibagg/iterations.jpg" alt="Three iterations each of the Market analysis card (from a world map, to a globe, to a list of global indices with a market breadth ring) and the Forecasting card" loading="lazy"></button>
+        <figcaption><b>Market analysis mockup · Forecasting mockup</b>Each card went through three rounds, left to right.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="chapter" id="testimonials" data-stop="Testimonials">
+    <div class="wrap">
+      <header class="reveal"><span class="num">10</span><h2>Some user testimonials</h2></header>
+      <figure class="shot reveal" style="--ar:16 / 8"><button class="frame px" type="button"><img src="img/multibagg/testimonials.jpg" data-want="User testimonials · add img/multibagg/testimonials.jpg" alt="Testimonials from Multibagg users" loading="lazy"></button></figure>
+    </div>
+  </section>
+
+  <section class="next">
+    <div class="wrap reveal">
+      <a class="card-next" href="elevator.html" style="--n0:#ff8a3d; --n1:#ff4f8b"><span><small>Next stop · 02</small><strong>Elevator</strong></span><span class="go" aria-hidden="true">→</span></a>
+      <div class="more"><a class="btn ghost" href="../pixel-bloom.html#work">← Back to the work tour</a><a class="btn" href="../riff.html">Chat with Riff</a></div>
+    </div>
+  </section>
+</main>
+<footer class="end">Samiksha Anasane · UX designer</footer>
+<nav class="stops" aria-label="Sections of this case study"><ol></ol></nav>
+<dialog id="lightbox" aria-label="Picture, full size"><header><p></p><button type="button">Close ✕</button></header><img alt=""></dialog>
+<script src="project.js?v=20261214" defer></script>
+</body>
+</html>

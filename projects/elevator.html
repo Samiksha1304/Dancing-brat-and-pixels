@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rethinking the Elevator Experience · Samiksha Anasane</title>
+<meta name="description" content="Case study: reducing friction in everyday office elevator use with an intelligent system that assigns your lift as you walk in.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="project.css?v=20261214">
+</head>
+<body style="--c0:#d9366f; --c1:#ffa25e; --shadow:#6e1a3a">
+<a class="skip" href="#main">Skip to the case study</a>
+<canvas id="sky" aria-hidden="true"></canvas>
+<nav id="topnav" aria-label="Main">
+  <a href="../pixel-bloom.html">Home</a>
+  <a href="../pixel-bloom.html#work" aria-current="page">Work</a>
+  <a href="../pixel-bloom.html#about">About</a>
+  <a href="../resume.pdf" target="_blank" rel="noopener">Resume</a>
+</nav>
+
+<header class="hero">
+  <div class="hero-art" aria-hidden="true"><canvas data-dither="img/elevator/hero.jpg"></canvas></div>
+  <div class="wrap">
+    <p class="eyebrow">Case study <b>02</b> / 04 · UX + System Design Project</p>
+    <h1>Rethinking the Elevator Experience</h1>
+    <p class="sub">Reducing friction in everyday office elevator usage. An intelligent system that simplifies how people move through buildings.</p>
+    <ul class="tags"><li>UX research</li><li class="alt">System design</li><li>Service design</li><li class="alt">Concept</li></ul>
+  </div>
+  <div class="riff"><p class="bubble" role="status" data-say="stop two: going up? she rode these lifts every day, then redesigned the whole ride."></p><canvas class="riff-face" width="18" height="16" aria-hidden="true"></canvas></div>
+  <p class="scroll-cue" aria-hidden="true">scroll ↓</p>
+</header>
+
+<main id="main">
+  <section class="chapter" id="existing" data-stop="Existing systems" style="padding-top:0">
+    <div class="wrap">
+      <header class="reveal"><span class="num">01</span><h2>Understanding the existing systems</h2></header>
+      <div class="split reveal">
+        <div>
+          <h3>Normal residential elevators</h3>
+          <figure class="shot"><button class="frame pad px" type="button"><img src="img/elevator/story-residential.jpg" alt="Four sketched steps of a normal elevator: choose up or down, press the call button, step in when it arrives, press your floor inside." loading="lazy"></button></figure>
+          <ol class="steps" style="margin-top:20px">
+            <li>At the lobby, you choose the direction you want to go, up or down.</li>
+            <li>You press the button to call the lift.</li>
+            <li>The lift arrives, and you step inside.</li>
+            <li>You press the desired floor inside the lift.</li>
+          </ol>
+        </div>
+        <div>
+          <h3>How DCS works</h3>
+          <figure class="shot"><button class="frame pad px" type="button"><img src="img/elevator/story-dcs.jpg" alt="Five sketched steps of a Destination Control System: walk to the DCS machine, enter your floor, get assigned a lift, find that lift in the lobby, wait and ride straight to your floor." loading="lazy"></button></figure>
+          <ol class="steps" style="margin-top:20px">
+            <li>You walk up to the DCS machine near the lifts.</li>
+            <li>You enter the floor you want to go to.</li>
+            <li>The system assigns you a lift (for eg, Lift D).</li>
+            <li>You look for that lift in the lobby, and you wait for the lift to arrive.</li>
+            <li>You wait for it, enter, and it takes you directly to your floor.</li>
+          </ol>
+          <p class="card hl" style="margin-top:18px;max-width:none">Unlike traditional elevators where passengers enter first and select their floor inside the cabin, this building uses a Destination Control System (DCS). This system <strong>groups people</strong> going to similar floors so the elevator can make fewer stops.</p>
+        </div>
+      </div>
+      <div class="grid g5 reveal" style="margin-top:44px;gap:12px">
+        <figure class="shot cover" style="--ar: 9 / 16"><button class="frame px" type="button"><img src="img/elevator/lobby-1.jpg" alt="A crowded elevator lobby at peak hour" loading="lazy"></button></figure>
+        <figure class="shot cover" style="--ar: 9 / 16"><button class="frame px" type="button"><img src="img/elevator/lobby-2.jpg" alt="An empty elevator lobby with stone walls" loading="lazy"></button></figure>
+        <figure class="shot cover" style="--ar: 9 / 16"><button class="frame px" type="button"><img src="img/elevator/lobby-3.jpg" alt="The DCS keypad under a sign: please press the desired floor and proceed towards the elevator indicated in the panel" loading="lazy"></button></figure>
+        <figure class="shot cover" style="--ar: 9 / 16"><button class="frame px" type="button"><img src="img/elevator/lobby-4.jpg" alt="Lift D, its doors closed" loading="lazy"></button></figure>
+        <figure class="shot cover" style="--ar: 9 / 16"><button class="frame px" type="button"><img src="img/elevator/lobby-5.jpg" alt="A finger on the biometric attendance scanner" loading="lazy"></button></figure>
+      </div>
+      <h3 class="reveal" style="margin-top:44px">Observations</h3>
+      <div class="grid g2 reveal" style="gap:14px">
+        <div class="card"><h4>Visible Waiting Anxiety</h4><p>People look anxious while waiting, checking their watch, shifting weight, tapping their feet.</p></div>
+        <div class="card"><h4>Difficulty Locating Assigned Elevators</h4><p>People have to look around or turn their heads to find their lift.</p></div>
+        <div class="card"><h4>Impatience &amp; Lack of Trust in the System</h4><p>Some people press the button multiple times, almost hoping it’ll make the lift come faster.</p></div>
+        <div class="card"><h4>Repetitive Daily Interaction</h4><p>Regular users enter the same floor every day, making the interaction feel unnecessary and repetitive.</p></div>
+        <div class="card"><h4>Memory Load During Navigation</h4><p>People often forget which lift was assigned and end up entering their floor again.</p></div>
+        <div class="card"><h4>Multiple touchpoints</h4><p>The experience is split across multiple points: building entry, lift panel, and office entry.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="research" data-stop="Research">
+    <div class="wrap">
+      <header class="reveal"><span class="num">02</span><h2>Research &amp; validation</h2></header>
+      <div class="split wide-r reveal">
+        <div>
+          <p>As a daily user, I experienced these issues firsthand. I validated them through observation and <strong>6–7 informal interviews</strong> across three office buildings using the same DCS system.</p>
+          <h3>Questions I asked the users</h3>
+          <ul class="dots">
+            <li>What is the longest time you’ve waited for an elevator?</li>
+            <li>Have you ever been late because of elevator delays?</li>
+            <li>Did you know how to use the system the first time?</li>
+            <li>Is there any situation where you felt confused or stuck?</li>
+            <li>Do you find it difficult to locate your assigned elevator in the lobby?</li>
+            <li>How do you feel about the inside elevator experience? Is it smooth or stressful?</li>
+            <li>Any strange or unusual situations you’ve encountered with the elevator?</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Quantitative research</h3>
+          <div class="grid g2" style="gap:24px 18px">
+            <figure class="shot"><button class="frame px" type="button"><img src="img/elevator/chart-waiting.jpg" alt="Pie chart, 12 responses: how would you describe the waiting experience for the elevator?" loading="lazy"></button>
+              <figcaption><strong>83.3%</strong> of users experience uncertainty or frustration while waiting, with only a small minority finding it smooth.</figcaption></figure>
+            <figure class="shot"><button class="frame px" type="button"><img src="img/elevator/chart-locate.jpg" alt="Pie chart, 12 responses: after entering your floor, how easy is it to locate your assigned elevator?" loading="lazy"></button>
+              <figcaption>Most users (<strong>66.7%</strong>) need to look around to find their assigned elevator, while others either forget it or require effort.</figcaption></figure>
+            <figure class="shot"><button class="frame px" type="button"><img src="img/elevator/chart-unsure.jpg" alt="Pie chart, 12 responses: do you ever feel unsure about when your assigned elevator will arrive?" loading="lazy"></button>
+              <figcaption>Half of the users (<strong>50%</strong>) always feel unsure about when their elevator will arrive.</figcaption></figure>
+            <figure class="shot"><button class="frame px" type="button"><img src="img/elevator/chart-punctual.jpg" alt="Pie chart, 12 responses: does elevator waiting ever affect your punctuality, e.g. reaching office on time?" loading="lazy"></button>
+              <figcaption>Over <strong>80%</strong> say elevator delays affect them at least sometimes, with many experiencing it often.</figcaption></figure>
+          </div>
+        </div>
+      </div>
+      <div class="split reveal" style="margin-top:48px">
+        <div>
+          <h3>I researched elevator systems around the world</h3>
+          <figure class="shot"><button class="frame px" type="button"><img src="img/elevator/world-research.jpg" alt="Research clippings: destination dispatch keypads, an elevator lobby panel, and a market report on smart elevators" loading="lazy"></button></figure>
+          <ul class="dots" style="margin-top:18px">
+            <li>DCS Systems are common across the world.</li>
+            <li>Double decker elevators and multi-directional elevators are also used at places.</li>
+            <li>Striking the right balance between speed and safety is crucial in high rise buildings.</li>
+          </ul>
+        </div>
+        <div>
+          <figure class="shot" style="max-width:380px"><button class="frame pad px" type="button"><img src="img/elevator/wait-times.jpg" alt="Sketch, 'the bubble of impatience, anxiety and restlessness': wait times of 8–10 mins during peak hours, 3–6 mins occasionally, 2–3 mins daily" loading="lazy"></button>
+            <figcaption><b>Wait times</b>8–10 mins during peak hours · 3–6 mins occasionally · 2–3 mins daily. The bubble of impatience, anxiety &amp; restlessness.</figcaption></figure>
+          <div class="panel px" style="margin-top:28px;--b:var(--good)">
+            <h3 style="color:var(--good)">Insights from the research</h3>
+            <ol class="steps">
+              <li>Navigation is not intuitive</li>
+              <li>Lack of real-time feedback creates uncertainty</li>
+              <li>High cognitive load for a simple task</li>
+              <li>System feels unreliable to users</li>
+              <li>Peak-hour experience breaks down</li>
+              <li>Impacts real-world outcomes, as delays affect punctuality and daily routines</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="pain" data-stop="Pain points">
+    <div class="wrap">
+      <header class="reveal"><span class="num">03</span><h2>Pain points</h2></header>
+      <div class="grid g4 reveal" style="align-items:start">
+        <figure class="shot"><button class="frame px" type="button"><img src="img/elevator/pain-waiting.jpg" alt="Sketch: a woman waits by Lift A, anxious, phone to her ear" loading="lazy"></button>
+          <figcaption><b>Uncertainty during long waiting time</b>“Is this lift even coming?”</figcaption></figure>
+        <figure class="shot"><button class="frame px" type="button"><img src="img/elevator/pain-firsttime.jpg" alt="Sketch: a woman between lifts A, B and D, question marks over her head" loading="lazy"></button>
+          <figcaption><b>Confusing for first-time users</b>“Which lift should I take?”</figcaption></figure>
+        <figure class="shot"><button class="frame px" type="button"><img src="img/elevator/pain-navigation.jpg" alt="Sketch: a woman walks past lifts A and B, thinking 'Lift D…?'" loading="lazy"></button>
+          <figcaption><b>Confusing lift navigation</b>“Where is Lift D?”</figcaption></figure>
+        <figure class="shot"><button class="frame px" type="button"><img src="img/elevator/pain-late.jpg" alt="Sketch: a finger on the attendance scanner at 9:48 am, next to the words 'Penalty! for late arrival'" loading="lazy"></button>
+          <figcaption><b>Late marks due to long wait times</b>“I’m late again”</figcaption></figure>
+      </div>
+      <div class="grid g2 reveal" style="margin-top:36px;gap:14px">
+        <div class="card bad"><h4>Uncertain wait times cause delays, impacting punctuality</h4><p>Unpredictable wait times during peak hours often result in late arrivals.</p></div>
+        <div class="card bad"><h4>Lack of real-time feedback</h4><p>When system feedback is unclear, users perceive wait time to be longer than it actually is.</p></div>
+        <div class="card bad"><h4>Difficulty locating assigned lift</h4><p>Users struggle to quickly find their assigned elevator in large or unclear lobbies.</p></div>
+        <div class="card bad"><h4>Repetitive manual input</h4><p>The system treats frequent users like first-time users, ignoring highly predictable patterns.</p></div>
+        <div class="card bad"><h4>First-time user confusion</h4><p>The DCS system is not intuitive, making it difficult for new users to understand and use.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="journey" data-stop="User journey">
+    <div class="wrap">
+      <header class="reveal"><span class="num">04</span><h2>User journey</h2></header>
+      <div class="journey reveal" tabindex="0" role="region" aria-label="User journey table, scrolls sideways">
+        <table>
+          <thead><tr><th scope="col">Stages</th><th scope="col">Entry</th><th scope="col">Calling Lift</th><th scope="col">Allocation &amp; Find Lift</th><th scope="col">Waiting</th><th scope="col">Transit</th><th scope="col">Exit</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Steps</th><td>Enters building</td><td>Go to the destination panel</td><td>Lift assigned → user searches for it</td><td>Waits at assigned lift</td><td>Enters and travels</td><td>Reaches destination floor</td></tr>
+            <tr><th scope="row">Thinking</th><td><ul><li>Am I getting late?</li><li>I hope lifts aren’t crowded</li></ul></td><td><ul><li>Which lift will I get?</li><li>How long will it take to arrive?</li><li>Will I reach the office on time?</li></ul></td><td><ul><li>Lift B… where is that?</li></ul></td><td><ul><li>How long will it take?</li><li>Am I going to get late?</li><li>Is this the correct lift?</li></ul></td><td><ul><li>At least this should be faster</li><li>How many stops?</li><li>I hope this stops directly on my floor.</li></ul></td><td><ul><li>Finally reached</li></ul></td></tr>
+            <tr><th scope="row">Doing</th><td><ul><li>Walks into building lobby</li><li>Heads toward lift area</li></ul></td><td>Enters destination floor on the panel</td><td><ul><li>Reads lift code</li><li>Looks around / walks between lifts</li></ul></td><td><ul><li>Stands near lift</li><li>Repeatedly checks the indicator</li></ul></td><td><ul><li>Enters lift</li><li>Waits until destination</li><li>Looks at the floor display.</li><li>Sometimes feels claustrophobic</li></ul></td><td><ul><li>Exits lift</li></ul></td></tr>
+            <tr class="feel"><th scope="row">Feeling</th><td><span aria-label="neutral, turning worried">😐 → 😟</span></td><td><span aria-label="neutral">😐</span></td><td><span aria-label="neutral, turning frustrated">😐 → 😤</span></td><td><span aria-label="exhausted">😫</span></td><td><span aria-label="uneasy">🫤</span></td><td><span aria-label="relieved">🙂</span></td></tr>
+            <tr class="pain"><th scope="row">Pain points</th><td><ul><li>No visibility of crowd at lifts</li><li>No idea how long it will take</li></ul></td><td><ul><li>Has to manually enter the same floor daily</li><li>Has to look around to find assigned lift</li></ul></td><td><ul><li>User may forget assigned lift code</li><li>Poor visibility and unclear signage</li></ul></td><td><ul><li>No ETA shown</li><li>Waiting anxiety</li></ul></td><td><ul><li>No visibility of upcoming stops</li><li>No ETA during the ride</li><li>Sometimes the lift gets full.</li><li>Trial and error to check if someone fits in the lift</li></ul></td><td><ul><li>Slight delay in door opening</li></ul></td></tr>
+            <tr class="opp"><th scope="row">Opportunity</th><td><ul><li>Show wait time before reaching lifts</li><li>Crowd distribution before lift area</li></ul></td><td><ul><li>Auto-detect frequent floors and assign lifts</li><li>Provide directional or voice guidance</li></ul></td><td><ul><li>Provide clear visual or audio guidance</li><li>Use color-coded lift identification</li></ul></td><td><ul><li>Show countdown / arrival time</li><li>Confirmation cues for correct lift</li></ul></td><td><ul><li>Show stops / progress</li><li>Display real-time ETA</li><li>Show weight the lift can bear.</li></ul></td><td><ul><li>Improve door response timing</li></ul></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="personas" data-stop="Personas">
+    <div class="wrap">
+      <header class="reveal"><span class="num">05</span><h2>Personas</h2></header>
+      <div class="grid reveal" style="gap:22px">
+        <article class="persona px" style="--cols:3">
+          <div class="who"><img src="img/elevator/persona-kavya.jpg" alt="Kavya" loading="lazy"><b>Kavya</b><span>24, Employee</span></div>
+          <div class="cols">
+            <div><h4>Background</h4><ul><li>Lives alone in a rented apartment</li><li>Manages daily routine independently</li><li>Clock-in system, late entry affects pay</li></ul></div>
+            <div><h4>Goals</h4><ul><li>Reach office on time</li><li>Leave work and reach home on time</li></ul></div>
+            <div class="pain"><h4>Pain points</h4><ul><li>Elevator delays → late marks</li><li>Long waits during morning rush</li><li>Unpredictable elevator timing</li></ul></div>
+          </div>
+        </article>
+        <article class="persona px" style="--cols:3">
+          <div class="who"><img src="img/elevator/persona-manoj.jpg" alt="Manoj" loading="lazy"><b>Manoj</b><span>45, Employee</span></div>
+          <div class="cols">
+            <div><h4>Background</h4><ul><li>Married, lives with family (3 children)</li><li>Balances work and family</li><li>Long commute to office</li></ul></div>
+            <div><h4>Goals</h4><ul><li>Reach office on time</li><li>Leave on time to catch train</li></ul></div>
+            <div class="pain"><h4>Pain points</h4><ul><li>Elevator delays → risk of missing train</li><li>Evening rush wait disrupts commute</li></ul></div>
+          </div>
+        </article>
+        <article class="persona px" style="--cols:3">
+          <div class="who"><img src="img/elevator/persona-elin.jpg" alt="Elin" loading="lazy"><b>Elin</b><span>35, Visitor</span></div>
+          <div class="cols">
+            <div><h4>Background</h4><ul><li>From China, visiting for client meeting</li><li>Unfamiliar with building layout</li><li>Doesn’t understand elevator system</li></ul></div>
+            <div><h4>Goals</h4><ul><li>Find correct office/meeting room</li><li>Get help if system is confusing</li></ul></div>
+            <div class="pain"><h4>Pain points</h4><ul><li>Confusing system for him due to lack of directional feedback.</li><li>No clear lobby instructions</li></ul></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="flow" data-stop="Existing flow">
+    <div class="wrap">
+      <header class="reveal"><span class="num">06</span><h2>Existing user flow</h2></header>
+      <figure class="shot reveal"><button class="frame pad px" type="button"><img src="img/elevator/flow-existing.jpg" alt="Existing user flow. Common flow: enter the office building; new or unregistered users register at the front desk, everyone else enters biometrics and heads to the elevator lobby. Then either the social path (found a colleague already waiting: wait, board, arrive, proceed to office, clock in) or the DCS path (search for the DCS machine, enter the destination floor, system assigns an elevator, search for the assigned elevator). Pain points are marked at each stage." loading="lazy"></button>
+        <figcaption>Tap the diagram to see it full size.</figcaption></figure>
+      <div class="split reveal" style="margin-top:36px">
+        <div>
+          <h3>The above diagram explains</h3>
+          <ol class="steps">
+            <li>Enter building → Biometrics → Go to lift lobby</li>
+            <li>Decision point:
+              <ul class="dots" style="margin:8px 0 0"><li>Join someone → Wait → Take lift</li><li>OR use DCS → Enter floor → Find assigned lift</li></ul></li>
+            <li>Take lift → Reach floor → Go to office → Mark attendance</li>
+          </ol>
+          <h3>Pain points along the way</h3>
+          <ul class="dots">
+            <li>Lack of guidance leaves first-time users unsure of the next step.</li>
+            <li>Unpredictable wait times due to crowd and lack of visibility.</li>
+            <li>Delays in elevator arrival can lead to late attendance marking.</li>
+            <li>The panel can be crowded, making it difficult for first-time users to locate, understand, and use.</li>
+            <li>Large lobbies make it difficult to locate the assigned elevator.</li>
+            <li><em>Observation:</em> daily users travel to the same floor every day, making manual floor selection redundant.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>System diagrams</h3>
+          <div class="grid" style="grid-template-columns:2.5fr 1fr;gap:14px">
+            <figure class="shot"><button class="frame px" type="button"><img src="img/elevator/system-diagram-1.jpg" alt="Hand-drawn system map around the elevator: users, signage, biometrics, the lift and the office" loading="lazy"></button></figure>
+            <figure class="shot"><button class="frame px" type="button"><img src="img/elevator/system-diagram-2.jpg" alt="Hand-drawn system map of the attendance system, linked to biometrics and the elevator" loading="lazy"></button></figure>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="ideation" data-stop="Ideation">
+    <div class="wrap">
+      <header class="reveal"><span class="num">07</span><h2>Ideation</h2></header>
+      <p class="reveal">Exploring ideas beyond constraints.</p>
+      <figure class="shot reveal"><button class="frame px" type="button"><img src="img/elevator/ideation.jpg" alt="A page of pencil sketches exploring ideas: light guides on the floor, laser pointers, an emergency lift call, live position displays, keypad layouts and an entrance that recognises you" loading="lazy"></button>
+        <figcaption>Tap to see the sketches full size.</figcaption></figure>
+      <div class="grid g2 reveal" style="margin-top:28px;gap:14px">
+        <div class="card bad"><h4>Rejected: lights that guide the user to the lift</h4><p>Can become confusing at peak times.</p></div>
+        <div class="card bad"><h4>Rejected: laser light pointing to the lift</h4><p>Can’t account for obstructions.</p></div>
+        <div class="card bad"><h4>Rejected: simply call the lift here</h4><p>Doesn’t solve the problem, can be inefficient in large spaces.</p></div>
+        <div class="card bad"><h4>Rejected: display of real-time position on the doors</h4><p>Requires screens on every elevator door.</p></div>
+        <div class="card good"><h4>Kept: the system can store your floor</h4><p>Same floor entered every day: reduce repeat patterns.</p></div>
+        <div class="card good"><h4>Kept: recognise the user at the entrance and assign a lift</h4><p>No need to enter the floor again, a real-time display shows the lift’s floor anyway, and minimal HCM interaction. Plus layout explorations for the keypad and the lift map.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="solution" data-stop="Solution">
+    <div class="wrap">
+      <header class="reveal"><span class="num">08</span><h2>Solution</h2></header>
+      <div class="split wide-l reveal">
+        <div>
+          <p class="claim">The system <em>removes manual lift interaction</em> by automatically identifying users and assigning elevators at entry.</p>
+          <p>As the user enters the building, they authenticate through the access system. Without any additional input, the system recognizes the user, retrieves their usual floor, and assigns an elevator in the background.</p>
+          <p>The assigned lift and direction are displayed instantly, guiding the user toward the correct elevator. By the time they reach the lift lobby, everything is already set, eliminating the need to search, wait uncertainly, or interact with the system again.</p>
+          <ol class="flowline"><li>Enter the building</li><li>Authenticate using the biometric</li><li>System recognizes user</li><li>Predicts destination</li><li>Assigns elevator</li></ol>
+          <figure class="shot"><button class="frame pad px" type="button"><img src="img/elevator/solution-story.jpg" alt="Six-panel storyboard: she enters, touches the biometric, it shows her assigned lift and direction, she says 'Lift D, OK!', walks to the elevator lobby, and Lift D is waiting" loading="lazy"></button></figure>
+        </div>
+        <figure class="shot"><button class="frame px" type="button"><img src="img/elevator/solution-gate.jpg" alt="A woman at the office entrance gate touches the biometric; a small screen shows: Floor 12, Lift D, Samiksha Anasane, LY-207" loading="lazy"></button>
+          <figcaption>As the user interacts with the biometric, the system instantly identifies them, assigns an elevator based on their profile, and records attendance in the same step.</figcaption>
+          <p class="note">Note: This visual of the lady was generated using ChatGPT, guided by my own prompts, concepts, and design thinking.</p></figure>
+      </div>
+
+      <div class="split reveal" style="margin-top:64px">
+        <div>
+          <p class="claim">The system <em>reduces wait time anxiety</em> during time sensitive and peak office hours by displaying the elevator’s real time position.</p>
+          <p>The elevator’s real time position can be shown to the user, along with the upcoming stops that the elevator is going to take. This also helps both first-time and regular users quickly board an elevator by identifying their floor on the display.</p>
+          <figure class="shot"><button class="frame px" type="button"><img src="img/elevator/realtime-sketch.jpg" alt="Sketch, before and after: 'when will the lift arrive? Am I going to be late?' then 'Oh, it's coming soon' with the stops shown above the door" loading="lazy"></button></figure>
+        </div>
+        <figure class="shot"><button class="frame px" type="button"><img src="img/elevator/realtime-display.jpg" alt="Lift D with its upcoming stops shown above the door, 6 → 8 → 10 → 12 → G, as a sketch and as a visual" loading="lazy"></button></figure>
+      </div>
+
+      <div class="reveal" style="margin-top:64px">
+        <p class="claim">The system <em>reduces cognitive load</em> for remembering the assigned lift code and position.</p>
+        <p>To eliminate the task of remembering the lift code, the use of colored codes can make the task easier for the user, reducing cognitive load.</p>
+        <p>The Hall Controller Machine (HCM) shows the color coded elevator along with the directional cues to move to the assigned elevator, which reduces the extra effort of searching for the assigned elevator.</p>
+        <div class="split wide-l" style="margin-top:24px">
+          <figure class="shot"><button class="frame dark px" type="button"><img src="img/elevator/hcm-panels.jpg" alt="Three Hall Controller panels showing assigned lifts C, D and F in different colours, with an 'Enter floor here' glow above; a close-up shows the lift map with 'You're here' and voice feedback" loading="lazy"></button>
+            <figcaption>Color-coded lift assignment improves quick recognition, while directional cues guide users toward the correct lift. A subtle “Enter Floor Here” indicator glows when the user is nearby, helping them orient instantly. Voice feedback (for visually challenged people).</figcaption></figure>
+          <figure class="shot"><button class="frame px" type="button"><img src="img/elevator/lobby-colours.jpg" alt="A lobby of lifts A to F, each lift's letter lit in its own colour" loading="lazy"></button>
+            <figcaption>Colour coded elevator codes for better recognition.</figcaption></figure>
+        </div>
+        <p class="note">Note: Some of these visuals were generated using ChatGPT, guided by my own prompts, concepts, and design thinking.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="new-flow" data-stop="Solution flow">
+    <div class="wrap">
+      <header class="reveal"><span class="num">09</span><h2>Solution user flow</h2></header>
+      <figure class="shot reveal"><button class="frame pad px" type="button"><img src="img/elevator/flow-solution.jpg" alt="Solution user flow. A biometric scanner sends the user ID over the LAN or internet to a server, which sends the elevator control system a command such as 'assign Lift B to 12th floor'. Common flow: enter the building, enter biometrics (profile and default floor retrieved), attendance gets marked automatically, elevator assigned, head to the lobby with the lift shown as code and colour. New users register at the front desk and get a ticket with step-by-step guidance. If they forgot the assigned lift they use the DCS path, otherwise the social path." loading="lazy"></button>
+        <figcaption>Tap the diagram to see it full size.</figcaption></figure>
+      <div class="grid g3 reveal" style="margin-top:28px;gap:14px">
+        <div class="card good"><h4>Live position display</h4><p>Improves visibility and reduces uncertainty while waiting.</p></div>
+        <div class="card good"><h4>DCS usage significantly reduced</h4><p>Users are pre-assigned elevators at entry; the panel is only for those who forget.</p></div>
+        <div class="card good"><h4>Color coding</h4><p>Improves recognition speed when searching for the assigned lift.</p></div>
+      </div>
+      <ul class="dots reveal" style="margin-top:28px">
+        <li>Enter biometrics: the user is identified, and their profile and default floor are retrieved.</li>
+        <li>Attendance gets marked automatically. No separate action required.</li>
+        <li>Elevator assigned instantly, based on the user profile and real-time system intelligence.</li>
+        <li>Head towards the elevator lobby: the assigned lift is displayed as a code and a colour, easy to recall while moving.</li>
+        <li>New or unregistered users register at the front desk and receive a ticket with directions and step-by-step guidance for elevator use.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="next">
+    <div class="wrap reveal">
+      <a class="card-next" href="circularity.html" style="--n0:#25b873; --n1:#127a8c"><span><small>Next stop · 03</small><strong>Circularity</strong></span><span class="go" aria-hidden="true">→</span></a>
+      <div class="more"><a class="btn ghost" href="../pixel-bloom.html#work">← Back to the work tour</a><a class="btn" href="../riff.html">Chat with Riff</a></div>
+    </div>
+  </section>
+</main>
+<footer class="end">Samiksha Anasane · UX designer</footer>
+<nav class="stops" aria-label="Sections of this case study"><ol></ol></nav>
+<dialog id="lightbox" aria-label="Picture, full size"><header><p></p><button type="button">Close ✕</button></header><img alt=""></dialog>
+<script src="project.js?v=20261214" defer></script>
+</body>
+</html>

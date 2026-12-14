@@ -4,6 +4,7 @@
    colour levels, so the 3D world reads as chunky, electronic pixel art, like the field above it.
    No button: as the section scrolls up into view Riff rises in from the bottom, then flies his saucer
    along a curved path through space, and each project unfolds like a card as he reaches it.
+   After the last card he lands on the sand planet ahead, and the About section (about.js) takes over.
    Scroll drives the flight. Click a project (in 3D or in the caption) to open it.
    Three.js comes from a CDN. Without WebGL, or with reduced motion, the section shows plain cards.
    ===================================================================== */
@@ -13,12 +14,12 @@
 /* ---------- Projects: put each case study's link in url (and an optional cover image path in image) ---------- */
 // line: Riff's hello at each stop. desc: what the project is, said right after (placeholder text: replace it with the real summary)
 const PROJECTS = [
-  { id: 'multibagg',   title: 'Multibagg',   url: '', image: '', colors: ['#3b6dff', '#8a46ff'], line: `first stop: multibagg. she worked here!`,
-    desc: `she designed for an investing platform, turning dense market data into screens people can actually read and act on.` },
-  { id: 'elevator',    title: 'Elevator',    url: '', image: '', colors: ['#ff8a3d', '#ff4f8b'], line: `stop two: elevator. going up?`,
-    desc: `a ride everyone takes and nobody thinks about. she looked closely at those few seconds and redesigned them.` },
-  { id: 'circularity', title: 'Circularity', url: '', image: '', colors: ['#25b873', '#127a8c'], line: `stop three: circularity.`,
-    desc: `systems thinking in action: mapping how things loop back, so less ends up wasted.` },
+  { id: 'multibagg',   title: 'Multibagg',   url: 'projects/multibagg.html', image: '', colors: ['#3b6dff', '#8a46ff'], line: `first stop: multibagg. she worked here!`,
+    desc: `an ai stock research platform with iris, a chatbot you can just ask. she was the only designer, from brand to final screens.` },
+  { id: 'elevator',    title: 'Elevator',    url: 'projects/elevator.html', image: '', colors: ['#ff8a3d', '#ff4f8b'], line: `stop two: elevator. going up?`,
+    desc: `office lifts made people late and lost. she researched the ride and designed a system that assigns your lift as you walk in.` },
+  { id: 'circularity', title: 'Circularity', url: 'projects/circularity.html', image: '', colors: ['#25b873', '#127a8c'], line: `stop three: circularity.`,
+    desc: `re.wi.re for tata motors: a platform that gives scrapped vehicles' parts a second life, for sellers and admins.` },
   { id: 'forgetting',  title: 'Forgetting',  url: '', image: '', colors: ['#8a46ff', '#d158ff'], line: `last stop: forgetting.`,
     desc: `a project about memory: what we lose, what we keep, and how design can hold on to it. i'd say more but... i forgot.` },
 ];
@@ -165,7 +166,7 @@ const planets = [
   planet(5.5, '#8a46ff', V(20, -6, -78)),
   planet(2.4, '#1fa3c4', V(-17, -7, -112)),
   planet(2.2, '#ff8a3d', V(16, 9, -128), '#3b6dff'),
-  planet(9, '#6a3cff', V(4, -3, -L - 30), '#d158ff'), // the destination
+  planet(9, '#e3a764', V(4, -3, -L - 30)), // the destination: her sand planet, where Riff lands and the About section begins
 ];
 
 /* ---------- Riff and his saucer ---------- */
@@ -281,7 +282,7 @@ const cards = PROJECTS.map((pr, i) => {
 /* ---------- HTML overlays ---------- */
 const bubble = $('work-bubble'), bubbleTxt = bubble.querySelector('span');
 const caption = $('work-caption'), capN = caption.querySelector('.n'), capT = caption.querySelector('h3'), capBtn = $('work-open');
-const endCard = $('work-end'), stopsEl = $('work-stops');
+const stopsEl = $('work-stops');
 let typeTimer = 0, sayUntil = 0;
 function say(text, secs = 7) {
   clearInterval(typeTimer); let i = 0; bubbleTxt.textContent = ''; bubble.classList.add('show');
@@ -296,11 +297,18 @@ const stopBtns = PROJECTS.map((pr, i) => {
 });
 let capIdx = -1;
 capBtn.addEventListener('click', () => { if (capIdx >= 0) openProject(capIdx); });
-$('work-top').addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+// the last stop isn't a project: it lands on her planet and carries on into the About section
+const aboutStop = (() => {
+  const li = document.createElement('li'), b = document.createElement('button');
+  b.type = 'button'; b.innerHTML = '<i></i><span>About me</span>'; b.setAttribute('aria-label', 'Land on her planet: About me');
+  b.addEventListener('click', () => { if (window.aboutGo) return window.aboutGo(); measure(); scrollTo({ top: trackTop + range * LAND1 + 2, behavior: 'smooth' }); });
+  li.append(b); stopsEl.append(li); return b;
+})();
 /* ---------- scroll → flight ---------- */
 let trackTop = 0, range = 1;
 function measure() { trackTop = track.getBoundingClientRect().top + scrollY; range = Math.max(1, track.offsetHeight - innerHeight); }
-const J0 = 0.05, J1 = 0.93; // the part of the section's scroll that maps to the flight
+const J0 = 0.05, J1 = 0.81; // the part of the section's scroll that maps to the flight past the cards
+const LAND0 = 0.82, LAND1 = 0.985; // ...then this part flies down onto the sand planet; the stage lets go at 1
 const progress = () => clamp((scrollY - trackTop) / range);
 function flyTo(u) { measure(); scrollTo({ top: trackTop + range * (J0 + clamp(u) * (J1 - J0)) + 2, behavior: 'smooth' }); }
 
@@ -356,6 +364,20 @@ function resize() {
 addEventListener('resize', resize); resize();
 addEventListener('load', measure);
 
+/* ---------- the landing: past the last card, Riff dives for the sand planet and sets down on its crown ---------- */
+const HOME = planets[4].position, HOME_R = 9;
+const landN = V(0, 1, 0.42).normalize();                                 // the spot: the planet's top, tipped toward us
+const landAt = HOME.clone().addScaledVector(landN, HOME_R);
+const toUs = V(0, 0, 1).addScaledVector(landN, -landN.z).normalize();   // along the ground, toward the viewer
+const pathEnd = path.getPointAt(1), pathDir = path.getTangentAt(1);
+const landCurve = new THREE.CubicBezierCurve3(pathEnd.clone(), pathEnd.clone().addScaledVector(pathDir, 9).addScaledVector(UP, 3),
+  landAt.clone().addScaledVector(landN, 7), landAt.clone().addScaledVector(landN, 0.42)); // ends coming straight down
+const landQ = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0, 0, 0).crossVectors(landN, toUs), landN, toUs)); // upright on the ground
+const landCam = landAt.clone().addScaledVector(landN, 4.2).addScaledVector(toUs, 8.5);  // where the camera settles: in front, a little above
+const landLook = landAt.clone().addScaledVector(landN, -0.4).addScaledVector(toUs, -1.5);
+const dust = glow('#ffd7a0', 1, 0); dust.position.copy(landAt).addScaledVector(landN, 0.3); scene.add(dust); // the puff of sand at touchdown
+let landS = 0, landPrev = 0, landSaid = 0;
+
 /* ---------- loop ---------- */
 const clk = new THREE.Clock();
 let clock = 0, uS = 0, uPrev = 0, bank = 0, riffYaw = 0, lastCur = -1, blinkAt = 2;
@@ -376,8 +398,12 @@ function tick() {
   if (entry < 0.3) greeted = false;
   const uT = clamp((p - J0) / (J1 - J0));
   uS += (uT - uS) * (1 - Math.exp(-dt * 3));
-  const speed = clamp(Math.abs(uS - uPrev) / Math.max(dt, 1e-3) * 4); uPrev = uS;
+  let speed = clamp(Math.abs(uS - uPrev) / Math.max(dt, 1e-3) * 4); uPrev = uS;
   const F = frameAt(uS);
+  // landing: 0 while touring the cards, 1 once the saucer has set down on the sand planet
+  landS += (smooth(LAND0, LAND1, p) - landS) * (1 - Math.exp(-dt * 3));
+  const touch = smooth(0.9, 1, landS), landing = landS > 0.001, landPos = landing ? landCurve.getPoint(clamp(landS)) : null;
+  speed = Math.max(speed, clamp(Math.abs(landS - landPrev) / Math.max(dt, 1e-3) * 2) * (1 - touch)); landPrev = landS;
 
   // cards: unfold on approach, glow while in focus
   let cur = -1, best = 0, focusSide = 0;
@@ -404,6 +430,11 @@ function tick() {
   const tall = camera.aspect < 0.8; // phones: pull back further and turn harder toward each card
   const chasePos = F.p.clone().addScaledVector(F.t, tall ? -9.5 : -6.4).addScaledVector(F.r, tall ? -0.8 : -2.4).addScaledVector(UP, tall ? 3.2 : 2.4);
   const chaseLook = F.p.clone().addScaledVector(F.t, 5).addScaledVector(F.r, focusSide * (tall ? 3.8 : 2.6)).addScaledVector(UP, 0.7);
+  if (landing) { // the chase view eases into a landed view: in front of the saucer, the planet's curve below it
+    const k = smooth(0.15, 1, landS), end = landCurve.v3;
+    chasePos.sub(F.p).lerp(tmp.copy(landCam).sub(end), k).add(landPos);
+    chaseLook.sub(F.p).lerp(tmp.copy(landLook).sub(end), k).add(landPos);
+  }
   camPos.lerp(chasePos, 1 - Math.exp(-dt * 5));
   camLook.lerp(chaseLook, 1 - Math.exp(-dt * 5));
   camera.position.copy(camPos); camera.lookAt(camLook);
@@ -416,6 +447,10 @@ function tick() {
     const turn = path.getTangentAt(Math.min(1, uS + 0.03)).sub(F.t).dot(F.r);
     bank += (clamp(-turn * 10, -0.45, 0.45) - bank) * (1 - Math.exp(-dt * 3));
     ship.rotateZ(bank); ship.rotateX(-speed * 0.12);
+    if (landing) {
+      ship.position.copy(landPos).addScaledVector(landN, Math.sin(clock * 2) * 0.12 * (1 - touch));
+      ship.quaternion.slerp(landQ, smooth(0.35, 0.95, landS));
+    }
     ship.updateMatrixWorld();
     // Riff faces you like a tour guide, and turns to look at each card as it opens
     const toCam = ship.worldToLocal(camera.position.clone()), aCam = Math.atan2(toCam.x, toCam.z);
@@ -428,7 +463,7 @@ function tick() {
     if (clock > blinkAt) { blinkAt = clock + 2 + Math.random() * 3; }
     const bl = clock > blinkAt - 0.12 ? 0.15 : 1; eyes.forEach(e => { e.scale.y = 1.7 * bl; });
     // exhaust
-    exNext -= dt * (40 + speed * 140);
+    exNext -= dt * (40 + speed * 140) * (1 - touch * 0.85); // engines idle once landed
     while (exNext < 0) {
       exNext += 1;
       let j = -1; for (let q = 0; q < EX; q++) if (exAge[q] >= exLife[q]) { j = q; break; }
@@ -461,13 +496,18 @@ function tick() {
   }
   caption.classList.toggle('show', showCap);
   stopBtns.forEach((b, i) => { b.classList.toggle('on', showCap && i === cur); b.classList.toggle('seen', launched && uS > cards[i].u - 0.05); });
-  const atEnd = p > 0.955;
+  const atEnd = p > LAND0;
   if (showCap && cur !== lastCur && !atEnd) { lastCur = cur; say(`${PROJECTS[cur].line} ${PROJECTS[cur].desc}`, 4); }
   if (showCap && cur === lastCur && !atEnd) sayUntil = Math.max(sayUntil, clock + 1.5); // stays up while you're at the card
   if (!showCap && best < 0.2) lastCur = -1;
   stage.classList.toggle('flying', launched && uS < 0.07 && p < 0.04);
-  endCard.classList.toggle('show', atEnd);
-  if (clock > sayUntil || atEnd) bubble.classList.remove('show'); // at the end, the end card does the talking
+  aboutStop.classList.toggle('on', landS > 0.5); aboutStop.classList.toggle('seen', landS > 0.05);
+  if (landS > 0.04 && landSaid === 0) { landSaid = 1; say(`see that sandy planet up ahead? that's hers. hold on, we're landing!`, 5); }
+  if (landS > 0.4 && landSaid === 1) { landSaid = 2; say(`entering her atmosphere… hold tight!`, 4); }
+  if (landS < 0.02) landSaid = 0;
+  dust.scale.setScalar(3 + touch * 9); dust.material.opacity = 0.45 * touch;
+  stage.style.setProperty('--s', (0.55 * smooth(0.45, 0.92, landS)).toFixed(3)); // only a light haze: About fades in over this // the saucer dives into her bright atmosphere; the About scene comes out of the same haze
+  if (clock > sayUntil) bubble.classList.remove('show');
   if (ship.visible && bubble.classList.contains('show')) {
     // sit above Riff, on the side away from the card in focus so it never covers it
     const sw = stage.clientWidth, sh = stage.clientHeight;
