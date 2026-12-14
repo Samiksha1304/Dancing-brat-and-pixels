@@ -813,7 +813,7 @@ const ME = {
 /* Where reviews go. Every review is saved in this browser (localStorage 'riff.reviews').
    To actually receive them, paste a form endpoint here, e.g. a free Formspree form: 'https://formspree.io/f/xxxxxxx'.
    Reviews are POSTed to it as JSON { name, email, review, page, sentAt }. Open riff.html#reviews to see this browser's copies. */
-const REVIEWS = { endpoint: '' };
+const REVIEWS = { endpoint: 'https://formspree.io/f/xjyrwjko' };
 const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 
 /* =====================================================================
