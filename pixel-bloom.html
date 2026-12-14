@@ -354,7 +354,34 @@ body.away #intro, body.away #brat, body.away #bubble, body.away #bar, body.away 
   #topnav a { padding: 9px 9px; font-size: 8px; }
 }
 /* the elements that used to sit at the very top move down, out of the bar's way */
-#now { top: calc(70px + env(safe-area-inset-top, 0px)) !important; }
+/* what's playing: top right, on the same row as the name and the nav (left of the Riff button when that's up there too) */
+#now { left: auto !important; right: max(22px, env(safe-area-inset-right, 0px)); text-align: right;
+  top: calc(14px + env(safe-area-inset-top, 0px)) !important; height: 41px; line-height: 41px; max-width: calc(50vw - 200px); }
+@media (max-width: 940px) {
+  #now { right: 76px; max-width: calc(50vw - 250px); }
+  #riff-link { height: 41px; padding: 0 6px; }
+}
+/* phones: the row is full (name, nav, Riff); the music button at the bottom shows what's playing */
+@media (max-width: 820px) { #now { display: none; } body { --bar-right-m: 64px; } }
+/* the top bar: her name on the left, the nav in the middle, one row at every size (the Riff page has the same, in its own header) */
+.topbar { position: fixed; z-index: 50; left: 0; right: 0; top: calc(14px + env(safe-area-inset-top, 0px)); height: 41px;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; pointer-events: none;
+  padding: 0 var(--bar-right, 22px) 0 max(20px, env(safe-area-inset-left, 0px)); }
+.topbar > * { pointer-events: auto; }
+.topbar #topnav { position: static; transform: none; grid-column: 2; }
+.brand { justify-self: start; color: #fff; text-decoration: none; white-space: nowrap;
+  font: 400 11px/1.5 "Press Start 2P", ui-monospace, monospace; letter-spacing: .02em; text-shadow: 2px 2px 0 rgba(59, 109, 255, .55); }
+.brand:hover { color: #d9ccff; }
+.brand:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+/* phones: still one row: the name wraps onto two short lines and the nav gets a little smaller */
+@media (max-width: 820px) {
+  .topbar { grid-template-columns: auto 1fr; gap: 10px; padding: 0 var(--bar-right-m, 12px) 0 max(12px, env(safe-area-inset-left, 0px)); }
+  .topbar #topnav { justify-self: center; padding: 4px; }
+  .topbar #topnav a { padding: 9px 7px; font-size: 7px; }
+  .brand { white-space: normal; max-width: 72px; font-size: 8px; line-height: 1.6; }
+}
+@media (max-width: 370px) { .topbar #topnav a { padding: 9px 5px; } .brand { font-size: 7px; max-width: 60px; } }
+
 #toast { top: calc(70px + env(safe-area-inset-top, 0px)) !important; }
 /* the nudge under her name: this screen listens */
 .sound-nudge { display: inline-flex; align-items: center; gap: 12px; margin-top: 18px; padding: 10px 16px 10px 12px; cursor: pointer;
@@ -478,12 +505,15 @@ body.away #intro, body.away #brat, body.away #bubble, body.away #bar, body.away 
 <canvas id="gl"></canvas>
 <div id="nogl" hidden>This visualizer needs WebGL 2. Try a recent Chrome, Edge, Firefox or Safari.</div>
 
+<header class="topbar">
+<a class="brand" href="#top" data-go="home">Samiksha Anasane</a>
 <nav id="topnav" aria-label="Main">
   <a href="#top" data-go="home">Home</a>
   <a href="#work" data-go="work">Work</a>
   <a href="#about" data-go="about">About</a>
   <a href="resume.pdf" target="_blank" rel="noopener">Resume</a>
 </nav>
+</header>
 <section id="intro" aria-label="About">
   <div class="intro-card">
     <p class="hero-hi">Hi, I’m</p>
