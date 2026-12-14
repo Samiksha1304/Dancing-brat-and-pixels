@@ -16,7 +16,7 @@
 const $ = id => document.getElementById(id);
 const section = $('about');
 if (!section) return;
-const track = $('about-track'), stage = $('about-stage'), canvas = $('about-gl'), endEl = $('about-end'), hintEl = $('about-hint'), hazeEl = $('about-haze');
+const track = $('about-track'), stage = $('about-stage'), canvas = $('about-gl'), endEl = $('about-end'), hintEl = $('about-hint'), roomHintEl = $('room-hint'), hazeEl = $('about-haze');
 const cardEl = $('stage-card'), bubbleEl = $('about-bubble');
 
 /* ---------- her journey. years/title/role/time are carved in the sand; story shows in the card at each stage; detail is for the pop-up ---------- */
@@ -51,14 +51,17 @@ const INTERESTS = [
     say: 'the music room! she plays piano and ukulele, but singing is her greatest talent. the vinyls on the wall are her playlist. tap the piano or the ukulele!',
     blurb: 'I play piano and ukulele, and singing is my greatest talent. The vinyls on the wall are my playlist.' },
   { key: 'cosmos', name: 'Cosmos', floor: '#121735', wall: '#1a2150', label: '#ffe680', ink: '#121735',
-    say: 'her cosmos corner: she loves reading about stars, planets and how unbelievably big it all is. want some space music while you look around?',
-    blurb: 'I love reading about the cosmos: stars, planets, and how small and lucky we are.' },
+    say: 'her cosmos corner: she loves reading about stars, planets and how unbelievably big it all is. that\'s why this whole portfolio is set in space and the cosmos. want some space music while you look around?',
+    blurb: 'I love reading about the cosmos: stars, planets, and how small and lucky we are. That\'s why this whole portfolio is set in space.' },
   { key: 'heart', name: 'Empathy & details', floor: '#f6d9cf', wall: '#eaa59b', label: '#ff6b7d', ink: '#ffffff',
     say: 'this room is her heart. she\'s emotional and empathetic, and she notices the tiny details others miss. peek through the magnifying glass!',
     blurb: 'I feel deeply, I listen, and I care about the details: the 2px, the tone of a sentence, the person behind the screen.' },
+  { key: 'tea', name: 'Tea', floor: '#8a5a36', wall: '#f1dfc0', label: '#5f8a4a', ink: '#fff8e6',
+    say: 'the tea room! offer her a tea at any time of the day and she will not say no. ever. tea is her weakness. tap the teapot and pour her a cup!',
+    blurb: 'Offer me a tea at any time of the day and I won\'t say no. Morning, midnight, mid-meeting: tea is my weakness.' },
   { key: 'art', name: 'My art', floor: '#e9e1d3', wall: '#fbf8f2', label: '#4a2a0c', ink: '#fff3dc',
-    say: 'and her gallery! everything on these walls she made herself, sand art included. move the easel around if you like.',
-    blurb: 'Artworks I\'ve made, sand art included.' },
+    say: 'and her gallery! everything on these walls she drew or painted herself: the colour pieces hang big, the pencil sketches all around. her sketchbook is on the table: open it and flip through every page.',
+    blurb: 'Everything I\'ve drawn and painted: colour pieces, pencil portraits, product sketches and doodles. My sketchbook holds them all.' },
 ];
 // music room: fill these in and the room picks them up
 const MUSIC = {
@@ -70,7 +73,12 @@ const MUSIC = {
     { title: 'Song title', artist: 'Artist' }, { title: 'Song title', artist: 'Artist' }, { title: 'Song title', artist: 'Artist' },
   ],
 };
-const ART = []; // her artworks for the gallery, e.g. ['media/sand-art.jpg', …]; empty frames show placeholder paintings
+// her artworks (media/art/NN.jpg), with their pixel sizes so frames get the right shape before the pictures load.
+// colour: hung big on the walls. Every piece is on the walls, and every piece is in the sketchbook on the table (pencil first).
+const ART = [[1, 461, 563], [2, 575, 766, 1], [3, 574, 766, 1], [4, 389, 519], [5, 574, 765], [6, 389, 519], [7, 389, 519], [8, 574, 766], [9, 575, 766, 1],
+  [10, 389, 519], [11, 389, 519], [12, 553, 581], [13, 589, 527], [14, 789, 592], [15, 725, 544], [16, 915, 614], [17, 765, 476], [18, 716, 537], [19, 939, 680],
+  [20, 574, 836, 1], [21, 575, 836, 1], [22, 984, 635], [23, 898, 620], [24, 769, 447], [25, 760, 525], [26, 610, 767], [27, 686, 386], [28, 504, 768]]
+  .map(([n, w, h, colour]) => ({ src: `media/art/${String(n).padStart(2, '0')}.jpg`, a: w / h, colour: !!colour }));
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -369,7 +377,8 @@ const phone = () => camera.aspect < 0.8;
 /* ---------- the museum's footprint: two rows of small rooms behind a gate ---------- */
 const ROOM = { w: 6.4, d: 6, h: 2.7, t: 0.15 }; // a real room's height: you stand inside each one
 const EYE = 1.6; // a standing visitor's eye height
-const ROOM_AT = [[-15, -68], [-5, -68], [5, -68], [15, -68], [10, -79], [0, -79], [-10, -79]]; // visited in this order: front row left to right, back row right to left
+const ROOM_AT = [[-15, -68], [-5, -68], [5, -68], [15, -68], [15, -79], [5, -79], [-5, -79], [-15, -79]]; // visited in this order: front row left to right, back row right to left
+const FRONTS = []; // each room's front wall, with its doorway: shown only while you're inside, so the view from above stays open
 const MUSEUM = { x0: -22, x1: 22, z0: -60.5, z1: -86.5 };
 
 /* ---------- the ground: dunes everywhere, flattened around the path, the board and the museum ---------- */
@@ -609,6 +618,11 @@ function roomShell(def, cx, cz) {
   box(T, H, D, wallM, cx + W / 2, H / 2, cz, scene);
   for (const x of [-W / 2, W / 2]) box(T + 0.06, 0.08, D + 0.06, std('#ffffff', { roughness: 0.6 }), cx + x, H + 0.04, cz, scene); // white caps on the walls
   box(W + 0.06, 0.08, T + 0.06, std('#ffffff', { roughness: 0.6 }), cx, H + 0.04, cz - D / 2, scene);
+  // the front wall around the doorway (the tour walks in and out through the middle)
+  const front = new THREE.Group(), DW = 1.7, DH = 2.3, side = (W - DW) / 2; front.visible = false; scene.add(front);
+  for (const s of [-1, 1]) box(side, H, T, wallM, cx + s * (DW / 2 + side / 2), H / 2, cz + D / 2, front);
+  box(DW, H - DH, T, wallM, cx, DH + (H - DH) / 2, cz + D / 2, front);
+  front.traverse(m => { m.castShadow = false; }); FRONTS.push(front);
   // a ceiling, so standing inside you see only the room. It faces down and is one-sided, so from above (the museum
   // overview) it isn't drawn at all and you still look straight into every room; it casts no shadow, so the light stays.
   const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W + T, D + T),
@@ -618,16 +632,24 @@ function roomShell(def, cx, cz) {
   const lamp = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.06, 0.5), new THREE.MeshBasicMaterial({ color: '#ffe3b0', toneMapped: false }));
   lamp.position.set(cx, H - 0.04, cz - 1.4); scene.add(lamp);
   // its name, painted on the floor by the door
-  const label = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 0.6), new THREE.MeshStandardMaterial({ map: paint(760, 120, (g, w, h) => {
-    g.fillStyle = def.label; g.fillRect(0, 0, w, h); g.fillStyle = def.ink; g.font = '34px "Press Start 2P", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(def.name.toUpperCase(), w / 2, h / 2 + 2);
-  }), roughness: 0.8 }));
-  label.rotation.x = -Math.PI / 2; label.position.set(cx, 0.105, cz + D / 2 - 0.45); label.receiveShadow = true; scene.add(label);
+  const nameTex = (w, h, max) => paint(w, h, (g, W, Hh) => {
+    g.fillStyle = def.label; g.fillRect(0, 0, W, Hh); g.strokeStyle = def.ink; g.globalAlpha = 0.35; g.lineWidth = 6; g.strokeRect(10, 10, W - 20, Hh - 20); g.globalAlpha = 1;
+    const txt = def.name.toUpperCase(), size = Math.min(max, (W - 70) / txt.length); // Press Start 2P is about 1em a letter: fit it to the width
+    g.fillStyle = def.ink; g.font = `${size | 0}px "Press Start 2P", monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, W / 2, Hh / 2 + 3);
+  });
+  const label = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 0.9), new THREE.MeshStandardMaterial({ map: nameTex(1080, 180, 76), roughness: 0.8 }));
+  label.rotation.x = -Math.PI / 2; label.position.set(cx, 0.105, cz + D / 2 - 0.6); label.receiveShadow = true; scene.add(label);
+  // and a big sign on top of the back wall, readable from the museum's gate and from over the roofs; it leans back a little toward the sky view
+  const sign = new THREE.Group(); sign.position.set(cx, H + 0.1, cz - D / 2); sign.rotation.x = -0.3; scene.add(sign);
+  box(5.5, 1.2, 0.12, std('#2a1a10'), 0, 0.6, -0.07, sign);
+  const face = pic(nameTex(1100, 220, 96), 5.3, 1.06, true); face.position.set(0, 0.6, 0.0); sign.add(face);
   const FY = 0.1; // the floor's top
   return {
     put: (obj, x, z, y = FY, ry = 0) => { obj.position.set(cx + x, y, cz + z); obj.rotation.y = ry; scene.add(obj); return obj; },
     back: (m, x, y) => { m.position.set(cx + x, y, cz - D / 2 + T / 2 + 0.012); scene.add(m); return m; },
     left: (m, z, y) => { m.rotation.y = Math.PI / 2; m.position.set(cx - W / 2 + T / 2 + 0.012, y, cz + z); scene.add(m); return m; },
     right: (m, z, y) => { m.rotation.y = -Math.PI / 2; m.position.set(cx + W / 2 - T / 2 - 0.012, y, cz + z); scene.add(m); return m; },
+    front: (m, x, y) => { m.rotation.y = Math.PI; m.position.set(cx + x, y, cz + D / 2 - T / 2 - 0.012); front.add(m); return m; }, // shown with the front wall
     FY,
   };
 }
@@ -638,6 +660,70 @@ function framed(t, w, h, frame = '#3a2a1c') { // a picture in a frame; its front
   return g;
 }
 const loadPic = (src, fallback) => { if (!src) return fallback; const t = new THREE.TextureLoader().load(src); t.colorSpace = THREE.SRGBColorSpace; return t; };
+const artTexs = new Map(), artTex = src => { if (!artTexs.has(src)) { const t = loadPic(src); t.anisotropy = 4; artTexs.set(src, t); } return artTexs.get(src); };
+
+/* ---------- her sketchbook: opens over the page; Enter, → or "next" turns a page ---------- */
+const BOOK = [{ cover: true }, ...ART.filter(p => !p.colour), ...ART.filter(p => p.colour), { end: true }];
+const ARTS_IN_BOOK = BOOK.length - 2;
+let sb = null;
+function sbPage(i) {
+  const el = document.createElement('div'), p = BOOK[i]; el.className = 'sb-page';
+  if (!p) { el.classList.add('sb-none'); return el; }
+  if (p.cover) { el.classList.add('sb-cover'); el.innerHTML = '<div class="sb-label"><p class="sb-title">sketchbook</p><p class="sb-by">Samiksha Anasane</p></div><p class="sb-tip">press Enter or → to open</p>'; return el; }
+  if (p.end) { el.classList.add('sb-endp'); el.innerHTML = '<p>that\'s every page, for now.</p><p class="sb-more">more coming soon ✎</p>'; return el; }
+  const img = new Image(); img.src = p.src; img.alt = `Artwork ${i} of ${ARTS_IN_BOOK}, by Samiksha`; img.decoding = 'async'; el.append(img);
+  const n = document.createElement('span'); n.className = 'sb-num'; n.textContent = i; el.append(n);
+  return el;
+}
+function buildSketchbook() {
+  const d = document.createElement('dialog'); d.id = 'sketchbook'; d.setAttribute('aria-label', 'Samiksha\'s sketchbook');
+  d.innerHTML = `<header><h2>my sketchbook</h2><button class="sb-close" type="button" aria-label="Close the sketchbook">✕</button></header>
+    <div class="sb-book"><div class="sb-slot sb-left"></div><div class="sb-spine" aria-hidden="true"></div><div class="sb-slot sb-right"></div></div>
+    <footer><button class="sb-prev" type="button">← prev</button><span class="sb-count" aria-live="polite"></span><button class="sb-next" type="button" autofocus>next →</button></footer>
+    <p class="sb-hint">press Enter or → to turn the page · ← to go back · Esc to close</p>`;
+  document.body.append(d);
+  const $q = c => d.querySelector(c);
+  sb = { d, k: 0, busy: false, L: $q('.sb-left'), R: $q('.sb-right'), book: $q('.sb-book'), count: $q('.sb-count'), prev: $q('.sb-prev'), next: $q('.sb-next') };
+  $q('.sb-close').addEventListener('click', () => d.close());
+  d.addEventListener('click', e => { if (e.target === d) d.close(); }); // a click on the dark backdrop closes it
+  sb.prev.addEventListener('click', () => sbTurn(-1)); sb.next.addEventListener('click', () => sbTurn(1));
+  d.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.closest?.('.sb-close, .sb-prev')) return;
+    if (e.key === 'Enter' || e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); sbTurn(1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); sbTurn(-1); }
+  });
+  matchMedia('(min-width: 760px)').addEventListener('change', () => { sb.k = 0; sbShow(); });
+}
+const sbTwo = () => matchMedia('(min-width: 760px)').matches; // two pages side by side; on narrow screens, one at a time
+const sbMax = () => sbTwo() ? Math.floor(BOOK.length / 2) : BOOK.length - 1;
+const sbSet = (slot, i) => slot.replaceChildren(sbPage(i));
+function sbShow() {
+  const { k } = sb, two = sbTwo();
+  sb.book.classList.toggle('one', !two);
+  if (two) { sbSet(sb.L, 2 * k - 1); sbSet(sb.R, 2 * k); } else sbSet(sb.R, k);
+  const shown = (two ? [2 * k - 1, 2 * k] : [k]).filter(i => i >= 1 && i <= ARTS_IN_BOOK);
+  sb.count.textContent = k === 0 ? 'cover' : shown.length ? `${shown.join('–')} / ${ARTS_IN_BOOK}` : 'the end';
+  sb.prev.disabled = k === 0; sb.next.disabled = k >= sbMax();
+  sb.book.classList.toggle('closed', k === 0); sb.book.classList.toggle('done', two && k === sbMax());
+}
+function sbTurn(dir) {
+  if (sb.busy) { sb.queued = Math.max(-3, Math.min(3, (sb.queued || 0) + dir)); return; } // quick presses aren't lost: they turn next
+  const k = sb.k, two = sbTwo(), to = k + dir;
+  if (to < 0 || to > sbMax()) return;
+  const quick = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // a leaf turns over the right-hand page, around the spine
+  const leaf = document.createElement('div'), front = sbPage(two ? (dir > 0 ? 2 * k : 2 * to) : (dir > 0 ? k : to)), back = two ? sbPage(dir > 0 ? 2 * k + 1 : 2 * k - 1) : sbPage(-1);
+  leaf.className = 'sb-leaf' + (two ? '' : ' one'); front.classList.add('sb-face'); back.classList.add('sb-face', 'sb-back'); leaf.append(front, back);
+  if (dir > 0) sbSet(sb.R, two ? 2 * to : to); else if (two) sbSet(sb.L, 2 * to - 1);
+  sb.R.append(leaf); sb.busy = true;
+  const frames = dir > 0 ? ['rotateY(0deg)', 'rotateY(-180deg)'] : ['rotateY(-180deg)', 'rotateY(0deg)'];
+  const anim = leaf.animate(frames.map(transform => ({ transform })), { duration: quick ? 1 : 750, easing: 'cubic-bezier(.45,.05,.35,1)', fill: 'forwards' });
+  anim.finished.then(() => { sb.k = to; leaf.remove(); sb.busy = false; sbShow(); const q = sb.queued || 0; sb.queued = 0; if (q) { sb.queued = q - Math.sign(q); sbTurn(Math.sign(q)); } });
+}
+function openSketchbook() {
+  if (!sb) buildSketchbook();
+  sb.k = 0; sb.queued = 0; sbShow(); sb.d.showModal(); sb.next.focus();
+}
 
 /* ---------- a tiny synth, for the piano, the ukulele and the cosmos room's space music ---------- */
 let actx = null;
@@ -833,6 +919,8 @@ const ROOMS = {
     cyl(0.06, 0.06, 0.017, std('#ffb35c'), 0, 0.001, 0, rec, 12);
     const arm = box(0.02, 0.02, 0.3, metal, 0.24, 0.73, 0, rp); arm.rotation.y = 0.4;
     anim.push((t, dt) => { rec.rotation.y -= dt * 3.5; });
+    // a poster above the record player: a monkey lost in his music
+    back(framed(loadPic('media/music-monkey.jpg'), 0.8, 0.8, '#f4f0e6'), 1.95, 1.68);
     // her playlist: vinyl covers on the right wall
     MUSIC.playlist.slice(0, 6).forEach((s, k) => {
       const hue = ['#ff7a59', '#3b6dff', '#ffd23f', '#53c79a', '#ff9ec7', '#ffb35c'][k];
@@ -930,27 +1018,122 @@ const ROOMS = {
     anim.push(t => { mag.position.y = 1.18 + Math.sin(t * 1.6) * 0.03; });
     right(pic(paint(420, 200, (g, w, h) => { g.fillStyle = '#fff8f0'; g.fillRect(0, 0, w, h); g.fillStyle = '#d9473a'; g.font = '700 46px Caveat, cursive'; g.textAlign = 'center'; g.fillText('feel deeply.', w / 2, 84); g.fillText('notice everything.', w / 2, 144); }), 2.0, 0.95), 0.2, 1.15);
   },
-  art({ put, back, left, right, FY }) {
-    const placeholders = [ // stand-ins until her own artworks are added to ART
-      (g, w, h) => { g.fillStyle = '#e3b47c'; g.fillRect(0, 0, w, h); g.strokeStyle = '#8f5c2e'; g.lineWidth = 6; for (let k = 0; k < 7; k++) { g.beginPath(); for (let a = 0; a < 18; a += 0.1) { const r = 6 + a * 5 + k * 4; g.lineTo(w / 2 + Math.cos(a + k) * r * 0.9, h / 2 + Math.sin(a + k) * r * 0.7); } g.stroke(); } }, // sand art swirl
-      (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#ff7a59'); gr.addColorStop(0.55, '#ffd23f'); gr.addColorStop(0.56, '#e3b47c'); gr.addColorStop(1, '#b97a45'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = '#fff3c4'; g.beginPath(); g.arc(w * 0.62, h * 0.48, 30, Math.PI, 0); g.fill(); }, // dunes at sunset
-      (g, w, h) => { g.fillStyle = '#f4f0e6'; g.fillRect(0, 0, w, h); [['#3b6dff', 30, 40, 90, 120], ['#ff7a59', 100, 90, 110, 80], ['#ffd23f', 60, 150, 70, 70], ['#1b1e2b', 150, 30, 40, 40]].forEach(([c, x, y, ww, hh]) => { g.fillStyle = c; g.fillRect(x, y, ww, hh); }); }, // shapes
-      (g, w, h) => { g.fillStyle = '#14203f'; g.fillRect(0, 0, w, h); for (let k = 0; k < 60; k++) { g.fillStyle = k % 5 ? '#fff3c4' : '#ffd23f'; g.fillRect(Math.random() * w, Math.random() * h * 0.7, 3, 3); } g.fillStyle = '#e3b47c'; g.beginPath(); g.ellipse(w / 2, h + 40, w, 90, 0, 0, 7); g.fill(); }, // night sky
-      (g, w, h) => { g.fillStyle = '#fde3e0'; g.fillRect(0, 0, w, h); g.strokeStyle = '#d9473a'; g.lineWidth = 5; g.beginPath(); for (let x = 0; x < w; x += 4) g.lineTo(x, h / 2 + Math.sin(x * 0.05) * 40 * Math.sin(x * 0.011)); g.stroke(); }, // a line
+  tea({ put, back, left, right, FY }) {
+    // her poster on the back wall: tea first, apocalypse later
+    back(framed(loadPic('media/tea-cat.jpg'), 0.9, 1.12, '#6b3f1d'), -1.55, 1.42);
+    // a chalkboard menu over a little tea counter
+    back(framed(paint(512, 280, (g, w, h) => {
+      g.fillStyle = '#26302a'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.06)'; for (let k = 0; k < 40; k++) g.fillRect(Math.random() * w, Math.random() * h, 60, 2);
+      g.fillStyle = '#fff8e6'; g.textAlign = 'center'; g.font = '700 50px Caveat, cursive'; g.fillText('tea menu', w / 2, 52);
+      g.font = '700 32px Caveat, cursive'; g.textAlign = 'left';
+      [['masala chai', 'yes'], ['ginger tea', 'yes'], ['cutting chai', 'yes'], ['green tea', 'also yes'], ['any tea, really', 'YES']].forEach(([a, b], k) => { g.fillStyle = '#fff8e6'; g.fillText(a, 40, 98 + k * 34); g.fillStyle = '#ffd23f'; g.textAlign = 'right'; g.fillText(b, w - 40, 98 + k * 34); g.textAlign = 'left'; });
+      g.fillStyle = '#9fd3a0'; g.textAlign = 'center'; g.font = '700 26px Caveat, cursive'; g.fillText('open 24 hours. always.', w / 2, h - 12);
+    }), 1.7, 0.93, '#9a6533'), 1.25, 1.72);
+    const counter = grab(put(new THREE.Group(), 1.25, -2.6)), wood = std('#9a6533'), cream = std('#fff8e6', { roughness: 0.4 });
+    box(1.7, 0.86, 0.48, wood, 0, 0.43, 0, counter); box(1.8, 0.05, 0.54, std('#e9d8bd'), 0, 0.885, 0, counter);
+    // tea tins and a kettle on the counter
+    ['#5f8a4a', '#c9563c', '#ffd23f'].forEach((c, k) => { cyl(0.08, 0.08, 0.2 - k * 0.02, std(c), -0.65 + k * 0.2, 1.01 - k * 0.01, -0.05, counter, 12); cyl(0.082, 0.082, 0.02, std('#d8d6d0', { metalness: 0.5 }), -0.65 + k * 0.2, 1.11 - k * 0.02, -0.05, counter, 12); });
+    const kettle = cyl(0.13, 0.16, 0.22, std('#c9cdd6', { metalness: 0.6, roughness: 0.3 }), 0.5, 1.02, 0, counter, 14); const ks = cyl(0.02, 0.03, 0.18, kettle.material, 0.16, 0.04, 0, kettle, 6); ks.rotation.z = -0.9;
+    for (const x of [0.05, 0.22]) { cyl(0.04, 0.035, 0.09, std('#e8f2ee', { transparent: true, opacity: 0.75 }), x, 0.955, 0.12, counter, 10); cyl(0.036, 0.036, 0.005, std('#b5733c'), x, 0.99, 0.12, counter, 10); } // two cutting-chai glasses
+    // a low table with floor cushions, a teapot and two cups
+    const tbl = grab(put(new THREE.Group(), -0.4, 0.5)); cyl(0.62, 0.62, 0.06, std('#6b3f1d'), 0, 0.38, 0, tbl, 24); for (let k = 0; k < 4; k++) box(0.06, 0.36, 0.06, std('#4a2a0c'), Math.cos(k * Math.PI / 2 + 0.78) * 0.42, 0.18, Math.sin(k * Math.PI / 2 + 0.78) * 0.42, tbl);
+    for (const [x, z, c] of [[-1.5, 0.4, '#c9563c'], [0.55, 1.2, '#5f8a4a'], [-1.25, 1.45, '#ffb35c']]) grab(put(box(0.6, 0.14, 0.6, std(c, { roughness: 1 })), x, z, FY + 0.07, x));
+    const cups = [];
+    for (const [x, z] of [[0.36, 0.22], [-0.25, -0.3]]) { const cup = new THREE.Group(); cup.position.set(x, 0.41, z); tbl.add(cup);
+      cyl(0.075, 0.06, 0.1, cream, 0, 0.05, 0, cup, 14); cyl(0.068, 0.068, 0.005, std('#b5733c'), 0, 0.096, 0, cup, 14); cyl(0.11, 0.11, 0.012, cream, 0, 0.006, 0, cup, 16);
+      const h = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.01, 6, 12), cream); h.position.set(0.085, 0.05, 0); cup.add(h); cups.push(cup); }
+    // the teapot: tap it and it pours
+    const pot = new THREE.Group(); pot.position.set(-0.05, 0.41, 0.22); tbl.add(pot);
+    const potM = std('#ffffff', { map: paint(128, 64, (g, w, h) => { g.fillStyle = '#fbf6ec'; g.fillRect(0, 0, w, h); g.fillStyle = '#5f8a4a'; g.fillRect(0, 26, w, 6); g.fillStyle = '#c9563c'; for (let k = 0; k < 8; k++) { g.beginPath(); g.arc(8 + k * 16, 44, 4, 0, 7); g.fill(); } }), roughness: 0.35 });
+    const tilt = new THREE.Group(); pot.add(tilt);
+    const body = sph(0.2, potM, 0, 0.17, 0, tilt, 20); body.scale.set(1, 0.82, 1);
+    cyl(0.07, 0.09, 0.05, potM, 0, 0.33, 0, tilt, 14); sph(0.03, std('#5f8a4a'), 0, 0.37, 0, tilt, 8);
+    const spout = cyl(0.025, 0.045, 0.24, potM, 0.25, 0.22, 0, tilt, 10); spout.rotation.z = -0.95;
+    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.022, 8, 16, Math.PI * 1.2), potM); handle.position.set(-0.2, 0.18, 0); handle.rotation.z = Math.PI * 0.4; shade(handle); tilt.add(handle);
+    const stream = cyl(0.012, 0.012, 0.14, std('#b5733c', { roughness: 0.2 }), 0.41, 0.17, 0, pot, 6); stream.visible = false;
+    let pour = 0;
+    tbl.userData.grab = { onClick: () => { pour = 1; } }; // tap the table or the teapot; drag to move it all
+    // steam over the cups, a little more while it pours
+    const steamM = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.35, depthWrite: false }), puffs = [];
+    cups.forEach(c => { for (let k = 0; k < 4; k++) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), steamM.clone()); c.add(s); puffs.push({ s, k }); } });
+    anim.push((t, dt) => {
+      pour = Math.max(0, pour - dt * 0.45);
+      const a = Math.sin(Math.min(1, (1 - pour) * 1.4) * Math.PI) * (pour > 0 ? 1 : 0);
+      tilt.rotation.z = -a * 0.55; stream.visible = a > 0.7;
+      puffs.forEach(({ s, k }) => { const f = (t * 0.35 + k / 4) % 1; s.position.set(Math.sin(t * 1.5 + k * 2) * 0.03, 0.12 + f * 0.4, 0); s.scale.setScalar(0.6 + f * 1.6); s.material.opacity = (1 - f) * (0.3 + pour * 0.3); });
+    });
+    // a clock on the left wall: every hour is tea o'clock
+    const clock = left(new THREE.Group(), -1.3, 1.85);
+    const face = pic(paint(256, 256, (g, w, h) => {
+      g.fillStyle = '#fff8e6'; g.beginPath(); g.arc(w / 2, h / 2, 124, 0, 7); g.fill(); g.strokeStyle = '#6b3f1d'; g.lineWidth = 10; g.stroke();
+      g.fillStyle = '#4a2a0c'; g.font = '700 30px Caveat, cursive'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; g.fillText('tea', w / 2 + Math.sin(a) * 92, h / 2 - Math.cos(a) * 92); }
+    }), 0.62, 0.62); clock.add(face);
+    const hand = (len, wd) => { const p = new THREE.Group(); p.position.z = 0.01; const m = box(wd, len, 0.01, std('#4a2a0c'), 0, len / 2, 0, p); m.castShadow = false; clock.add(p); return p; };
+    const hh = hand(0.15, 0.02), mh = hand(0.22, 0.014);
+    anim.push(t => { mh.rotation.z = -t * 0.8; hh.rotation.z = -t * 0.8 / 12; });
+    // her rule, handwritten
+    left(pic(paint(440, 220, (g, w, h) => {
+      g.fillStyle = '#fffdf6'; g.fillRect(0, 0, w, h); g.fillStyle = '#4a2a0c'; g.font = '700 38px Caveat, cursive'; g.textAlign = 'center';
+      g.fillText('offer me a tea at any', w / 2, 62); g.fillText('time of the day.', w / 2, 104); g.fillStyle = '#c9563c'; g.font = '700 46px Caveat, cursive'; g.fillText("I won't say no.", w / 2, 168);
+    }), 1.7, 0.85), 0.6, 1.4);
+    // and the truth, in lights
+    right(pic(paint(512, 128, (g, w, h) => { g.fillStyle = '#2a1a10'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffd9a0'; g.font = '700 64px Caveat, cursive'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('tea is my weakness', w / 2, h / 2 + 4); }), 2.2, 0.55, true), -0.4, 1.95);
+  },
+  art({ put, back, left, right, front, FY }) {
+    // hang every piece, salon style: colour pieces big (spanning two rows), pencil pieces in stacked pairs around them
+    const BIG = 1.2, SMALL = 0.56, GAP = 0.2, Y_HI = 1.9, Y_LO = 1.1, Y_MID = 1.5;
+    const colour = ART.filter(p => p.colour), pencil = ART.filter(p => !p.colour);
+    const WALLS = [ // where, how long, which colour pieces, how many pencil pieces
+      { hang: back, from: -3.0, len: 6.0, big: [colour[0], colour[2], colour[1]], n: 4 },
+      { hang: left, from: -2.75, len: 5.3, big: [colour[3]], n: 7 },
+      { hang: right, from: -2.75, len: 5.3, big: [colour[4]], n: 7 },
+      { hang: front, from: -3.05, len: 2.1, big: [], n: 3 },
+      { hang: front, from: 0.95, len: 2.1, big: [], n: 2 },
     ];
-    const art = k => loadPic(ART[k], paint(240, 200, placeholders[k % placeholders.length]));
-    back(framed(art(0), 1.3, 1.0, '#c9a46a'), -1.8, 1.1); back(framed(art(1), 1.1, 1.3, '#2c2c34'), 0, 1.05); back(framed(art(2), 1.3, 1.0, '#c9a46a'), 1.8, 1.1);
-    left(framed(art(3), 1.2, 0.95, '#2c2c34'), -0.5, 1.1); right(framed(art(4), 1.2, 0.95, '#c9a46a'), -0.5, 1.1);
+    let next = 0;
+    for (const wall of WALLS) {
+      const smalls = pencil.slice(next, next + wall.n); next += wall.n;
+      const cols = []; // a column is one big piece, or two small ones stacked
+      for (let k = 0; k < smalls.length; k += 2) cols.push(smalls.slice(k, k + 2));
+      // bigs go in the middle, small columns around them
+      const half = Math.ceil(cols.length / 2), order = [...cols.slice(0, half), ...wall.big.map(p => [p]), ...cols.slice(half)];
+      const width = c => c.length === 1 && c[0].colour ? BIG * c[0].a : Math.max(...c.map(p => SMALL * p.a));
+      const used = order.reduce((s, c) => s + width(c), 0), sc = Math.min(1, (wall.len - GAP * (order.length + 1)) / used);
+      const gap = (wall.len - used * sc) / (order.length + 1);
+      let u = wall.from + gap;
+      for (const c of order) {
+        const w = width(c) * sc, mid = u + w / 2;
+        c.forEach((p, k) => {
+          const h = (p.colour ? BIG : SMALL) * sc, y = p.colour || c.length === 1 ? Y_MID : (k ? Y_LO : Y_HI);
+          wall.hang(framed(artTex(p.src), h * p.a, h, p.colour ? '#c9a46a' : '#2c2c34'), mid, y);
+        });
+        u += w + gap;
+      }
+    }
     // an easel with a canvas in progress, a palette and a jar of brushes
-    const easel = grab(put(new THREE.Group(), 1.5, 0.9, FY, -0.35)), wood = std('#9a6533');
+    const easel = grab(put(new THREE.Group(), 1.7, 0.9, FY, -0.35)), wood = std('#9a6533');
     for (const s of [-1, 1]) { const l = box(0.05, 1.6, 0.05, wood, s * 0.33, 0.78, 0, easel); l.rotation.z = s * 0.12; }
     const back3 = box(0.05, 1.6, 0.05, wood, 0, 0.75, -0.3, easel); back3.rotation.x = -0.25;
     const cv = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.7, 0.03), [wood, wood, wood, wood, std('#fff', { map: paint(260, 200, (g, w, h) => { g.fillStyle = '#fbf8f2'; g.fillRect(0, 0, w, h); g.fillStyle = '#e3b47c'; g.fillRect(0, h * 0.6, w, h * 0.4); g.strokeStyle = '#8f5c2e'; g.lineWidth = 5; g.beginPath(); g.moveTo(20, h * 0.8); g.bezierCurveTo(80, h * 0.6, 140, h * 0.95, 220, h * 0.7); g.stroke(); g.fillStyle = '#ff7a59'; g.beginPath(); g.arc(w * 0.7, h * 0.35, 26, 0, 7); g.fill(); }) }), wood]);
     cv.position.set(0, 1.15, 0.05); cv.rotation.x = -0.12; shade(cv); easel.add(cv);
-    grab(put(card(0.5, 0.36, (g, w, h) => { g.fillStyle = '#c98a4b'; g.fillRect(0, 0, w, h); ['#ff7a59', '#3b6dff', '#ffd23f', '#53c79a', '#ffffff'].forEach((c, k) => { g.fillStyle = c; g.beginPath(); g.arc(40 + k * 50, 50 + (k % 2) * 40, 16, 0, 7); g.fill(); }); }, 300), 0.4, 1.6, FY + 0.02, 0.3));
-    const jar = grab(put(new THREE.Group(), 2.2, 1.9)); cyl(0.1, 0.09, 0.2, std('#cfe8f2', { transparent: true, opacity: 0.7 }), 0, 0.1, 0, jar, 12);
+    grab(put(card(0.5, 0.36, (g, w, h) => { g.fillStyle = '#c98a4b'; g.fillRect(0, 0, w, h); ['#ff7a59', '#3b6dff', '#ffd23f', '#53c79a', '#ffffff'].forEach((c, k) => { g.fillStyle = c; g.beginPath(); g.arc(40 + k * 50, 50 + (k % 2) * 40, 16, 0, 7); g.fill(); }); }, 300), 0.9, 1.8, FY + 0.02, 0.3));
+    const jar = grab(put(new THREE.Group(), 2.3, 1.9)); cyl(0.1, 0.09, 0.2, std('#cfe8f2', { transparent: true, opacity: 0.7 }), 0, 0.1, 0, jar, 12);
     ['#ff7a59', '#3b6dff', '#ffd23f'].forEach((c, k) => { const b = cyl(0.012, 0.012, 0.42, std('#c98a4b'), (k - 1) * 0.04, 0.3, 0, jar, 6); b.rotation.z = (k - 1) * 0.2; cyl(0.02, 0.01, 0.06, std(c), 0, 0.22, 0, b, 6); });
-    const bench = grab(put(box(1.4, 0.08, 0.45, std('#f4f0e6')), -0.7, 1.0, FY + 0.42)); for (const x of [-0.6, 0.6]) box(0.08, 0.42, 0.4, std('#3b3d45'), x, -0.25, 0, bench);
+    // a table with her sketchbook on it: tap it (or the button in Riff's bubble) to open it and turn the pages
+    const tbl = grab(put(new THREE.Group(), -0.75, 0.75), { onClick: openSketchbook });
+    box(1.2, 0.05, 0.75, std('#f4f0e6'), 0, 0.76, 0, tbl); for (const x of [-0.52, 0.52]) for (const z of [-0.3, 0.3]) box(0.05, 0.74, 0.05, std('#3b3d45'), x, 0.37, z, tbl);
+    const book = new THREE.Group(); book.position.set(0, 0.79, 0.02); book.rotation.y = 0.12; tbl.add(book);
+    const cover = std('#ffffff', { map: paint(300, 220, (g, w, h) => {
+      g.fillStyle = '#2c2c34'; g.fillRect(0, 0, w, h); g.fillStyle = '#c9a46a'; g.fillRect(24, 60, w - 48, 100);
+      g.fillStyle = '#2c2c34'; g.font = '700 46px Caveat, cursive'; g.textAlign = 'center'; g.fillText('sketchbook', w / 2, 118); g.font = '700 24px Caveat, cursive'; g.fillText('samiksha', w / 2, 148);
+    }), roughness: 0.8 });
+    const pages = std('#f6f1e4'), bk = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.045, 0.37), [pages, pages, cover, pages, pages, pages]); shade(bk); book.add(bk);
+    for (let k = 0; k < 9; k++) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.018, 0.004, 5, 10), std('#b8bcc6', { metalness: 0.7, roughness: 0.3 })); r.position.set(-0.2 + k * 0.05, 0.0, -0.185); r.rotation.y = Math.PI / 2; book.add(r); }
+    // a little glowing tag over the book, so it's clear it opens
+    const tag = pic(paint(320, 80, (g, w, h) => { g.fillStyle = '#8a46ff'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = '700 40px Caveat, cursive'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('tap to open me ✎', w / 2, h / 2 + 2); }), 0.4, 0.1, true);
+    tag.position.set(0, 1.25, 0); tbl.add(tag);
+    anim.push(t => { tag.position.y = 1.0 + Math.sin(t * 2.2) * 0.025; tag.quaternion.copy(camera.quaternion); });
   },
 };
 INTERESTS.forEach((def, i) => { const [cx, cz] = ROOM_AT[i]; ROOMS[def.key](roomShell(def, cx, cz), def); });
@@ -959,6 +1142,7 @@ const roomLight = new THREE.PointLight('#ffd9a8', 0, 11, 1.4), roomFill = new TH
 scene.add(roomLight, roomFill);
 function lightRooms(at, dt) {
   const i = ROOM_AT.findIndex(([cx, cz]) => Math.abs(at.x - cx) < ROOM.w / 2 + 0.6 && Math.abs(at.z - cz) < ROOM.d / 2 + 0.6 && at.y < ROOM.h + 0.3);
+  FRONTS.forEach((f, k) => { const [cx, cz] = ROOM_AT[k]; f.visible = Math.abs(at.x - cx) < ROOM.w / 2 && Math.abs(at.z - cz) < ROOM.d / 2 && at.y < ROOM.h; });
   if (i >= 0) { const [cx, cz] = ROOM_AT[i]; roomLight.position.set(cx, ROOM.h - 0.3, cz - 0.3); roomFill.position.set(cx, EYE, cz + ROOM.d / 2 - 0.6); }
   const k = 1 - Math.exp(-dt * 8);
   roomLight.intensity += ((i >= 0 ? 9 : 0) - roomLight.intensity) * k;
@@ -1111,9 +1295,54 @@ function pick(x, y) {
 }
 let held = null, hoverAt = null;
 const falling = new Set();
+/* ---------- exploring: inside a room you can look around and walk; at the museum's gate you can tap a room to go in ---------- */
+const EX = { room: -1, off: V(), goal: null, yaw: 0, pitch: 0, keys: new Set() };
+let atMuseum = false, looking = null;
+const floorPlane = new THREE.Plane(UP, -0.1), floorHit = V();
+const roomPlane = new THREE.Plane(UP, 0), roomHit = V();
+function roomUnder(x, y, floorOnly = false) { // which room is under the pointer: its floor, else its walls, else the sign on top
+  aim(x, y);
+  if (ray.ray.intersectPlane(floorPlane, floorHit)) { const i = ROOM_AT.findIndex(([cx, cz]) => Math.abs(floorHit.x - cx) < ROOM.w / 2 && Math.abs(floorHit.z - cz) < ROOM.d / 2); if (i >= 0 || floorOnly) return i; }
+  else if (floorOnly) return -1;
+  for (const [h, back] of [[1.35, 0], [ROOM.h - 0.1, 0], [ROOM.h + 0.7, 0.9]]) {
+    roomPlane.constant = -h; if (!ray.ray.intersectPlane(roomPlane, roomHit)) continue;
+    const i = ROOM_AT.findIndex(([cx, cz]) => Math.abs(roomHit.x - cx) < ROOM.w / 2 + 0.1 && roomHit.z < cz + ROOM.d / 2 && roomHit.z > cz - ROOM.d / 2 - 0.1 - back);
+    if (i >= 0) return i;
+  }
+  return -1;
+}
+function roomBounds(i, v) { const [cx, cz] = ROOM_AT[i]; v.x = clamp(v.x, cx - ROOM.w / 2 + 0.45, cx + ROOM.w / 2 - 0.45); v.z = clamp(v.z, cz - ROOM.d / 2 + 0.5, cz + ROOM.d / 2 - 0.3); return v; }
+const WALK_KEYS = { w: 'f', s: 'b', a: 'l', d: 'r', arrowleft: 'tl', arrowright: 'tr' };
+addEventListener('keydown', e => {
+  const k = WALK_KEYS[e.key.toLowerCase()]; if (!k || EX.room < 0 || document.querySelector('dialog[open]') || e.metaKey || e.ctrlKey || e.altKey || /input|textarea|select/i.test(e.target.tagName)) return;
+  e.preventDefault(); EX.keys.add(k); EX.goal = null;
+});
+addEventListener('keyup', e => { const k = WALK_KEYS[e.key.toLowerCase()]; if (k) EX.keys.delete(k); });
+addEventListener('blur', () => EX.keys.clear());
+const fwd = V(), rgt = V();
+function explore(base, look, dt) { // base/look: where the tour puts the camera; returns them moved by your own wandering
+  const k = 1 - Math.exp(-dt * 6);
+  if (EX.room < 0) { // out of the room: glide back onto the tour
+    EX.off.multiplyScalar(1 - k); EX.yaw *= 1 - k; EX.pitch *= 1 - k; EX.goal = null;
+  } else {
+    // the direction you're facing, flat on the floor
+    const d = V().subVectors(look, base); const yaw0 = Math.atan2(d.x, d.z) + EX.yaw;
+    fwd.set(Math.sin(yaw0), 0, Math.cos(yaw0)); rgt.set(-fwd.z, 0, fwd.x);
+    const step = V();
+    if (EX.keys.has('f')) step.add(fwd); if (EX.keys.has('b')) step.sub(fwd); if (EX.keys.has('r')) step.add(rgt); if (EX.keys.has('l')) step.sub(rgt);
+    if (EX.keys.has('tl')) EX.yaw += dt * 1.6; if (EX.keys.has('tr')) EX.yaw -= dt * 1.6;
+    if (step.lengthSq()) EX.off.addScaledVector(step.normalize(), dt * 1.8);
+    else if (EX.goal) { const to = V(EX.goal.x - base.x - EX.off.x, 0, EX.goal.z - base.z - EX.off.z), L = to.length();
+      if (L < 0.05) EX.goal = null; else EX.off.addScaledVector(to, Math.min(1, dt * 1.8 / L)); }
+    const at = roomBounds(EX.room, V().addVectors(base, EX.off)); EX.off.subVectors(at, base).setY(0);
+  }
+  const d = V().subVectors(look, base), L = d.length(), yaw = Math.atan2(d.x, d.z) + EX.yaw, pitch = clamp(Math.asin(clamp(d.y / L, -1, 1)) + EX.pitch, -1.2, 1.2);
+  base.add(EX.off); look.set(base.x + Math.sin(yaw) * Math.cos(pitch) * L, base.y + Math.sin(pitch) * L, base.z + Math.cos(yaw) * Math.cos(pitch) * L);
+}
 canvas.addEventListener('pointerdown', e => {
   if (e.button > 0) return;
-  const o = pick(e.clientX, e.clientY); if (!o) return;
+  const o = pick(e.clientX, e.clientY);
+  if (!o) { if (EX.room >= 0 || atMuseum) { looking = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: false }; if (EX.room >= 0) { canvas.setPointerCapture(e.pointerId); canvas.classList.add('looking'); } } return; }
   e.preventDefault();
   canvas.setPointerCapture(e.pointerId);
   o.userData.baseY ??= o.position.y;
@@ -1122,6 +1351,11 @@ canvas.addEventListener('pointerdown', e => {
   canvas.classList.add('grabbing');
 });
 canvas.addEventListener('pointermove', e => {
+  if (looking && e.pointerId === looking.id) {
+    if (!looking.moved && Math.hypot(e.clientX - looking.sx, e.clientY - looking.sy) > 6) looking.moved = true;
+    if (looking.moved && EX.room >= 0) { EX.yaw -= (e.clientX - looking.x) * 0.005; EX.pitch = clamp(EX.pitch - (e.clientY - looking.y) * 0.004, -0.9, 0.9); }
+    looking.x = e.clientX; looking.y = e.clientY; return;
+  }
   if (!held) { if (e.pointerType === 'mouse') hoverAt = [e.clientX, e.clientY]; return; }
   if (e.pointerId !== held.id) return;
   const g = held.o.userData.grab;
@@ -1133,6 +1367,13 @@ canvas.addEventListener('pointermove', e => {
   g.constrain?.(p);
 });
 const drop = e => {
+  if (looking && e.pointerId === looking.id) {
+    const tap = !looking.moved && e.type === 'pointerup'; looking = null; canvas.classList.remove('looking');
+    if (tap) { const i = roomUnder(e.clientX, e.clientY, EX.room >= 0);
+      if (EX.room >= 0 && i === EX.room) EX.goal = roomBounds(i, floorHit.clone()); // tap the floor: walk there
+      else if (atMuseum && i >= 0) jumpTo(K['room' + i].pM); }                     // at the gate: tap a room to go in
+    return;
+  }
   if (!held || e.pointerId !== held.id) return;
   const g = held.o.userData.grab;
   if (!held.moved) g.onClick?.(held.o); else falling.add(held.o);
@@ -1164,7 +1405,7 @@ function setBubble(id) {
   bubbleActs.textContent = '';
   if (!id) { bubbleEl.classList.remove('show'); return; }
   if (id === 'tip') bubbleP.textContent = 'psst: you can grab things here and move them around. try it!';
-  else if (id === 'museum') bubbleP.textContent = `welcome to the museum of things she loves! ${INTERESTS.length} little rooms. let's go see each one.`;
+  else if (id === 'museum') bubbleP.textContent = `welcome to the museum of things she loves! ${INTERESTS.length} little rooms. tap any room to step straight in, or keep scrolling to visit them all.`;
   else {
     const r = INTERESTS[+id.slice(4)]; bubbleP.textContent = r.say;
     if (r.key === 'music') {
@@ -1172,6 +1413,7 @@ function setBubble(id) {
       else { const b = action('instagram link coming soon', () => {}); b.className = 'off'; b.disabled = true; }
       if (video) action('sound on', b => { video.muted = !video.muted; b.textContent = video.muted ? 'sound on' : 'sound off'; video.play().catch(() => {}); });
     }
+    if (r.key === 'art') action('✎ open her sketchbook', openSketchbook);
     if (r.key === 'cosmos') action(space ? '■ stop space music' : '▶ play space music', b => { if (space) stopSpace(); else startSpace(); b.textContent = space ? '■ stop space music' : '▶ play space music'; });
   }
   bubbleEl.classList.add('show');
@@ -1185,7 +1427,7 @@ function placeBubble() {
   bubbleEl.style.transform = `translate(${x.toFixed(0)}px, ${y.toFixed(0)}px)`;
 }
 
-const camPos = V(), camLook = V();
+const camPos = V(), camLook = V(), camVis = V(), lookVis = V();
 const clk = new THREE.Clock();
 let pS = 0, frame = 0, carved = 0, wasLanded = false, first = true, inMusic = false;
 function tick() {
@@ -1216,13 +1458,18 @@ function tick() {
   if (first) { camPos.copy(P.pos); camLook.copy(P.look); first = false; }
   if (P.routed || P.key?.door) { camPos.copy(P.pos); camLook.copy(P.look); } // in and between rooms: ride the route exactly, no lag, no cuts
   else { camPos.lerp(P.pos, 1 - Math.exp(-dt * 6)); camLook.lerp(P.look, 1 - Math.exp(-dt * 6)); }
-  camera.position.copy(camPos); camera.lookAt(camLook);
-  lightRooms(camPos, dt);
+  EX.room = P.key?.room ?? -1; atMuseum = P.key === K.museum;
+  canvas.style.touchAction = EX.room >= 0 ? 'pan-y' : ''; // in a room a sideways swipe looks around; up and down still scroll
+  camVis.copy(camPos); lookVis.copy(camLook); explore(camVis, lookVis, dt);
+  camera.position.copy(camVis); camera.lookAt(lookVis);
+  ship.position.add(EX.off); // Riff tags along
+  lightRooms(camVis, dt);
   sun.target.position.set(camLook.x, 0, camLook.z); sun.position.copy(sun.target.position).add(SUN_OFF); // shadows follow the view
 
   for (const f of anim) f(t, dt);
   for (const o of falling) { o.position.y = mix(o.position.y, o.userData.baseY, 1 - Math.exp(-dt * 12)); if (Math.abs(o.position.y - o.userData.baseY) < 0.002) { o.position.y = o.userData.baseY; falling.delete(o); } }
-  if (hoverAt && !held) { canvas.classList.toggle('grab', !!pick(...hoverAt)); hoverAt = null; }
+  if (hoverAt && !held) { const o = pick(...hoverAt); canvas.classList.toggle('grab', !!o); canvas.classList.toggle('point', !o && atMuseum && roomUnder(...hoverAt) >= 0); hoverAt = null; }
+  roomHintEl?.classList.toggle('show', EX.room >= 0 && !held);
 
   // overlays
   const near = k => k && pr >= k.pA - 0.006 && pr <= k.pB + 0.006;
