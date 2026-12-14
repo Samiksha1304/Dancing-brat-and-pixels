@@ -74,11 +74,13 @@ a { color: inherit; }
 .hero.duo .riff { position: static; justify-items: start; margin: 36px 0 0; }
 .hero.duo .riff canvas { order: 2; }
 .hero.duo .bubble::after { right: auto; left: 26px; }
-.wrap { width: min(var(--wrap), 100% - 48px); margin: 0 auto; }
+.wrap { width: auto; margin: 0 clamp(24px, 5vw, 96px); } /* the full width of the screen, less a margin */
+@media (min-width: 1101px) { .chapter .wrap, .next .wrap { margin-right: max(clamp(24px, 5vw, 96px), 64px); } } /* clear of the stop squares */
+@media (min-width: 1600px) { .chapter .wrap, .next .wrap { margin-right: 240px; } }                              /* clear of the stop labels */
 .eyebrow { margin: 0 0 18px; font: 400 9px/1.6 var(--pixel); color: var(--c1); letter-spacing: 0; }
 .eyebrow b { color: #fff; font-weight: 400; }
 .hero h1 { margin: 0; max-width: 18ch; font: 400 clamp(22px, 3.6vw, 46px)/1.45 var(--pixel); letter-spacing: 0; text-shadow: 4px 4px 0 var(--shadow, #3b2a8a); text-wrap: balance; }
-.hero .sub { margin: 22px 0 0; max-width: 60ch; color: var(--muted); font-size: 16px; line-height: 1.7; }
+.hero .sub { margin: 22px 0 0; color: var(--muted); font-size: 16px; line-height: 1.7; }
 .tags { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 0; padding: 0; }
 .tags li { padding: 9px 11px; font: 400 8px/1.2 var(--pixel); color: #fff; background: rgba(12, 10, 36, .85); box-shadow: 0 0 0 2px var(--c0); }
 .tags li.alt { box-shadow: 0 0 0 2px var(--c1); }
@@ -113,12 +115,12 @@ main { position: relative; }
 h3 { margin: 36px 0 14px; font: 400 12px/1.6 var(--pixel); color: #fff; letter-spacing: 0; }
 h3:first-child { margin-top: 0; }
 h4 { margin: 0 0 8px; font: 500 15px/1.5 var(--mono); color: #fff; }
-p { margin: 0 0 16px; color: var(--muted); max-width: 72ch; }
+p { margin: 0 0 16px; color: var(--muted); }
 p:last-child { margin-bottom: 0; }
 strong, b { color: #fff; font-weight: 500; }
-.lede { font-size: clamp(16px, 1.6vw, 19px); line-height: 1.75; color: #fff; max-width: 64ch; }
+.lede { font-size: clamp(16px, 1.6vw, 19px); line-height: 1.75; color: #fff; }
 .lede em { font-style: normal; color: var(--c1); }
-ul.dots, ol.steps { margin: 0 0 16px; padding: 0; list-style: none; color: var(--muted); max-width: 72ch; }
+ul.dots, ol.steps { margin: 0 0 16px; padding: 0; list-style: none; color: var(--muted); }
 ul.dots li, ol.steps li { position: relative; padding-left: 26px; margin: 0 0 8px; }
 ul.dots li::before { content: ""; position: absolute; left: 4px; top: .72em; width: 8px; height: 8px; background: var(--c1); }
 ul.dots ul { margin: 8px 0 0; padding: 0; list-style: none; }
@@ -131,6 +133,8 @@ ol.steps li::before { content: counter(s, decimal-leading-zero); position: absol
 .grid { display: grid; gap: 24px; }
 .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g3.eq { grid-template-columns: var(--cols); } /* columns sized to the pictures' shapes, so they stand the same height */
+.shot .pair { display: grid; grid-template-columns: var(--cols); gap: 10px; align-items: start; }
 .g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .g5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 56px); align-items: start; }
@@ -138,7 +142,7 @@ ol.steps li::before { content: counter(s, decimal-leading-zero); position: absol
 .split.wide-l { grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); }
 .center { align-items: center; }
 @media (max-width: 900px) { .g4, .g5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 760px) { .split, .split.wide-r, .split.wide-l, .g2 { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .split, .split.wide-r, .split.wide-l, .g2, .g3.eq { grid-template-columns: 1fr; } }
 @media (max-width: 520px) { .g3 { grid-template-columns: 1fr; } }
 
 /* cards: a short title and a line under it */
@@ -173,7 +177,7 @@ ol.steps li::before { content: counter(s, decimal-leading-zero); position: absol
 .shot .frame.pad { padding: clamp(10px, 1.5vw, 18px); }
 .shot.cover .frame { aspect-ratio: var(--ar, 3 / 4); }
 .shot.cover .frame img { height: 100%; object-fit: cover; }
-.shot figcaption { margin-top: 14px; font-size: 13px; line-height: 1.6; color: var(--muted); max-width: 70ch; }
+.shot figcaption { margin-top: 14px; font-size: 13px; line-height: 1.6; color: var(--muted); }
 .shot figcaption b { display: block; margin-bottom: 4px; font: 400 9px/1.6 var(--pixel); color: #fff; }
 .shot .badge { position: absolute; z-index: 1; left: 10px; top: 10px; padding: 7px 7px 6px; font: 400 9px/1 var(--pixel); color: #fff; background: var(--c0); box-shadow: 3px 3px 0 rgba(0, 0, 0, .4); }
 /* a visual that's still to come: drop the file in at the path named in its data-want, and it shows up */
