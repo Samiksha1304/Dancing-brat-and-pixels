@@ -324,12 +324,12 @@ const grabbables = [];
 function grab(obj, o = {}) { obj.userData.grab = o; grabbables.push(obj); return obj; }
 
 /* ---------- the board: planks on two posts, angled away to the right ---------- */
-const BOARD = { w: 3.4, h: 2.0, d: 0.13, y: 1.0 }; // y: the bottom edge's height above the sand
+const BOARD = { w: 4.3, h: 2.55, d: 0.14, y: 0.95 }; // y: the bottom edge's height above the sand
 const board = new THREE.Group(); scene.add(board);
 const boardCenter = V(-0.9, 0, -1.3);
 board.position.copy(boardCenter);
 function paintBoard() {
-  return paint(1024, Math.round(1024 * BOARD.h / BOARD.w), (g, W, H) => {
+  return paint(2048, Math.round(2048 * BOARD.h / BOARD.w), (g, W, H) => { // drawn at 2048 wide so the words stay crisp
     let s = 5; const R = () => (s = (s * 16807) % 2147483647) / 2147483647;
     const planks = 5, ph = H / planks;
     for (let i = 0; i < planks; i++) {
@@ -340,23 +340,24 @@ function paintBoard() {
         for (let x = 0; x <= W; x += 64) g.lineTo(x, y0 + Math.sin(x * 0.01 + k) * 3 + (R() - 0.5) * 2);
         g.stroke();
       }
-      g.fillStyle = 'rgba(40,20,5,.65)'; g.fillRect(0, i * ph - 2, W, 4); // the gap between planks
-      g.fillStyle = '#3a2008'; for (const x of [22, W - 30]) g.fillRect(x, i * ph + ph / 2 - 4, 8, 8); // nails
+      g.fillStyle = 'rgba(40,20,5,.65)'; g.fillRect(0, i * ph - 3, W, 6); // the gap between planks
+      g.fillStyle = '#3a2008'; for (const x of [40, W - 56]) g.fillRect(x, i * ph + ph / 2 - 8, 16, 16); // nails
     }
-    g.strokeStyle = '#4a2a0c'; g.lineWidth = 12; g.strokeRect(6, 6, W - 12, H - 12);
+    g.strokeStyle = '#4a2a0c'; g.lineWidth = 24; g.strokeRect(12, 12, W - 24, H - 24);
     const src = $('about-board'), head = src?.querySelector('h3')?.textContent || '', paras = [...(src?.querySelectorAll('p') || [])].map(p => p.textContent);
-    const pad = 70; let y = 74;
-    const write = (t, x, y) => { g.fillStyle = 'rgba(40,20,5,.7)'; g.fillText(t, x + 2, y + 2); g.fillStyle = '#fff3dc'; g.fillText(t, x, y); };
+    const pad = 130; let y = 130;
+    // dark outline + drop shadow behind cream letters, so they read against the wood grain
+    const write = (t, x, y) => { g.lineJoin = 'round'; g.lineWidth = 7; g.strokeStyle = 'rgba(40,20,5,.75)'; g.strokeText(t, x, y); g.fillStyle = 'rgba(30,14,3,.8)'; g.fillText(t, x + 4, y + 4); g.fillStyle = '#fff6e4'; g.fillText(t, x, y); };
     g.textBaseline = 'top';
-    g.font = '34px "Press Start 2P", monospace'; g.fillStyle = '#3a2008'; g.fillText(head, pad + 4, y + 4); g.fillStyle = '#ffe2ae'; g.fillText(head, pad, y);
-    y += 76; g.font = '29px "DM Mono", monospace';
+    g.font = '80px "Press Start 2P", monospace'; g.fillStyle = '#3a2008'; g.fillText(head, pad + 7, y + 7); g.fillStyle = '#ffe2ae'; g.fillText(head, pad, y);
+    y += 165; g.font = '66px "DM Mono", monospace';
     for (const p of paras) {
       let line = '';
       for (const word of p.split(' ')) {
         const t = line ? line + ' ' + word : word;
-        if (g.measureText(t).width > W - pad * 2) { write(line, pad, y); y += 42; line = word; } else line = t;
+        if (g.measureText(t).width > W - pad * 2) { write(line, pad, y); y += 94; line = word; } else line = t;
       }
-      write(line, pad, y); y += 60;
+      write(line, pad, y); y += 130;
     }
   });
 }
@@ -364,7 +365,7 @@ function paintBoard() {
   const wood = std('#73461f', { roughness: 0.85 });
   const panel = new THREE.Mesh(new THREE.BoxGeometry(BOARD.w, BOARD.h, BOARD.d), [wood, wood, wood, wood, std('#ffffff', { map: paintBoard(), roughness: 0.8 }), wood]);
   panel.position.y = BOARD.y + BOARD.h / 2; panel.castShadow = true; board.add(panel);
-  for (const x of [-1.15, 1.15]) {
+  for (const x of [-1.5, 1.5]) {
     box(0.16, BOARD.y + 0.9, 0.16, wood, x, (BOARD.y + 0.9) / 2 - 0.5, -BOARD.d / 2 - 0.08, board);
     const mound = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 8), std(SAND, { roughness: 1 }));
     mound.scale.y = 0.22; mound.position.set(x, 0, -BOARD.d / 2 - 0.08); mound.receiveShadow = true; board.add(mound);
@@ -1288,7 +1289,7 @@ function resize() {
   renderer.setSize(Math.ceil(w / PX), Math.ceil(h / PX), false);
   rt.setSize(Math.ceil(w / PX), Math.ceil(h / PX));
   camera.aspect = w / h; camera.fov = w / h < 0.8 ? 70 : 55; camera.updateProjectionMatrix();
-  board.rotation.y = phone() ? 0.28 : 0.5; // phones see it more square on
+  board.rotation.y = phone() ? 0.2 : 0.28; // turned only a little, so the words read square on
   buildPoses(); measure();
 }
 addEventListener('resize', resize); resize();
