@@ -86,7 +86,6 @@ const mix = (a, b, t) => a + (b - a) * t;
 const KEYS = [
   { name: 'sky', travel: 0, dwell: 0.3 },
   { name: 'board', travel: 2.0, dwell: 0.7 },
-  { name: 'photos', travel: 0.6, dwell: 0.8 }, // her photo board, just left of the About me board
   ...STAGES.map((s, i) => ({ name: 'stage' + i, stage: i, travel: i ? 0.5 : 0.6, dwell: 0.65 })),
   { name: 'museum', travel: 0.8, dwell: 0.7 },
   ...INTERESTS.map((r, i) => ({ name: 'room' + i, room: i, travel: 1.1, dwell: 1.3 })), // a long stop in each room, so walking around doesn't scroll you out of it
@@ -148,7 +147,7 @@ const stopBtns = [['About me', 'board'], ...STAGES.map((s, i) => [s.title, 'stag
   const li = document.createElement('li'), b = document.createElement('button');
   b.type = 'button'; b.innerHTML = '<i></i><span></span>'; b.querySelector('span').textContent = label; b.setAttribute('aria-label', `Go to ${label}`);
   b.addEventListener('click', () => jumpTo(K[key].pM)); li.append(b); stopsEl?.append(li);
-  b._a = K[key].pA; b._b = key === 'museum' ? K['room' + (INTERESTS.length - 1)].pB : key === 'board' ? K.photos.pB : K[key].pB; return b;
+  b._a = K[key].pA; b._b = key === 'museum' ? K['room' + (INTERESTS.length - 1)].pB : K[key].pB; return b;
 });
 
 const flat = () => section.classList.add('flat');
@@ -328,7 +327,6 @@ function grab(obj, o = {}) { obj.userData.grab = o; grabbables.push(obj); return
 const BOARD = { w: 3.4, h: 2.0, d: 0.13, y: 1.0 }; // y: the bottom edge's height above the sand
 const board = new THREE.Group(); scene.add(board);
 const boardCenter = V(-0.9, 0, -1.3);
-const PHOTO_BOARD = { x: -5.0, z: -0.5, turn: 0.5, w: 2.9, h: 1.95, y: 0.75 }; // a cork board of her photos, to the left, turned toward the path
 board.position.copy(boardCenter);
 function paintBoard() {
   return paint(1024, Math.round(1024 * BOARD.h / BOARD.w), (g, W, H) => {
@@ -821,52 +819,6 @@ function stopSpace() {
 let video = null;
 if (MUSIC.video) { video = Object.assign(document.createElement('video'), { src: MUSIC.video, muted: true, loop: true, playsInline: true, crossOrigin: 'anonymous' }); }
 
-/* ---------- her photo board: polaroids pinned to cork, next to the About me board; tap one to see it big ---------- */
-const PHOTOS = [1, 2, 3, 4, 5].map(n => `media/photos/me-${n}.jpg`);
-const photoAspect = [733 / 1000, 588 / 1000, 0.75, 0.75, 0.75];
-{
-  const B = PHOTO_BOARD, g = new THREE.Group(); g.position.set(B.x, 0, B.z); g.rotation.y = B.turn; scene.add(g);
-  const wood = std('#73461f', { roughness: 0.85 });
-  const cork = paint(512, 344, (c, w, h) => { c.fillStyle = '#c89a62'; c.fillRect(0, 0, w, h); let s = 9; const R = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    for (let k = 0; k < 2600; k++) { c.fillStyle = R() < 0.5 ? 'rgba(120,80,40,.35)' : 'rgba(240,200,150,.35)'; c.fillRect(R() * w, R() * h, 2 + R() * 3, 2 + R() * 3); } });
-  const panel = new THREE.Mesh(new THREE.BoxGeometry(B.w, B.h, 0.08), [wood, wood, wood, wood, std('#ffffff', { map: cork, roughness: 0.95 }), wood]);
-  panel.position.y = B.y + B.h / 2; shade(panel); g.add(panel);
-  for (const [w, h, x, y] of [[B.w + 0.14, 0.08, 0, B.y + B.h], [B.w + 0.14, 0.08, 0, B.y], [0.08, B.h, -B.w / 2 - 0.03, B.y + B.h / 2], [0.08, B.h, B.w / 2 + 0.03, B.y + B.h / 2]]) box(w, h, 0.12, wood, x, y, 0.01, g);
-  for (const x of [-1.0, 1.0]) box(0.14, B.y + 0.6, 0.14, wood, x, (B.y + 0.6) / 2 - 0.3, -0.1, g);
-  // a paper tag with its title
-  const tag = pic(paint(420, 110, (c, w, h) => { c.fillStyle = '#fff8e6'; c.fillRect(0, 0, w, h); c.fillStyle = '#4a2a0c'; c.font = '700 58px Caveat, cursive'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('snapshots of me', w / 2, h / 2 + 4); }), 1.1, 0.29);
-  tag.position.set(0, B.y + B.h + 0.22, 0.09); tag.rotation.z = -0.03; g.add(tag);
-  for (const x of [-0.42, 0.42]) box(0.012, 0.2, 0.012, std('#4a2a0c'), x, B.y + B.h + 0.12, 0.08, g); // two strings holding it up
-  // the polaroids: three above, two below
-  const spots = [[-0.92, 0.47, 0.05], [0, 0.5, -0.04], [0.92, 0.46, 0.06], [-0.46, -0.45, -0.05], [0.46, -0.44, 0.04]];
-  const PINS = ['#ff5e7a', '#3b6dff', '#ffd23f', '#53c79a', '#8a46ff'];
-  PHOTOS.forEach((src, i) => {
-    const P = new THREE.Group(), [x, y, r] = spots[i], ph = 0.66, pw = ph * photoAspect[i];
-    P.position.set(x, B.y + B.h / 2 + y, 0.05); P.rotation.z = r; g.add(P);
-    box(pw + 0.08, ph + 0.16, 0.01, std('#fbf8f2', { roughness: 0.9 }), 0, -0.03, 0, P);
-    const img = pic(artTex(src), pw, ph); img.position.set(0, 0.0, 0.007); P.add(img);
-    sph(0.025, std(PINS[i], { roughness: 0.4 }), 0, ph / 2 + 0.01, 0.02, P, 10);
-    grab(P, { fixed: true, onClick: () => openPhoto(i) });
-  });
-}
-let pv = null;
-function openPhoto(i) {
-  if (!pv) {
-    const d = document.createElement('dialog'); d.id = 'photo-view'; d.setAttribute('aria-label', 'Photos of Samiksha');
-    d.innerHTML = `<button class="pv-close" type="button" aria-label="Close">✕</button><img alt=""><footer><button class="pv-prev" type="button" aria-label="Previous photo">←</button><span class="pv-count"></span><button class="pv-next" type="button" aria-label="Next photo">→</button></footer>`;
-    document.body.append(d);
-    pv = { d, i: 0, img: d.querySelector('img'), count: d.querySelector('.pv-count') };
-    const show = k => { pv.i = (k + PHOTOS.length) % PHOTOS.length; pv.img.src = PHOTOS[pv.i]; pv.img.alt = `Photo ${pv.i + 1} of ${PHOTOS.length} of Samiksha`; pv.count.textContent = `${pv.i + 1} / ${PHOTOS.length}`; };
-    pv.show = show;
-    d.querySelector('.pv-close').addEventListener('click', () => d.close());
-    d.querySelector('.pv-prev').addEventListener('click', () => show(pv.i - 1));
-    d.querySelector('.pv-next').addEventListener('click', () => show(pv.i + 1));
-    d.addEventListener('click', e => { if (e.target === d) d.close(); });
-    d.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); show(pv.i + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); show(pv.i - 1); } });
-  }
-  pv.show(i); pv.d.showModal(); pv.d.querySelector('.pv-next').focus();
-}
-
 /* ---------- the rooms ---------- */
 const ROOMS = {
   systems({ put, back, left }) {
@@ -1280,12 +1232,6 @@ function buildPoses() {
   const set = (k, pos, look, shipP, sc) => Object.assign(K[k], { pos, look, ship: shipP, sc });
   set('sky', pad.clone().add(V(3, 15, 18)), pad.clone().add(V(-1, 3, -10)), pad.clone().add(V(-3, 14, -4)), 0.44);
   set('board', c.clone().addScaledVector(dir, D).setY(ph ? 2.4 : 2.3), c.clone().add(V(ph ? 0 : 0.35, -0.3, 0)), pad.clone(), 0.34);
-  { // the photo board, square on; the saucer hovers just to its right
-    const B = PHOTO_BOARD, n = V(Math.sin(B.turn), 0, Math.cos(B.turn)), r = V(n.z, 0, -n.x), pc = V(B.x, B.y + B.h / 2, B.z);
-    let PD = 4.4; if (ph) { const hf = Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect); PD = Math.max(4.4, (B.w / 2 + 0.2) / Math.tan(hf)); }
-    set('photos', pc.clone().addScaledVector(n, PD).setY(ph ? 2.2 : 2.05), pc.clone().add(V(0, -0.15, 0)).addScaledVector(r, ph ? 0 : 0.35),
-      pc.clone().addScaledVector(r, ph ? 0.9 : 2.2).addScaledVector(n, 0.9).setY(ph ? 3.2 : 2.3), 0.3);
-  }
   // each stage: a little above the sand, looking ahead at a slant; the saucer drops into the stage, among its things
   STAGES.forEach((s, i) => {
     const u = STAGE_U[i], f = frameAt(u), k = K['stage' + i];
@@ -1509,7 +1455,6 @@ function setBubble(id) {
   bubbleActs.textContent = '';
   if (!id) { bubbleEl.classList.remove('show'); return; }
   if (id === 'tip') bubbleP.textContent = 'psst: you can grab things here and move them around. try it!';
-  else if (id === 'photos') bubbleP.textContent = 'and here are a few snapshots of her! tap a photo to see it bigger.';
   else if (id === 'museum') bubbleP.textContent = `welcome to the museum of things she loves! ${INTERESTS.length} little rooms. tap any room to step straight in, or keep scrolling to visit them all.`;
   else {
     const r = INTERESTS[+id.slice(4)]; bubbleP.textContent = r.say;
@@ -1587,7 +1532,7 @@ function tick() {
   hintEl?.classList.toggle('show', near(K.board));
   showCard(STAGES.findIndex((s, i) => near(K['stage' + i])));
   const room = INTERESTS.findIndex((r, i) => near(K['room' + i]));
-  setBubble(room >= 0 ? 'room' + room : near(K.museum) ? 'museum' : near(K.photos) ? 'photos' : near(K.stage0) ? 'tip' : '');
+  setBubble(room >= 0 ? 'room' + room : near(K.museum) ? 'museum' : near(K.stage0) ? 'tip' : '');
   placeBubble();
   if (space && INTERESTS[room]?.key !== 'cosmos') { stopSpace(); bubbleFor = ''; }
   const music = INTERESTS[room]?.key === 'music';
