@@ -322,6 +322,10 @@ body.away #intro, body.away #brat, body.away #bubble, body.away #bar, body.away 
 .about-end { position: absolute; z-index: 3; left: 50%; top: 14vh; transform: translate(-50%, 12px); text-align: center; opacity: 0; pointer-events: none;
   transition: opacity .4s steps(4), transform .4s steps(4); width: max-content; max-width: calc(100vw - 40px); }
 .about-end.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+/* the final screen: a 50% dark veil over the scene behind the cat */
+#about-dim { position: absolute; inset: 0; z-index: 2; background: rgba(0, 0, 0, .5); opacity: 0; pointer-events: none; transition: opacity .4s; }
+.about-end.show + #about-dim { opacity: 1; }
+#about.flat #about-dim { display: none; }
 .about-end p { margin: 0 0 16px; font: 400 clamp(12px, 1.6vw, 16px)/1.5 "Press Start 2P", ui-monospace, monospace; color: #fff; text-shadow: 4px 4px 0 #3b2a8a; }
 .about-end img { display: block; width: clamp(150px, 20vw, 230px); height: auto; margin: 0 auto 18px; border: 4px solid #8a46ff; box-shadow: 6px 6px 0 #0c0a24; }
 .about-end div { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
@@ -689,6 +693,7 @@ body.away #intro, body.away #brat, body.away #bubble, body.away #bar, body.away 
             <ellipse cx="32" cy="38" rx="20" ry="21" fill="#eef1fa"/><path d="M12 36 A20 20 0 0 1 52 36" fill="none" stroke="#3d4380" stroke-width="4.5"/>
             <rect x="6" y="30" width="8" height="14" rx="2" fill="#d158ff"/><rect x="50" y="30" width="8" height="14" rx="2" fill="#d158ff"/>
             <g class="riff-eyes"><rect x="24.5" y="34" width="5" height="10" fill="#14162e"/><rect x="34.5" y="34" width="5" height="10" fill="#14162e"/></g></svg></span></span><button id="about-top" type="button">Back to top ↑</button></div></div>
+      <div id="about-dim" aria-hidden="true"></div>
     </div>
   </div>
 </section>
