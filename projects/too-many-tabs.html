@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Too Many Tabs · Samiksha Anasane</title>
+<meta name="description" content="A self-initiated experiment in organising everyday tasks: sticky notes that age when you ignore them.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Caveat:wght@600&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="lab.css?v=20261220a">
+<style>
+  body { background: #0b1712; }
+  .ages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 30px; }
+  .ages div { padding: 16px 18px; color: #2a2414; transform: rotate(var(--r, -1deg)); box-shadow: 0 10px 22px rgba(0, 0, 0, .35); }
+  .ages b { display: block; color: inherit; font: 600 26px/1.1 Caveat, cursive; }
+  .ages span { font-size: 14.5px; }
+  @media (max-width: 640px) { .ages { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body style="--ac:#3f8f68; --ac2:#f7d774">
+<a class="skip" href="#main">Skip to the project</a>
+<header class="topbar">
+<a class="brand" href="../pixel-bloom.html">Samiksha Anasane</a>
+<nav id="topnav" aria-label="Main">
+  <a href="../pixel-bloom.html">Home</a>
+  <a href="../pixel-bloom.html#work" aria-current="page">Work</a>
+  <a href="../pixel-bloom.html#about">About</a>
+  <a href="../resume.pdf" target="_blank" rel="noopener">Resume</a>
+</nav>
+</header>
+<main id="main">
+  <header class="hero">
+    <div class="wrap">
+      <a class="back" href="../pixel-bloom.html#other">← All work</a>
+      <p class="tag">Other project · <b>Experiment</b></p>
+      <h1>Too Many Tabs.</h1>
+      <p class="lede">A self-initiated experiment in organising everyday tasks. Every task is a sticky note on an endless wall, and notes slowly fade, curl and gather dust when they're ignored. Finished ones peel off into a jar.</p>
+    </div>
+  </header>
+  <section class="live" aria-label="Too Many Tabs · live">
+    <div class="wrap">
+      <div class="window short px reveal">
+        <div class="window-bar"><i aria-hidden="true"></i><span>Too Many Tabs · live</span><a href="play/tabs/index.html" target="_blank" rel="noopener">Open full screen ↗</a></div>
+        <iframe src="play/tabs/index.html" title="Too Many Tabs, live" loading="lazy"></iframe>
+      </div>
+      <p class="live-note">Tap the wall to write a note. Notes are saved only in your browser.</p>
+      <div class="ages">
+        <div style="background:#f4a7bb; --r:-1.5deg"><b>Urgent</b><span>ages after a week</span></div>
+        <div style="background:#f3d777; --r:1deg"><b>Later</b><span>ages after two weeks</span></div>
+        <div style="background:#c7b8f5; --r:-.5deg"><b>Long run</b><span>never ages</span></div>
+      </div>
+    </div>
+  </section>
+  <div class="wrap">
+    <nav class="next" aria-label="Other projects">
+      <p class="tag">Other projects</p>
+      <div class="next-list">
+        <a href="notebook.html"><small>Notes app</small><strong>Semester 1 notebook</strong></a>
+        <a href="remixed.html"><small>Interactive site</small><strong>A Semester, Remixed</strong></a>
+        <a href="blue-fire.html"><small>TouchDesigner</small><strong>Blue Fire</strong></a>
+        <a href="designing-with-ai.html"><small>Process</small><strong>How I work with AI</strong></a>
+      </div>
+    </nav>
+    <footer class="foot">© 2026 Samiksha Anasane · <a href="../pixel-bloom.html#other">Back to all work</a></footer>
+  </div>
+</main>
+<script src="lab.js?v=20261220a"></script>
+</body>
+</html>

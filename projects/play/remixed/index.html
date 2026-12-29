@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SEM 01 · Learnings from Semester 01 · Samiksha Anasane</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#c2410c;--ink:#fff7ed;--soft:#fde3cf;--mut:#fbc6a0;--faint:#f6a676;--line:#d4612c;--acc:#ffe14d;--c:#f2b84b}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(50vw 45vh at 22% 45%,color-mix(in srgb,var(--c) 11%,transparent),transparent 70%);transition:background 1s}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+.disp{font-family:'DM Sans',sans-serif}
+.mono{font-family:'DM Sans',sans-serif}
+.hand{font-family:'DM Sans',sans-serif;font-weight:700}
+.wrap{position:relative;z-index:1;max-width:1320px;margin:0 auto;padding:0 32px;transition:opacity 1.2s ease,transform 1.2s cubic-bezier(.2,.8,.2,1)}
+/* header: quiet */
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 0 10px}
+.mark{font:800 18px 'DM Sans',sans-serif;letter-spacing:-.02em;color:var(--soft)}
+nav a{color:var(--mut);text-decoration:none;font:400 11px 'DM Sans',sans-serif;letter-spacing:.16em;text-transform:uppercase;margin-left:24px}
+nav a:hover{color:var(--ink)}
+.stage{display:grid;grid-template-columns:500px minmax(0,1fr);gap:56px;align-items:start;padding:18px 0 90px}
+/* LEVEL 1: page heading */
+.kick{font:400 11px 'DM Sans',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+h1{font:800 clamp(42px,5vw,70px)/.95 'DM Sans',sans-serif;letter-spacing:-.045em;margin:0 0 34px}
+h1 span{color:var(--mut);font-weight:400}
+/* record */
+.player{position:relative;height:330px}
+.sleeve{position:absolute;left:0;top:0;width:310px;height:310px;background:var(--acc) radial-gradient(rgba(0,0,0,.15) 1.5px,transparent 1.9px) 0 0/14px 14px;color:#111;box-shadow:14px 18px 40px rgba(0,0,0,.55);z-index:2;padding:20px;overflow:hidden}
+.sleeve .t{font:800 88px/.82 'DM Sans',sans-serif;letter-spacing:-.06em}
+.sleeve .s{position:absolute;left:20px;bottom:18px;font-size:28px;line-height:.95}
+.sleeve .by{position:absolute;right:16px;top:74px;font:400 9px 'DM Sans',sans-serif;letter-spacing:.2em;text-transform:uppercase;writing-mode:vertical-rl}
+.sleeve .tape{position:absolute;left:-24px;top:14px;width:96px;height:24px;background:rgba(255,255,255,.5);rotate:-38deg}
+.chai{position:absolute;right:14px;bottom:10px;width:112px;rotate:8deg;filter:drop-shadow(3px 5px 0 rgba(0,0,0,.12))}
+.steam path{animation:steam 3s ease-in-out infinite;opacity:.0}
+.steam path:nth-child(2){animation-delay:1s}.steam path:nth-child(3){animation-delay:2s}
+@keyframes steam{0%{opacity:0;transform:translateY(8px)}40%{opacity:.8}100%{opacity:0;transform:translateY(-10px)}}
+.vinyl{position:absolute;left:150px;top:10px;width:290px;height:290px;border-radius:50%;z-index:1;transition:left .8s cubic-bezier(.3,1.2,.4,1);
+background:radial-gradient(circle,transparent 31%,#0b0b0b 31.5% 33%,transparent 33.5%),repeating-radial-gradient(circle,#151515 0 1.4px,#0c0c0c 1.6px 3px);box-shadow:0 14px 40px rgba(0,0,0,.6)}
+.vinyl::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,transparent 0 8%,rgba(255,255,255,.09) 12%,transparent 18% 55%,rgba(255,255,255,.07) 60%,transparent 66%)}
+.vinyl.in{left:200px}
+.disc{position:absolute;inset:0;border-radius:50%;animation:spin 1.8s linear infinite;animation-play-state:paused}
+.playing .disc{animation-play-state:running}
+@keyframes spin{to{transform:rotate(360deg)}}
+.label{position:absolute;left:50%;top:50%;width:100px;height:100px;margin:-50px 0 0 -50px;border-radius:50%;background:var(--c) center/cover;box-shadow:inset 0 0 0 4px rgba(0,0,0,.15)}
+.label::after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:var(--bg);left:50%;top:50%;margin:-4.5px}
+.arm{position:absolute;left:452px;top:-4px;width:38px;height:232px;z-index:3;transform-origin:19px 19px;rotate:-30deg;transition:rotate .9s cubic-bezier(.4,1.3,.5,1)}
+.playing .arm{rotate:-6deg}
+.ctrls{display:flex;align-items:center;gap:14px;margin:6px 0 0}
+.knob{width:60px;height:60px;border-radius:50%;background:var(--acc);color:#111;display:grid;place-items:center;box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 -3px 0 rgba(0,0,0,.18);transition:transform .15s}
+.knob:hover{transform:scale(1.06)}
+.knob svg{width:22px;height:22px}
+.sm{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--mut);transition:color .2s}
+.sm:hover{color:var(--ink)}
+.time{font:400 12px 'DM Sans',sans-serif;color:var(--mut);margin-left:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* LEVEL 3: tracklist, quiet until active */
+.tl{margin-top:40px}
+.tl h3{font:400 11px 'DM Sans',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);margin:0 0 4px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.tr{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:2px 12px;width:100%;text-align:left;padding:13px 10px 13px 0;border-bottom:1px solid var(--line);position:relative;transition:background .2s}
+.tr:hover{background:rgba(255,255,255,.025)}
+.tr .no{font:400 12px 'DM Sans',sans-serif;color:var(--faint);padding-top:4px}
+.tr .ti{font:600 19px/1.25 'DM Sans',sans-serif;letter-spacing:-.015em;color:var(--soft);display:flex;align-items:center;gap:10px;min-width:0}
+.tr .du{font:400 12px 'DM Sans',sans-serif;color:var(--faint);padding-top:4px}
+.tr .cr{grid-column:2/4;font-size:13px;color:var(--mut)}
+.tr .demo{font:400 9px 'DM Sans',sans-serif;letter-spacing:.14em;color:var(--mut);border:1px solid var(--faint);padding:1px 5px;border-radius:3px}
+.tr:hover .ti{color:var(--ink)}
+.tr.on .ti{color:#fff}
+.tr.on .no{color:var(--acc)}
+.tr.on::before{content:"";position:absolute;left:-14px;top:14px;bottom:14px;width:3px;border-radius:2px;background:var(--acc)}
+.tr .pg{position:absolute;left:0;bottom:-1px;height:1px;background:var(--acc);width:0}
+.eq{display:inline-flex;gap:2px;align-items:flex-end;height:12px}
+.eq i{width:2px;background:var(--acc);animation:eq .9s infinite ease-in-out}
+.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.4s}
+@keyframes eq{0%,100%{height:3px}50%{height:12px}}
+/* LEVEL 2: lyric sheet, vertical */
+.sheet{position:sticky;top:20px;height:calc(100vh - 40px);min-height:620px;background:#1a1713 radial-gradient(rgba(255,255,255,.055) 1.3px,transparent 1.7px) 0 0/24px 24px;border:1px solid #2b2620;border-radius:18px;box-shadow:0 30px 70px rgba(0,0,0,.55);padding:30px 30px 24px;display:flex;flex-direction:column}
+.sh-head h2{font:800 clamp(30px,2.6vw,38px)/1 'DM Sans',sans-serif;letter-spacing:-.04em;margin:0 0 8px;color:#fff}
+.sh-head .cr{font-size:13px;color:var(--mut)}
+.sh-head .cr b{color:var(--soft);font-weight:600}
+.lyrics{flex:1;overflow:auto;margin:16px -8px 0;padding:10px 8px 40px;mask-image:linear-gradient(transparent,#000 6%,#000 88%,transparent);scrollbar-width:none}
+.lyrics::-webkit-scrollbar{display:none}
+.lyrics .sec{display:block;font:400 10px 'DM Sans',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);margin:22px 0 8px}
+.ln{display:block;text-align:left;font:600 clamp(21px,1.8vw,25px)/1.3 'DM Sans',sans-serif;letter-spacing:-.02em;color:#4b453c;margin:0 0 6px;transition:color .3s}
+.ln:hover{color:var(--soft)}
+.ln.past{color:#8c8476}
+.ln.cur{color:#111}
+.ln span{padding:1px 6px;border-radius:4px;background:linear-gradient(var(--acc),var(--acc)) no-repeat 0 50%/0 100%;transition:background-size .8s ease;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.ln.cur span{background-size:100% 100%}
+.ln:not(.cur) span{transition:none}
+.note{font-size:24px;color:#ff8a73;margin:4px 0 10px 28px;rotate:-2deg;line-height:1.1}
+.note::before{content:"↳ "}
+.sh-foot{border-top:1px solid #2e2923;padding-top:16px}
+.pics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.pics button{aspect-ratio:1;border-radius:8px;background:#222 center/cover;opacity:.85;transition:opacity .2s,transform .2s;position:relative}
+.pics button:hover{opacity:1;transform:translateY(-2px)}
+.pics button:first-child::after{content:"cover";position:absolute;left:5px;bottom:5px;font:400 8px 'DM Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase;background:rgba(0,0,0,.65);color:#fff;padding:2px 5px;border-radius:3px}
+.pics.empty{display:block;font:400 11px 'DM Sans',sans-serif;color:var(--faint);border:1px dashed #2e2923;border-radius:8px;padding:14px;text-align:center}
+.sh-foot p{margin:0 0 14px;font-size:14px;line-height:1.55;color:var(--mut)}
+.plink{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--soft);color:var(--ink);text-decoration:none;font:600 13px 'DM Sans',sans-serif;padding:9px 16px;border-radius:999px;transition:background .2s,color .2s,border-color .2s}
+.plink:hover{background:var(--acc);border-color:var(--acc);color:#111}
+.plink.off{border-color:#2e2923;color:var(--faint);pointer-events:none}
+/* lightbox */
+#lb{position:fixed;inset:0;z-index:60;background:rgba(8,7,6,.92);display:none;place-items:center;padding:40px}
+#lb.on{display:grid}
+#lb img{max-width:min(1100px,92vw);max-height:84vh;border-radius:8px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#lb .x{position:absolute;top:20px;right:26px;font:400 12px 'DM Sans',sans-serif;letter-spacing:.16em;color:var(--soft)}
+#lb .ar{position:absolute;top:50%;font-size:30px;color:var(--soft);padding:20px}
+#lb .ar.l{left:10px}#lb .ar.r{right:10px}
+/* liner notes: quiet closer */
+.liner{border-top:1px solid var(--line);padding:56px 0 70px}
+.liner h2{font:800 34px 'DM Sans',sans-serif;letter-spacing:-.03em;margin:0 0 26px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:36px}
+.cols h4{font:400 11px 'DM Sans',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);margin:0 0 10px}
+.cols p{margin:0;color:var(--soft);font-size:15px}
+footer{color:var(--faint);font:400 11px 'DM Sans',sans-serif;letter-spacing:.12em;text-align:center;padding-bottom:40px}
+/* intro */
+body.pre{overflow:hidden}
+body.pre .wrap{opacity:0;transform:translateY(30px)}
+#intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--bg);transition:background 1.4s ease,opacity .8s ease 1s}
+#intro.leave{background:transparent;opacity:0;pointer-events:none}
+.iv{position:relative;width:min(62vmin,520px);aspect-ratio:1;animation:iin 1s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes iin{from{opacity:0;transform:scale(.55) rotate(-40deg)}}
+.idisc{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,transparent 31%,#0b0b0b 31.5% 33%,transparent 33.5%),repeating-radial-gradient(circle,#161616 0 1.5px,#0b0b0b 1.7px 3.2px);box-shadow:0 30px 80px rgba(0,0,0,.7);animation:spin 1.6s linear infinite}
+.iv::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:conic-gradient(from 20deg,transparent 0 8%,rgba(255,255,255,.1) 12%,transparent 18% 55%,rgba(255,255,255,.08) 60%,transparent 66%)}
+.ilabel{position:absolute;left:50%;top:50%;width:36%;height:36%;transform:translate(-50%,-50%);border-radius:50%;background:var(--acc) radial-gradient(rgba(0,0,0,.15) 1.4px,transparent 1.8px) 0 0/12px 12px;color:#111;display:grid;place-items:center;text-align:center;align-content:center}
+.ilabel b{font:800 clamp(30px,6vmin,52px)/.85 'DM Sans',sans-serif;letter-spacing:-.05em}
+.ilabel small{font:400 9px 'DM Sans',sans-serif;letter-spacing:.18em;text-transform:uppercase;margin-top:8px}
+.ilabel::after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:var(--bg);left:50%;top:50%;margin:-5px}
+.iarm{position:absolute;right:-6%;top:-4%;width:13%;height:70%;transform-origin:50% 8%;rotate:-32deg;animation:arm .9s cubic-bezier(.4,1.4,.5,1) .9s forwards}
+@keyframes arm{to{rotate:-6deg}}
+.iarm svg{width:100%;height:100%;overflow:visible}
+.icap{position:absolute;left:0;right:0;bottom:7vh;text-align:center;font:400 12px 'DM Sans',sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--mut);animation:cap 1s ease 1.4s both}
+.icap b{color:var(--acc);font-weight:700}
+@keyframes cap{from{opacity:0;transform:translateY(10px)}}
+.skip{position:absolute;right:24px;bottom:24px;font:400 11px 'DM Sans',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
+#intro.leave .iv{animation:roll 1.9s cubic-bezier(.55,0,.35,1) forwards}
+#intro.leave .iarm,#intro.leave .icap,#intro.leave .skip{opacity:0;transition:opacity .3s}
+@keyframes roll{to{transform:translateX(-110vw) rotate(-900deg) scale(.6);opacity:.2}}
+@media(prefers-reduced-motion:reduce){#intro{display:none}body.pre .wrap{opacity:1;transform:none}body.pre{overflow:auto}}
+@media(max-width:980px){.stage{grid-template-columns:1fr;gap:40px}.sheet{position:relative;top:0;height:82vh;min-height:0}}
+@media(max-width:560px){.wrap{padding:0 18px}nav{display:none}.player{height:270px}.sleeve{width:240px;height:240px}.sleeve .t{font-size:68px}.chai{width:84px}.vinyl{width:220px;height:220px;left:90px}.vinyl.in{left:120px}.arm{display:none}.label{width:76px;height:76px;margin:-38px 0 0 -38px}.sheet{padding:24px 20px 20px}.tr.on::before{left:-8px}}
+
+/* documented sheet */
+.doc{flex:1;overflow:auto;margin:14px -10px 0;padding:6px 10px 30px;scrollbar-width:thin;scrollbar-color:#3a342c transparent}
+.doc section{margin-top:22px}
+.doc h4{display:inline-block;font-size:28px;line-height:1.05;margin:0 0 10px;padding:0 4px;color:var(--ink);background:linear-gradient(transparent 62%,#5c5852 62%)}
+.pts{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.pts li{position:relative;padding-left:22px;font-size:15px;line-height:1.55;color:var(--soft)}
+.pts li::before{content:"";position:absolute;left:4px;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--c)}
+.pts b,.about b{color:var(--ink);font-weight:700}
+.about{margin:0;font-size:15px;line-height:1.6;color:var(--soft)}
+.doc .pics{margin:2px 0 14px}
+.soon{margin:0;font:400 11px 'DM Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.doc .plink{margin-top:26px}
+.tr{grid-template-columns:34px minmax(0,1fr)}
+.tr .cr{grid-column:2/3}
+
+/* v6 */
+.doc h4{font-family:'DM Sans',sans-serif;font-weight:700;font-size:20px;letter-spacing:-.01em;padding:0 4px}
+.doc section{margin-top:28px}
+.hero-pic{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;background:#222 center/cover;position:relative;overflow:hidden;margin:4px 0 16px;transition:transform .3s}
+.hero-pic:hover{transform:scale(1.01)}
+.hero-pic span{position:absolute;left:12px;bottom:12px;background:rgba(10,9,8,.72);backdrop-filter:blur(6px);color:var(--ink);font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px}
+.hero-pic span:empty{display:none}
+.more{margin-top:20px}
+.more h5{margin:0 0 10px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);font-weight:500}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{text-align:left}
+.tile i{display:block;aspect-ratio:4/3;border-radius:8px;background:#222 center top/cover;opacity:.85;transition:opacity .2s,transform .2s}
+.tile:hover i{opacity:1;transform:translateY(-2px)}
+.tile span{display:block;font-size:12px;color:var(--mut);margin-top:6px;line-height:1.3}
+.conn h4{margin-bottom:12px}
+.cx{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;padding:14px 16px;border:1px solid #2e2923;border-radius:12px;margin-bottom:10px;transition:border-color .2s,background .2s}
+.cx:hover{border-color:var(--k);background:color-mix(in srgb,var(--k) 6%,transparent)}
+.cx .cn{width:34px;height:34px;border-radius:50%;background:var(--k);color:#111;display:grid;place-items:center;font-size:12px;font-weight:700}
+.cx b{display:block;font-size:15px;color:var(--ink)}
+.cx small{display:block;font-size:12px;color:var(--mut)}
+.cx em{display:block;font-style:normal;font-size:14px;color:var(--soft);margin-top:4px;line-height:1.45}
+.cx .ar{color:var(--mut)}
+.nexttr{display:flex;align-items:center;gap:12px;width:100%;margin-top:28px;padding:16px 0 4px;border-top:1px solid #2e2923;text-align:left}
+.nexttr small{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.nexttr b{flex:1;font-size:15px;color:var(--soft)}
+.nexttr:hover b{color:var(--ink)}
+.sheet{padding:34px 40px 26px}
+.sh-head h2{font-size:clamp(30px,2.8vw,42px)}
+.pts li,.about{font-size:16px}
+.sleeve .s{font-weight:700;font-size:24px;letter-spacing:-.02em;line-height:1}
+@media(max-width:1180px){.cups{left:220px}.stage{grid-template-columns:440px minmax(0,1fr);gap:40px}.sleeve{width:270px;height:270px}.vinyl{width:250px;height:250px;left:130px}.vinyl.in{left:170px}.arm{left:390px;height:200px}.player{height:290px}.sleeve .t{font-size:76px}}
+@media(max-width:980px){.stage{grid-template-columns:1fr}}
+@media(max-width:560px){.tiles{grid-template-columns:repeat(2,1fr)}.sheet{padding:24px 20px}}
+.cups{position:absolute;left:258px;top:-24px;width:78px;height:78px;z-index:4;border-radius:50%;background:#111;color:var(--acc);display:grid;place-items:center;align-content:center;text-align:center;font:800 20px/1 'DM Sans',sans-serif;letter-spacing:-.03em;rotate:-12deg;box-shadow:2px 3px 0 rgba(0,0,0,.15);z-index:2}
+.cups small{display:block;font:600 8px/1.15 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#f1ebdd;margin-top:3px;max-width:52px}
+@media(max-width:560px){.cups{left:192px;top:-18px;width:60px;height:60px;font-size:16px}.cups small{font-size:7px}}
+.tr:hover{background:rgba(255,255,255,.06)}
+.tr.on{background:rgba(0,0,0,.12)}
+body::after{background:radial-gradient(50vw 45vh at 22% 45%,rgba(255,200,120,.18),transparent 70%)}
+.tr{padding-left:16px}
+.tr.on::before{left:0}
+</style>
+</head>
+<body class="pre">
+<div id="intro" aria-hidden="true"><div class="iv"><div class="idisc"><div class="ilabel"><b>SEM<br>01</b><small>Samiksha Anasane</small></div></div>
+<div class="iarm"><svg viewBox="0 0 40 250" preserveAspectRatio="none"><circle cx="20" cy="20" r="16" fill="#2a2620" stroke="#5b5348" stroke-width="2"/><circle cx="20" cy="20" r="6" fill="#8f877a"/><path d="M20 20 L24 200 L12 232" stroke="#cfc6b6" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="2" y="226" width="20" height="16" rx="3" fill="#cfc6b6" transform="rotate(-20 12 234)"/></svg></div></div>
+<p class="icap">now spinning · <b>SEM 01</b></p><button class="skip" id="skip">click to play →</button></div>
+
+<div class="wrap">
+<header><div class="mark">Samiksha Anasane</div><nav><a href="#top">The record</a><a href="#liner">Liner notes</a></nav></header>
+
+<section class="stage" id="top">
+<div class="deck">
+<h1>Learnings from<br>Semester 01</h1>
+
+<div class="player" id="player">
+<div class="sleeve"><div class="t">SEM<br>01</div><span class="tape"></span><span class="s hand">learnings,<br>on repeat</span><span class="by">Samiksha Anasane</span>
+<svg class="chai" viewBox="0 0 120 150" aria-label="A glass of cutting chai">
+ <g class="steam" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"><path d="M44 30c-8-8 8-14 0-24"/><path d="M62 32c-8-8 8-14 0-24"/><path d="M80 30c-8-8 8-14 0-24"/></g>
+ <path d="M22 44h76l-9 96H31z" fill="#fff" fill-opacity=".55" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M26 62h68l-6.6 74H32.6z" fill="#b8742f"/>
+ <path d="M26 62h68l-1 10H27z" fill="#e8c08a"/>
+ <g stroke="#111" stroke-opacity=".28" stroke-width="2"><path d="M38 46l4 92M52 46l2 92M68 46l-2 92M82 46l-4 92"/></g>
+ <path d="M22 44h76" stroke="#111" stroke-width="4" stroke-linecap="round"/>
+ <path d="M96 92c14-4 18 18 0 20" fill="none" stroke="#111" stroke-width="0"/>
+</svg>
+</div>
+<span class="cups">300+<small>cups of chai</small></span><div class="vinyl" id="vinyl"><div class="disc"><div class="label" id="label"></div></div></div>
+<div class="arm"><svg width="38" height="232" viewBox="0 0 40 250" preserveAspectRatio="none"><circle cx="20" cy="20" r="16" fill="#2a2620" stroke="#5b5348" stroke-width="2"/><circle cx="20" cy="20" r="6" fill="#8f877a"/><path d="M20 20 L24 200 L12 232" stroke="#cfc6b6" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="2" y="226" width="20" height="16" rx="3" fill="#cfc6b6" transform="rotate(-20 12 234)"/></svg></div>
+</div>
+
+<div class="ctrls">
+<button class="sm" id="prev" aria-label="Previous track">⏮</button>
+<button class="knob" id="pp" aria-label="Play or pause"></button>
+<button class="sm" id="next" aria-label="Next track">⏭</button>
+<span class="time" id="nowNo">00 / 08</span>
+</div>
+
+<div class="tl"><h3>Tracklist · intro, 7 songs, outro</h3><div id="list"></div></div>
+</div>
+
+<article class="sheet" id="sheet" aria-live="polite"></article>
+</section>
+
+<section class="liner" id="liner">
+<h2>Liner notes</h2>
+<div class="cols">
+<div><h4>About the record</h4><p>A semester of observing, making, failing and reframing, pressed onto one record. Written mostly on an iPad, sometimes at 2 AM.</p></div>
+<div><h4>Produced by</h4><p>Praveen Nahar, Manasi Kanetkar, Subir Das, Gourab Kar, Sahil Thappa, Sameer Sahastrabuddhe and Malay Dhamelia.</p></div>
+<div><h4>Thank you</h4><p>My classmates and teammates, and the 300+ cups of chai that kept this record spinning.</p></div>
+</div>
+</section>
+<footer>SEM 01 · © 2026 Samiksha Anasane</footer>
+</div>
+
+<div id="lb" role="dialog" aria-label="Photo"><button class="x" id="lbx">close ✕</button><button class="ar l" id="lbp">‹</button><img id="lbi" alt=""><button class="ar r" id="lbn">›</button></div>
+
+<script>
+/* ===== EDIT YOUR RECORD HERE =====
+   pics: first one is the song's cover (also shown on the vinyl label)
+   learn: course learnings · about: the assignment · take: assignment learnings
+   link: where "Look at the project" goes ("" = coming soon) */
+const TRACKS=[
+{title:"Before the First Note",course:"Intro · where I start",artist:"Samiksha Anasane",c:"#ffe14d",link:"",pics:[],intro:true,
+labels:["Where I started","","The one big learning"],
+learn:["I came into M.Des after working as a <b>UI/UX designer</b>.","Semester 01 asked me to slow down: to <b>observe, question and make</b> before jumping to a solution.","Seven courses later, my idea of what design is, and who it is for, has changed."],
+about:"",
+take:["<b>Design is not just a problem solver.</b> This semester taught me that before solving anything, design has to understand people, question the problem, and sometimes go further: to shape the rituals and culture we live with."]},
+{title:"Repairing as a Culture",course:"Design process & methods",artist:"Praveen Nahar",c:"#f2b84b",link:"",
+pics:["img/t1/1.jpg","img/t1/2.jpg","img/t1/3.jpg","img/t1/4.jpg"],caps:["Research board, Repairing as a culture","What we observed","Observations → inferences → opportunities","History of Ravivari"],
+links:[[2,"Structured observation came back when I watched people adapt to products for the tea maker."],[1,"Reframing first, solving later: the same move as starting from Garrett’s strategy plane."]],
+learn:["I learned to <b>observe better</b>, and in a structured way.","Looking at a situation through <b>micro, meso and macro</b> lenses taught me to zoom in on the small details and zoom out to the bigger picture.","As our very first course, with everything and everyone new, it taught me to <b>sit with ambiguity</b>, getting to know people while working with them.","Most importantly, I learned to <b>reframe</b>: to question the first problem I see and ask where design can really step in."],
+about:"Over two long visits to Ravivari, Ahmedabad’s centuries-old Sunday market on the Sabarmati riverfront, we observed a place where firsthand, second-hand, refurbished, thrifted and even stolen goods change hands. We mapped what we saw into <b>observations → inferences → opportunities</b>, and one insight stood out: repairing isn’t just an act, it’s the culture of Ravivari.",
+take:["<b>I fell for it myself.</b> A seller openly admitted his goods were stolen, so I trusted him and bought one. At home, it turned out to be fake.","<b>My first framing was simple:</b> how can we stop buyers from falling into traps like this? I even saw it as a management problem.","<b>Then I reframed.</b> Instead of one fix, I asked where design could intervene: on the buyer’s side, the seller’s side, or in the market itself.","<b>Structure tames chaos.</b> Moving from observation to inference to opportunity turned a crowded, overwhelming market into clear design directions."]},
+{title:"Five Planes",course:"Elements of design",artist:"Manasi Kanetkar",c:"#ff8fb1",link:"files/gpay-case-study.pdf",
+pics:["img/t2/1.jpg","img/t2/2.jpg","img/t2/3.jpg","img/t2/4.jpg"],caps:["Google Pay case study","Skeleton plane","Bull, abstract 3D artifact","Tessellation"],
+links:[[0,"Strategy before surface is reframing with a framework: start from the real need."],[2,"Hierarchy and Gestalt shaped the tea maker’s digital screens."]],
+learn:["This course got my <b>basics right</b>, from a single point all the way to Garrett’s model.","A wire-and-paper bull taught me <b>abstraction</b>: say more with less.","Newspaper layouts showed me how <b>hierarchy</b> guides the eye.","<b>Gestalt laws</b> changed how I read every design around me.","<b>Testing with peers</b> made each idea sharper."],
+about:"A UX audit of Google Pay, an app I use every day, through Garrett’s five planes. <b>Strategy:</b> make digital payments simple enough to compete with cash, whether it’s a ₹10 purchase or an electricity bill. <b>Scope:</b> turning user needs into requirements like UPI transfers, Scan & Pay and fraud warnings. <b>Structure, skeleton and surface:</b> a payment-first architecture, screens that expose only the decisions a user needs to make, and Material 3 visuals that make Scan/Pay and amounts stand out.",
+take:["<b>Good UX starts long before the screen.</b> Every button traces back to a strategy.","<b>Simplicity hides complexity.</b> Show users only the decisions they need to make.","<b>Familiar feels safe.</b> Paying digitally should feel as easy as “Bhaiya, GPay kar do.”"]},
+{title:"Fewer Decisions, Faster Chai",course:"Ergonomics",artist:"Subir Das",c:"#8fc1ff",link:"files/tea-maker.pdf",
+pics:["img/t3/1.jpg","img/t3/2.jpg","img/t3/3.jpg","img/t3/4.jpg"],caps:["Office tea maker interface","Renders","Final analog controls","Digital UI in use"],
+links:[[0,"Personas came from watching real people first, like at Ravivari."],[1,"Scope and skeleton thinking turned into a clear step-by-step digital flow."],[3,"Cognitive load and mapping carry straight into Human factors."]],
+learn:["Ergonomics opened a whole new lane of thinking.","<b>Physical ergonomics</b> (postures, accessibility, a product’s full life cycle) was new to me.","<b>Cognitive ergonomics</b> showed how attention, memory and cognitive load shape every decision.","Watching people around campus made one thing clear: people keep adapting to products, when <b>design should adapt to people</b>."],
+about:"In a team of five, we designed the interface for an office tea maker in two versions: a fully <b>analog</b> panel with shape-coded buttons and a rotary dial, and a fully <b>digital</b> touchscreen flow. It serves rushed employees, health-conscious customisers and facility supervisors, with payment, cup detection and a maintenance mode. I worked mostly on the digital side and brought decision-making principles to the analog controls.",
+take:["<b>Fewer decisions, faster chai.</b> Presets and a clear step-by-step flow keep cognitive load low for busy users.","<b>Controls should look like what they do.</b> Natural mapping and shape coding make a panel readable at a glance.","<b>Design for everyone who touches it,</b> including the supervisor who refills and fixes it."]},
+{title:"Flip the Right Switch",course:"Human factors",artist:"Gourab Kar",c:"#7fe0c0",link:"files/switchboard-p2.pdf",
+pics:["img/t4/1.jpg","img/t4/2.jpg","img/t4/3.jpg","img/t4/4.jpg"],caps:["3D model of the redesigned switchboard","Mapping assumed connections","Ideation & sketches","P1: signage redesign"],
+learn:["I went deep into <b>cognitive science</b>: how the brain takes in information, pays attention and makes decisions.","The <b>information processing model</b> and the different types of <b>attention</b> showed me how little a person can really take in at a glance.","<b>Designing controls</b> with shape, colour and location coding, and clear affordances, so a control explains itself.","Simulating limited eyesight, movement and limbs at the start of the course changed how I see users. It made me far more thoughtful about <b>inclusivity</b> in everything I design.","Redesigning a vending machine and testing it with wheelchair users taught me that <b>accessibility has to be tested</b>, not assumed."],
+about:"Every room has that switchboard where you never know which switch runs which fan or light. As a group, we redesigned the switchboard at <b>Maker Bhavan</b> (AB 11), a large room full of fans and lights. We mapped how it actually works, asked everyone to mark which switch they <i>thought</i> controlled what, analysed the gaps, ideated and built a 3D model. I contributed to the ideation and the redesign of the layout, haptics and affordances: smaller buttons for lights, wider ones for fans, background separation, tactile differences and a green indicator when a switch is on.",
+take:["<b>Mapping beats labelling.</b> When the switches mirror the layout of the ceiling, nobody has to guess.","<b>Mental models come first.</b> People bring habits from past experience, so a new design has to work with them, not against them.","<b>Every sense is a channel.</b> Shape, colour, size and touch together make a control work for more people.","<b>Good innovation stays simple.</b> Solve the real problem without disrupting what people already know."]},
+{title:"Nano Flux (2035 Mix)",course:"Speculative design",artist:"Sahil Thappa",c:"#8fb4ff",link:"files/nanoflux-zine.pdf",fit:true,
+pics:["img/t5/1.jpg","img/t5/2.jpg","img/t5/3.jpg","img/t5/4.jpg"],caps:["Nano Flux zine: Mirror, Spray, Patch","Eight people, one skin routine","More use cases","My class notes"],
+learn:["<b>Kitbashing:</b> building believable prototypes for imaginary worlds out of everyday objects. What matters is the interaction and the idea, not a working product. Fake it till you make it.","<b>World building:</b> a future feels real through small glimpses of daily life, like how people eat, work and get ready, not through big explanations.","The <b>futures cone</b> gave me a way to think in possible, plausible, probable and preferable futures, starting from where we are today.","Speculative design is <b>social dreaming</b>: collective imagination used to question the present, not to predict the future.","My favourite permission from this course: <b>the worst that can happen is it won’t work.</b> So experiment boldly."],
+about:"Nano Flux is a speculative skincare system from <b>2035</b>, built as a group project in nanomedical engineering: skin that looks after itself. It has three products. The <b>Flux Mirror</b> reads hydration, sebum, UV shield and skin barrier at a glance. The <b>Flux Spray</b> is a nano-particle repair layer with laser UV protection. The <b>Flux Patch</b> is a clear patch that melts into the skin. We kitbashed them from everyday objects, and I told the story through my individual A3 zine with eight fictional people and their routines.",
+take:["<b>Fiction is a prototype.</b> A believable object made from everyday parts makes people react to the future as if it’s already here.","<b>Stories over specs.</b> Writing eight people, from a delivery rider to a trekking guide, showed a different design need in each life.","<b>One system, many moments.</b> The same routine had to work for a child’s scraped knee, a nurse’s long shift and a high-altitude trek."]},
+{title:"Branches",course:"Design tools",artist:"Sameer Sahastrabuddhe",c:"#c9a8ff",link:"files/mind-map.pdf",
+pics:["img/t6/1.jpg","img/t6/2.jpg","img/t6/3.jpg","img/t6/4.jpg","img/t6/5.jpg"],caps:["Final mind map: Swachh Seg","Hand-drawn mind map","Notes from the research paper","Research Park brochure","Brochure, inside spread"],
+learn:["Lots of <b>hands-on</b> with different design tools: resume building, mind mapping, mood boards and even stop motion.","Reading a mood and turning it into a <b>mood board</b> taught me to set the feel of something before designing it.","I learned to give things a visual touch so that <b>the design speaks for itself</b>.","<b>Tools change, skills stay.</b> Tools will get outdated, but the skills behind them never leave you, and that’s what I want to keep building."],
+about:"Mind mapping a research paper: <b>Swachh Seg</b>, low-cost sensor-assisted smart dustbins with visual gamification for apartment communities. I first broke the paper down in handwritten notes, from the problem of poor waste segregation in Indian homes to results like correctly segregated waste rising from 34% to 81%. Then I turned it into a hand-drawn mind map, and finally a visual one where colour, icons and grouping make the whole story readable at a glance.",
+take:["<b>Structure before style.</b> Splitting a dense paper into problem, research, features, testing, results and insights made it easy to grasp.","<b>Iterate the form.</b> Notes, then a sketch map, then a visual map: each round made the story clearer.","<b>Visual cues carry meaning.</b> Colour, icons and grouping let the map be read without me explaining it."]},
+{title:"Forget Me Here",course:"Technology & situations",artist:"Malay Dhamelia",c:"#9ad0ff",link:"",pics:[],
+learn:["Design isn’t only a problem solver. It can be a <b>ritual creator</b> and a <b>culture creator</b>.","<b>Not thinking in constraints:</b> with full creative freedom, I learned to start from “what if” instead of “what’s possible”.","With AI replacing more human tasks and technology feeling overwhelming, I learned to see technology not just as a tool but as a <b>mediator</b>, and to ask how it can make us <b>more humane</b>.","<b>Metaphors and philosophy</b> became design material, and with Malay’s guidance I learned a lot about presenting ideas well."],
+about:"Almost all technology today is built on one idea: <b>remembering</b>. Our devices record everything, like one giant recording machine. We flipped it: what if technology helped us forget, and what if technology itself could be forgotten? We imagined an alternate world built on forgetting. Our phone borrows a metaphor from the science of memory: the <b>synaptic cleft</b>, the gap between two neurons, where distance weakens a memory. In the same way, apps that aren’t relevant to where you are disappear from your phone. We built a prototype of the idea.",
+take:["<b>Flip the default.</b> Asking the opposite of how technology works today opened up ideas nobody was looking at.","<b>Science makes a strong metaphor.</b> Synaptic clefts gave the concept a logic people could feel, not just understand.","<b>Absence is a design material.</b> What disappears can shape behaviour as much as what appears."]},
+{title:"On Repeat",course:"Semester 01, summarised",artist:"Samiksha Anasane",c:"#ffe14d",link:"",pics:[],outro:true,
+labels:["What changed","The semester in short","What I’m carrying forward"],
+learn:["I learned to <b>observe before solving</b>, and to reframe the first problem I see.","I got my <b>basics</b> right: hierarchy, Gestalt, abstraction, and Garrett’s planes that connect strategy to surface.","I started designing for <b>bodies and minds</b>: postures, attention, mental models, mapping and accessibility.","I learned to <b>imagine futures</b> through kitbashing and world building, and to treat fiction as a prototype.","I began to see design as more than problem solving: a way to create <b>rituals and culture</b>, with technology as a mediator."],
+about:"Coming from UI/UX, Semester 01 took me beyond the screen: into a Sunday market, a room full of switches, an office pantry, a skincare routine in 2035 and a phone that forgets. Every course added a layer: <b>how to see, how to structure, who I’m designing for, what could exist, and why it should</b>. The common thread is people. Whether it was a seller at Ravivari, a nurse in 2035 or someone guessing which switch runs the fan, the work only got better when I started from their reality instead of my assumptions.",
+take:["<b>Observe first,</b> then frame the problem.","<b>Test with real people,</b> early and often.","<b>Design for everyone,</b> including people who aren’t like me.","<b>Skills over tools,</b> because tools keep changing.","<b>Question the default,</b> especially when it comes to technology."]}
+];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const PLAY='<svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg>',PAUSE='<svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+const nn=i=>String(i).padStart(2,"0");
+let cur=0,playing=false,lbI=0;
+const ul=a=>a.length?`<ul class="pts">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`:`<p class="soon">Coming soon</p>`;
+
+$("#list").innerHTML=TRACKS.map((t,i)=>`<button class="tr" data-i="${i}"><span class="no">${nn(i)}</span><span class="ti">${t.title}${t.demo?'<span class="demo">SOON</span>':""}${t.outro?'<span class="demo">OUTRO</span>':""}${t.intro?'<span class="demo">INTRO</span>':""}</span><span class="cr">${t.course} · ${t.artist}</span></button>`).join("");
+$("#list").onclick=e=>{const b=e.target.closest(".tr");if(!b)return;load(+b.dataset.i);if(innerWidth<980)$("#sheet").scrollIntoView({behavior:"smooth"})};
+
+function load(i){cur=(i+TRACKS.length)%TRACKS.length;const t=TRACKS[cur];
+ document.documentElement.style.setProperty("--c",t.c);
+ $("#label").style.backgroundImage=t.pics[0]?`url(${t.pics[0]})`:"none";
+ const v=$("#vinyl");v.classList.remove("in");void v.offsetWidth;setTimeout(()=>v.classList.add("in"),30);
+ $("#nowNo").textContent=nn(cur)+" / "+nn(TRACKS.length-1);
+ $("#sheet").innerHTML=`<div class="sh-head"><h2>${t.title}</h2><div class="cr">${t.course} · produced by <b>${t.artist}</b></div></div>
+ <div class="doc" id="doc">
+ <section><h4 class="hand">${(t.labels||[])[0]||"Learnings"}</h4>${ul(t.learn)}</section>
+ ${t.about?`<section><h4 class="hand">${(t.labels||[])[1]||"The assignment"}</h4>${t.pics.length?`<button class="hero-pic" data-j="0" style="background-image:url(${t.pics[0]});${t.fit?"background-size:contain;background-repeat:no-repeat;background-color:#1c1e28":""}" aria-label="Open photo"><span>${(t.caps||[])[0]||""}</span></button>`:""}<p class="about">${t.about}</p>
+ ${t.pics.length>1?`<div class="more"><h5>More from this course</h5><div class="tiles">${t.pics.slice(1).map((p,j)=>`<button data-j="${j+1}" class="tile"><i style="background-image:url(${p})"></i><span>${(t.caps||[])[j+1]||""}</span></button>`).join("")}</div></div>`:""}</section>`:""}
+ <section><h4 class="hand">${(t.labels||[])[2]||"Assignment learnings"}</h4>${ul(t.take)}</section>
+
+ <button class="nexttr" data-go="${(cur+1)%TRACKS.length}"><small>Up next</small><b>${nn((cur+1)%TRACKS.length)} · ${TRACKS[(cur+1)%TRACKS.length].title}</b><span>→</span></button>
+ </div>`;
+ $$(".tr").forEach(b=>b.classList.toggle("on",+b.dataset.i===cur));sync()}
+$("#sheet").addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){load(+g.dataset.go);$("#doc").scrollTop=0;return}const p=e.target.closest("[data-j]");if(p)openLb(+p.dataset.j)});
+
+/* lightbox */
+function openLb(j){const ps=TRACKS[cur].pics;lbI=(j+ps.length)%ps.length;$("#lbi").src=ps[lbI];$("#lb").classList.add("on")}
+$("#lbx").onclick=()=>$("#lb").classList.remove("on");
+$("#lb").onclick=e=>{if(e.target.id==="lb")$("#lb").classList.remove("on")};
+$("#lbn").onclick=()=>openLb(lbI+1);$("#lbp").onclick=()=>openLb(lbI-1);
+addEventListener("keydown",e=>{if(!$("#lb").classList.contains("on"))return;if(e.key==="Escape")$("#lb").classList.remove("on");if(e.key==="ArrowRight")openLb(lbI+1);if(e.key==="ArrowLeft")openLb(lbI-1)});
+
+function setPlay(p){playing=p;$("#pp").innerHTML=p?PAUSE:PLAY;$("#player").classList.toggle("playing",p);sync()}
+$("#pp").onclick=()=>setPlay(!playing);
+$("#next").onclick=()=>load(cur+1);
+$("#prev").onclick=()=>load(cur-1);
+function sync(){$$(".tr").forEach(b=>{const i=+b.dataset.i;b.querySelector(".no").innerHTML=i===cur&&playing?'<span class="eq"><i></i><i></i><i></i></span>':nn(i)})}
+load(0);setPlay(false);
+
+/* intro */
+(function(){const el=document.getElementById("intro");let done=false;
+ function go(){if(done)return;done=true;el.classList.add("leave");setTimeout(()=>document.body.classList.remove("pre"),700);setTimeout(()=>el.remove(),2300)}
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches){document.body.classList.remove("pre");el.remove();return}
+ el.addEventListener("click",go);addEventListener("keydown",e=>{if(["Escape","Enter"," ","ArrowRight"].includes(e.key))go()})})();
+</script>
+</body>
+</html>

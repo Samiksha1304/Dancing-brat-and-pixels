@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How I work with AI · Samiksha Anasane</title>
+<meta name="description" content="My design process with Claude: I sketch, brief, react and decide; it builds.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="lab.css?v=20261220a">
+<style>
+  body { background: #f3efe6; color: #23202f; } body::before { display: none; }
+  h1, h2, h3, b, strong { color: #15121f; }
+  .lede, .muted, .flow p { color: #5b5670; }
+  .tag { color: #b5541a; } .tag b { color: #6a4bd8; }
+  .back { color: #6d6888; } .back:hover { color: #15121f; }
+  .flow li { background: #fbf8f1; border-color: rgba(20,15,40,.14); } .flow li:not(:last-child)::after { background: #f3efe6; color: #b5541a; }
+  .flow li::before { color: #6a4bd8; }
+  .quotes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 30px; }
+  @media (max-width: 860px) { .quotes { grid-template-columns: 1fr; } }
+  .say { margin: 0; padding: 16px 18px 14px; background: #17142b; color: #f2f0fa; border-radius: 4px 16px 16px 16px; box-shadow: 4px 5px 0 rgba(23,20,43,.18); }
+  .say q { quotes: none; display: block; font-size: 16.5px; line-height: 1.5; }
+  .say figcaption { margin-top: 10px; font-size: 13.5px; color: #b9b5d4; }
+  .next { border-color: rgba(20,15,40,.14); } .next-list a { background: #fbf8f1; border-color: rgba(20,15,40,.14); }
+  .next-list small { color: #77728e; } footer.foot { color: #6d6888; } footer.foot a { color: #15121f; }
+</style>
+</head>
+<body style="--ac:#6a4bd8; --ac2:#b5541a">
+<a class="skip" href="#main">Skip to the project</a>
+<header class="topbar">
+<a class="brand" href="../pixel-bloom.html">Samiksha Anasane</a>
+<nav id="topnav" aria-label="Main">
+  <a href="../pixel-bloom.html">Home</a>
+  <a href="../pixel-bloom.html#work" aria-current="page">Work</a>
+  <a href="../pixel-bloom.html#about">About</a>
+  <a href="../resume.pdf" target="_blank" rel="noopener">Resume</a>
+</nav>
+</header>
+<main id="main">
+  <section class="hero" aria-labelledby="ai">
+    <div class="wrap">
+      <a class="back" href="../pixel-bloom.html#other">← All work</a>
+      <p class="tag">Other project · <b>Process</b></p>
+      <h1 id="ai">How I work with AI.</h1>
+      <p class="lede">I built this portfolio with Claude. I stay the designer: I decide what we make and how it should feel, and I judge every version. Claude writes the code and makes trying an idea quick enough that I can throw it away.</p>
+      <ol class="flow" style="--n:5; margin-top:40px">
+        <li><h3>Sketch first</h3><p>Every layout starts as my own wireframe, sketch or Figma state diagram.</p></li>
+        <li><h3>Brief the feeling</h3><p>I describe how it should behave and feel, and say how loosely to use a reference.</p></li>
+        <li><h3>React like a review</h3><p>I look at each version and give short notes: push it, pull it back, cut it.</p></li>
+        <li><h3>Explore and undo</h3><p>Alternatives go in duplicate files, and anything that doesn't earn its place gets reverted.</p></li>
+        <li><h3>Own the call</h3><p>The content and facts are mine. I test on my laptop and phone, and I decide when it's done.</p></li>
+      </ol>
+      <div class="quotes">
+        <figure class="say"><q>increase the scatterness of the visuals, the entropy, increase it</q><q style="margin-top:10px">make the scatter less.</q><figcaption>Tuning the home page's sound-reactive pixels by eye: overshoot, then rein in.</figcaption></figure>
+        <figure class="say"><q>Take the image just as a small reference</q><figcaption>Briefing the About section's sand planet: the reference sets a mood, not a layout.</figcaption></figure>
+        <figure class="say"><q>remove the last changes done</q><figcaption>Five minutes after trying a snap-to-fly interaction I'd asked for. It didn't earn its place.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+  <div class="wrap">
+    <nav class="next" aria-label="Other projects">
+      <p class="tag">Other projects</p>
+      <div class="next-list">
+        <a href="notebook.html"><small>Notes app</small><strong>Semester 1 notebook</strong></a>
+        <a href="too-many-tabs.html"><small>Experiment</small><strong>Too Many Tabs</strong></a>
+        <a href="remixed.html"><small>Interactive site</small><strong>A Semester, Remixed</strong></a>
+        <a href="blue-fire.html"><small>TouchDesigner</small><strong>Blue Fire</strong></a>
+      </div>
+    </nav>
+    <footer class="foot">© 2026 Samiksha Anasane · <a href="../pixel-bloom.html#other">Back to all work</a></footer>
+  </div>
+</main>
+<script src="lab.js?v=20261220a"></script>
+</body>
+</html>

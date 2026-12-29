@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blue Fire · TouchDesigner · Samiksha Anasane</title>
+<meta name="description" content="A real-time TouchDesigner piece: MediaPipe tracks both hands and a GLSL shader stretches flames between matching fingertips.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="lab.css?v=20261220a">
+<style>
+  body { background: #000; } body::before { display: none; }
+  .stage { position: relative; min-height: 88svh; display: grid; align-items: end; overflow: hidden; }
+  .stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .9; }
+  .stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, #000 4%, rgba(0,0,0,.5) 34%, rgba(0,0,0,0) 62%); }
+  .stage .wrap { position: relative; z-index: 1; padding: 0 0 clamp(32px, 6vw, 64px); }
+  .stage h1 { font-size: clamp(54px, 10vw, 130px); letter-spacing: -.05em; text-shadow: 0 0 40px rgba(60,150,255,.55); }
+  .stage .back { margin-top: calc(90px + env(safe-area-inset-top, 0px)); }
+  .clips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
+  .clips video { aspect-ratio: 16 / 9; object-fit: cover; background: #0a0a14; }
+  @media (max-width: 860px) { .clips { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body style="--ac:#3d9bff; --ac2:#7cc4ff">
+<a class="skip" href="#main">Skip to the project</a>
+<header class="topbar">
+<a class="brand" href="../pixel-bloom.html">Samiksha Anasane</a>
+<nav id="topnav" aria-label="Main">
+  <a href="../pixel-bloom.html">Home</a>
+  <a href="../pixel-bloom.html#work" aria-current="page">Work</a>
+  <a href="../pixel-bloom.html#about">About</a>
+  <a href="../resume.pdf" target="_blank" rel="noopener">Resume</a>
+</nav>
+</header>
+<main id="main">
+  <header class="stage">
+    <video data-auto src="img/blue-fire/bf-blue.webm" poster="img/blue-fire/bf-blue.webp" muted loop playsinline autoplay preload="auto" aria-label="Blue flames stretching between the fingertips of my two hands"></video>
+    <div class="wrap">
+      <a class="back" href="../pixel-bloom.html#other">← All work</a>
+      <p class="tag">Other project · <b>TouchDesigner</b></p>
+      <h1>Blue Fire</h1>
+      <p class="lede">A real-time piece I built while learning TouchDesigner. A camera tracks both my hands, and when I pull them apart, flames stretch between matching fingertips.</p>
+    </div>
+  </header>
+  <section aria-labelledby="how" style="padding-top:48px">
+    <div class="wrap">
+      <h2 id="how">How it works</h2>
+      <ol class="flow" style="--n:4">
+        <li><h3>Camera</h3><p>My phone as a webcam, mirrored.</p></li>
+        <li><h3>Hand tracking</h3><p>MediaPipe finds two hands, 21 joints each.</p></li>
+        <li><h3>Fingertips</h3><p>Python Script CHOPs smooth the tips.</p></li>
+        <li><h3>Fire shader</h3><p>A GLSL shader ignites five flames as the hands part.</p></li>
+      </ol>
+      <div class="clips">
+        <video data-auto src="img/blue-fire/bf-first.webm" poster="img/blue-fire/bf-first.webp" muted loop playsinline preload="none" aria-label="First test, orange beams"></video>
+        <video data-auto src="img/blue-fire/bf-orange.webm" poster="img/blue-fire/bf-orange.webp" muted loop playsinline preload="none" aria-label="Orange beams between both hands"></video>
+        <video data-auto src="img/blue-fire/bf-blue-live.webm" poster="img/blue-fire/bf-blue-live.webp" muted loop playsinline preload="none" aria-label="Blue beams, live"></video>
+      </div>
+      <p class="live-note">Iterations, in order: first test, orange beams, then blue. Built with Claude as my coding partner. It reacts to hands only, not sound (yet).</p>
+    </div>
+  </section>
+  <div class="wrap">
+    <nav class="next" aria-label="Other projects">
+      <p class="tag">Other projects</p>
+      <div class="next-list">
+        <a href="notebook.html"><small>Notes app</small><strong>Semester 1 notebook</strong></a>
+        <a href="too-many-tabs.html"><small>Experiment</small><strong>Too Many Tabs</strong></a>
+        <a href="remixed.html"><small>Interactive site</small><strong>A Semester, Remixed</strong></a>
+        <a href="designing-with-ai.html"><small>Process</small><strong>How I work with AI</strong></a>
+      </div>
+    </nav>
+    <footer class="foot">© 2026 Samiksha Anasane · <a href="../pixel-bloom.html#other">Back to all work</a></footer>
+  </div>
+</main>
+<script src="lab.js?v=20261220a"></script>
+</body>
+</html>

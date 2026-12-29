@@ -48,7 +48,8 @@ PROJECTS.forEach((pr, i) => {
   el.querySelector('.t').textContent = pr.title;
   li.append(el); list.append(li);
 });
-const flat = () => section.classList.add('flat');
+const otherEl = $('other');
+const flat = () => { section.classList.add('flat'); window.workOther = () => otherEl && otherEl.scrollIntoView(); };
 
 /* the hand-off from the landing: the page scrolls normally, and as the pixel field slides up and away it
    goes soft (blurs) while a gradient carries its colours down into deep space */
@@ -297,6 +298,15 @@ const stopBtns = PROJECTS.map((pr, i) => {
 });
 let capIdx = -1;
 capBtn.addEventListener('click', () => { if (capIdx >= 0) openProject(capIdx); });
+// Other projects: a panel of smaller work, shown after the last card and before the landing
+const goOther = () => { measure(); scrollTo({ top: trackTop + range * (OP0 + OP1) / 2, behavior: 'smooth' }); };
+window.workOther = () => { measure(); scrollTo({ top: trackTop + range * (OP0 + OP1) / 2, behavior: 'auto' }); };
+const otherStop = (() => {
+  const li = document.createElement('li'), b = document.createElement('button');
+  b.type = 'button'; b.innerHTML = '<i></i><span>Other projects</span>';
+  b.addEventListener('click', goOther);
+  li.append(b); stopsEl.append(li); return b;
+})();
 // the last stop isn't a project: it lands on her planet and carries on into the About section
 const aboutStop = (() => {
   const li = document.createElement('li'), b = document.createElement('button');
@@ -307,8 +317,9 @@ const aboutStop = (() => {
 /* ---------- scroll → flight ---------- */
 let trackTop = 0, range = 1;
 function measure() { trackTop = track.getBoundingClientRect().top + scrollY; range = Math.max(1, track.offsetHeight - innerHeight); }
-const J0 = 0.05, J1 = 0.81; // the part of the section's scroll that maps to the flight past the cards
-const LAND0 = 0.82, LAND1 = 0.985; // ...then this part flies down onto the sand planet; the stage lets go at 1
+const J0 = 0.05, J1 = 0.719; // the part of the section's scroll that maps to the flight past the cards
+const OP0 = 0.732, OP1 = 0.83;  // ...then the Other projects panel holds the screen for a while...
+const LAND0 = 0.842, LAND1 = 0.987; // ...then this part flies down onto the sand planet; the stage lets go at 1
 const progress = () => clamp((scrollY - trackTop) / range);
 function flyTo(u) { measure(); scrollTo({ top: trackTop + range * (J0 + clamp(u) * (J1 - J0)) + 2, behavior: 'smooth' }); }
 
@@ -488,7 +499,10 @@ function tick() {
   for (const pl of planets) pl.rotation.y += dt * 0.05;
 
   // overlays: caption + stops for the card in focus, Riff's lines, hint, ending
-  const showCap = launched && cur >= 0 && best > 0.45 && cards[cur].t > 0.7;
+  const inOther = p > OP0 && p < OP1;
+  if (otherEl) otherEl.classList.toggle('show', inOther);
+  otherStop.classList.toggle('on', inOther); otherStop.classList.toggle('seen', p > OP0 - 0.01);
+  const showCap = launched && !inOther && cur >= 0 && best > 0.45 && cards[cur].t > 0.7;
   if (showCap && capIdx !== cur) {
     capIdx = cur; capN.textContent = `${pad2(cur + 1)} / ${pad2(PROJECTS.length)}`; capT.textContent = PROJECTS[cur].title;
     capBtn.textContent = PROJECTS[cur].url ? 'Open case study →' : 'Case study coming soon';
@@ -507,7 +521,7 @@ function tick() {
   if (landS < 0.02) landSaid = 0;
   dust.scale.setScalar(3 + touch * 9); dust.material.opacity = 0.45 * touch;
   stage.style.setProperty('--s', (0.55 * smooth(0.45, 0.92, landS)).toFixed(3)); // only a light haze: About fades in over this // the saucer dives into her bright atmosphere; the About scene comes out of the same haze
-  if (clock > sayUntil) bubble.classList.remove('show');
+  if (clock > sayUntil || p > OP0 - 0.005 && p < OP1) bubble.classList.remove('show');
   if (ship.visible && bubble.classList.contains('show')) {
     // sit above Riff, on the side away from the card in focus so it never covers it
     const sw = stage.clientWidth, sh = stage.clientHeight;

@@ -4,217 +4,555 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Multibagg · Samiksha Anasane</title>
-<meta name="description" content="Case study: Multibagg, an AI powered platform for stock research and analysis, with Iris, its conversational chatbot.">
+<meta name="description" content="Case study: how I designed Multibagg, an AI stock research product, so new investors can understand a stock before they buy it.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Press+Start+2P&display=swap">
-<link rel="stylesheet" href="project.css?v=20261214">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="multibagg.css?v=20261229g">
 </head>
-<body style="--c0:#3b6dff; --c1:#a98bff; --shadow:#3b2a8a">
+<body>
 <a class="skip" href="#main">Skip to the case study</a>
-<canvas id="sky" aria-hidden="true"></canvas>
-<header class="topbar">
-<a class="brand" href="../pixel-bloom.html">Samiksha Anasane</a>
-<nav id="topnav" aria-label="Main">
-  <a href="../pixel-bloom.html">Home</a>
-  <a href="../pixel-bloom.html#work" aria-current="page">Work</a>
-  <a href="../pixel-bloom.html#about">About</a>
-  <a href="../resume.pdf" target="_blank" rel="noopener">Resume</a>
-</nav>
+<div class="progress" aria-hidden="true"><i></i></div>
+
+<header class="bar">
+  <a class="brand" href="../pixel-bloom.html">Samiksha Anasane</a>
+  <nav id="topnav" aria-label="Main">
+    <a href="../pixel-bloom.html">Home</a>
+    <a href="../pixel-bloom.html#work" aria-current="page">Work</a>
+    <a href="../pixel-bloom.html#about">About</a>
+    <a href="../resume.pdf" target="_blank" rel="noopener">Resume</a>
+  </nav>
 </header>
 
-<header class="hero duo">
-  <div class="wrap">
-    <div>
-      <p class="eyebrow">Case study <b>01</b> / 04 · Sole designer</p>
-      <h1>Multibagg</h1>
-      <p class="sub">An AI powered platform for stock research and stock analysis.</p>
-      <ul class="tags"><li>Fintech</li><li class="alt">AI chatbot</li><li>Brand identity</li><li class="alt">Design system</li></ul>
-      <div class="riff"><p class="bubble" role="status" data-say="first stop: multibagg. she was the only designer here, so every screen you'll see is hers!"></p><canvas class="riff-face" width="18" height="16" aria-hidden="true"></canvas></div>
-    </div>
-    <figure class="hero-shot px" style="--b:#2a1f63;margin:0"><img src="img/multibagg/hero.jpg" alt="Multibagg on a laptop: the Tata Motors stock page with its price graph and investment checklist, surrounded by an Ask Iris answer and an AI financial summary"></figure>
-  </div>
-  <p class="scroll-cue" aria-hidden="true">scroll ↓</p>
-</header>
+<nav class="chapters" aria-label="Sections of this case study"><ol></ol></nav>
 
 <main id="main">
-  <section class="chapter" id="overview" data-stop="Overview" style="padding-top:24px">
-    <div class="wrap reveal">
-      <p class="eyebrow">Overview</p>
-      <p class="lede">Multibagg is an AI-powered stock research platform that simplifies investing through <em>Iris</em>, its conversational chatbot. It combines market analysis tools with real-time data to help users understand trends, evaluate stocks, and make confident, well-informed investment decisions.</p>
-    </div>
-  </section>
-
-  <section class="chapter" id="problem" data-stop="Problem space">
-    <div class="wrap">
-      <header class="reveal"><span class="num">01</span><h2>Understanding the problem space</h2></header>
-      <div class="grid g3 reveal" style="gap:16px">
-        <div class="card bad"><h4>Tip-Based Investing</h4><p>Retail investors depend on influencer recommendations, WhatsApp forwards, or advice from friends and relatives instead of understanding the company themselves.</p></div>
-        <div class="card bad"><h4>Information Overload</h4><p>Financial information exists everywhere, but it is scattered, technical, and overwhelming for new investors to process.</p></div>
-        <div class="card bad"><h4>Low Confidence in Independent Decision-Making</h4><p>People often want to invest, but don’t feel knowledgeable enough to make decisions confidently on their own.</p></div>
-      </div>
-      <div class="reveal" style="margin-top:56px">
-        <h3>The goal</h3>
-        <p class="lede">To build a <em>conversational-first</em> platform for investors, where users could interact with Iris (an AI chatbot), ask questions freely, and understand the market in a simpler, more human way instead of navigating complex financial tools alone.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="chapter" id="solutions" data-stop="How it solves them">
-    <div class="wrap">
-      <header class="reveal"><span class="num">02</span><h2>Problems of investors, and how Multibagg solves them</h2></header>
-      <div class="versus reveal">
-        <div class="row"><div class="card bad"><span class="tag">Problem</span><h4>Discovery is hard (finding opportunities)</h4></div><span class="arrow" aria-hidden="true">→</span>
-          <div class="card good"><span class="tag">Feature</span><h4>Stock Discovery</h4><p>You can surface companies linked to themes by reading signals across presentations, concalls, and filings, faster than manual scanning.</p></div></div>
-        <div class="row"><div class="card bad"><span class="tag">Problem</span><h4>Deep research takes too long</h4></div><span class="arrow" aria-hidden="true">→</span>
-          <div class="card good"><span class="tag">Feature</span><h4>Ask Iris (conversational research on company docs + structured financial tables)</h4><p>You can ask targeted questions (drivers, risks, segment changes, concall summary) and get structured answers instead of reading long PDFs end-to-end.</p></div></div>
-        <div class="row"><div class="card bad"><span class="tag">Problem</span><h4>Portfolio risk is unclear</h4></div><span class="arrow" aria-hidden="true">→</span>
-          <div class="card good"><span class="tag">Feature</span><h4>Portfolio Intelligence (broker-linked analytics + red flags + benchmarking)</h4><p>You can see concentration, sector exposure, diversification, and benchmark comparisons; then ask Iris portfolio-specific questions.</p></div></div>
-        <div class="row"><div class="card bad"><span class="tag">Problem</span><h4>Hard to track what changed</h4></div><span class="arrow" aria-hidden="true">→</span>
-          <div class="card good"><span class="tag">Feature</span><h4>Timeline / filing &amp; event feed</h4><p>You can monitor portfolio/watchlist developments without manually checking exchange announcements.</p></div></div>
-      </div>
-      <div class="split wide-l center reveal" style="margin-top:40px">
-        <figure class="shot"><button class="frame pad px" type="button"><img src="img/multibagg/data-to-insight.jpg" alt="Three sketches: an investor buried in charts and papers; annual reports, announcements and financial data flowing into AI; the investor calmly reading an AI summary on screen" loading="lazy"></button></figure>
-        <p>Multibagg pulls real data directly from trusted sources: company reports, official announcements, financial filings, and budget updates, and through APIs. It then feeds all of this into AI to break it down, connect the dots, and turn it into clear, easy-to-understand insights for the user.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="chapter" id="role" data-stop="My role & users">
-    <div class="wrap">
-      <header class="reveal"><span class="num">03</span><h2>My responsibilities</h2></header>
-      <div class="split wide-r center reveal">
-        <div>
-          <p>I worked as the sole designer and my responsibilities included:</p>
-          <ul class="dots">
-            <li>Understanding the problem, user needs and the business</li>
-            <li>Establishing the brand identity and brand guidelines</li>
-            <li>Creating a Design System</li>
-            <li>Competition analysis</li>
-            <li>Wireframing: sketches/low-fidelity to high fidelity</li>
-            <li>Visual Design</li>
-          </ul>
-          <h3>Users</h3>
-          <p>Young investors with disposable income looking to build wealth confidently through intelligent, insight-led investing.</p>
-        </div>
-        <figure class="shot"><button class="frame dark px" type="button"><img src="img/multibagg/team-call.jpg" alt="A video call with the Multibagg team" loading="lazy"></button></figure>
-      </div>
-    </div>
-  </section>
-
-  <section class="chapter" id="approach" data-stop="My approach">
-    <div class="wrap">
-      <header class="reveal"><span class="num">04</span><h2>My approach</h2></header>
-      <div class="reveal">
-        <p class="lede">I started with almost no understanding of the stock market. Over time, by watching my father trade daily, observing team discussions, learning through online resources and reading books, I gradually built a practical understanding of market concepts and user behavior.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="chapter" id="ideation" data-stop="Ideation">
-    <div class="wrap">
-      <header class="reveal"><span class="num">05</span><h2>Ideation phase</h2></header>
-      <div class="split reveal">
-        <div>
-          <p>Here’s a glimpse of how I used to think while designing a page.</p>
-          <p><strong>Context:</strong> Stockhome is the place where users come to really understand a stock.</p>
-          <p>But it’s not about putting all the data on the screen. It’s about deciding what actually matters. What should be shown, what can be skipped, and what needs to stand out first. The way each data point is presented should make it easy to scan, understand, and act on without overthinking.</p>
-          <p>Because in the end, even the smallest piece of information can affect a decision in the stock market.</p>
-        </div>
-        <figure class="shot"><button class="frame pad px" type="button"><img src="img/multibagg/stockhome-first.jpg" alt="Stockhome's first thought wireframe: a sticky sidebar with the stock, its price and the investment checklist, and a sticky tab bar over the overview, price graph and company profile" loading="lazy"></button>
-          <figcaption><b>Stockhome’s first thought wireframe</b>A sticky navigation bar (Overview, Key metrics, Financials, Technicals, AI corner, Peers, Forecast) and a sticky sidebar.</figcaption></figure>
-      </div>
-      <figure class="shot reveal" style="margin-top:40px"><button class="frame pad px" type="button"><img src="img/multibagg/stockhome-iterated.jpg" alt="Stockhome after multiple iterations, annotated: stock name with ticker, price as hero with market cap and P/E, the description removed from the top, and a guide on how to read the checklist" loading="lazy"></button>
-        <figcaption><b>Stockhome after multiple iterations</b></figcaption></figure>
-      <div class="grid g2 reveal" style="margin-top:20px;gap:14px">
-        <div class="card"><h4>Stock name + ticker name</h4><p>For easier recognition.</p></div>
-        <div class="card"><h4>Price as hero</h4><p>Plus the 2 most important metrics (market cap and P/E ratio).</p></div>
-        <div class="card"><h4>Removed the description from the top</h4><p>Users usually want to see the price graph first, not read about the company right away. Overall, my aim was to cover the most relevant information in the first viewport itself.</p></div>
-        <div class="card"><h4>“How to read this checklist?”</h4><p>A clear guide for the users to help them understand how to read the investment checklist.</p></div>
-      </div>
-      <div class="split center reveal" style="margin-top:48px">
-        <figure class="shot" style="--ar:16 / 6"><button class="frame px" type="button"><img src="img/multibagg/investment-checklist.jpg" alt="The Investment Checklist: profitability (low margin, a red cross), technicals (bullish, a green tick) and risk (moderate, an orange dash), with a link: how to read checklist?" loading="lazy"></button></figure>
-        <div>
-          <p><strong>Investment Checklist</strong>, designed to help users quickly understand the stock without decoding complex finance data themselves.</p>
-          <p>Many users, especially beginner investors, struggle to quickly interpret financial metrics. So alongside the raw data, I introduced simple visual cues to help users quickly judge whether a signal is positive, neutral, or negative.</p>
+<!-- 1 · Introduction and overview -->
+<section class="ch open" id="top" data-ch="Overview">
+  <div class="wrap">
+    <div class="open-grid">
+      <div class="open-text">
+        <p class="badges"><span>Founding team member</span><span>Featured on Shark Tank</span></p>
+        <h1>Multibagg</h1>
+        <p class="sub">An AI powered platform for stock research and stock analysis.</p>
+        <div class="overview">
+          <h2 class="h3">Overview</h2>
+          <p>Multibagg helps people understand a stock before they buy it. Its AI chatbot, Iris, answers questions in plain language, backed by real-time market data.</p>
+          <p>I was one of the founding team members and its only designer. We built it from the ground up, and it was later featured on Shark Tank.</p>
+          <p class="links"><a href="https://www.multibagg.ai" target="_blank" rel="noopener">multibagg.ai ↗</a></p>
         </div>
       </div>
+      <figure class="open-art"><button class="zoom" type="button"><img src="img/multibagg/v3/hero-crop.webp" data-full="img/multibagg/hero.jpg" width="1720" height="1895" alt="Multibagg's Stockhome for Tata Motors on a laptop, with an Iris answer about Kotak Mahindra Bank's asset quality, a Generate AI Powered Summary button, valuation and growth cards, and an AI financial summary" fetchpriority="high"></button></figure>
     </div>
-  </section>
+    <dl class="facts">
+      <div><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg></span><dt>Role</dt><dd>UI/UX designer, founding team</dd></div>
+      <div><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><dt>Time</dt><dd>Dec 2023 – Mar 2025</dd></div>
+      <div><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5M3 16.5l9 5 9-5"/></svg></span><dt>Scope</dt><dd>300+ screens</dd></div>
+      <div><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="14" height="10" rx="1.5"/><path d="M6.5 18h6M9.5 14v4"/><rect x="15.5" y="9" width="6" height="11" rx="1.5"/></svg></span><dt>Platforms</dt><dd>Mobile, tablet, desktop</dd></div>
+    </dl>
+  </div>
+</section>
 
-  <section class="chapter" id="trust" data-stop="Building trust">
-    <div class="wrap">
-      <header class="reveal"><span class="num">06</span><h2>Building trust</h2></header>
-      <div class="grid g3 eq reveal" style="--cols:1.41fr .73fr 1.38fr;align-items:start">
-        <figure class="shot"><button class="frame px" type="button"><img src="img/multibagg/trust-thinking.jpg" alt="Ask Iris answering which sectors lead today's top stocks in India: Thought for 13.48s, with each step listed, from parsing the query to drafting the answer" loading="lazy"></button>
-          <figcaption><b>Showing the thinking</b>Since Ask Iris takes some time to generate responses, I decided to make the process visible to users by showing the thinking time and how the answer was being generated. This improved transparency and trust, while also making the loading experience feel less boring.</figcaption></figure>
-        <figure class="shot"><button class="frame px" type="button"><img src="img/multibagg/trust-sources.jpg" alt="The Sources panel: 23 sources, one database with sector data and 22 web pages such as NSE India, 5paisa, Multibagg, Economic Times and Tickertape" loading="lazy"></button>
-          <figcaption><b>Showing the sources</b>Showing the reference sources for the generated answers.</figcaption></figure>
-        <figure class="shot"><button class="frame px" type="button"><img src="img/multibagg/trust-mistakes.jpg" alt="The end of an Iris answer with 23 sources and related questions, and under the input: AI can make mistakes. Check important information." loading="lazy"></button>
-          <figcaption><b>Being honest</b>Admitting that AI can make mistakes.</figcaption></figure>
+<!-- 2 · A glimpse of the work -->
+<section class="ch library" id="library" data-ch="The work">
+  <div class="glow" aria-hidden="true"></div>
+  <div class="lib-in">
+    <div class="lib-top">
+      <header class="ch-head reveal"><h2>A glimpse of the work</h2>
+        <p class="lib-lede">132 pieces. Most of the product work exists in light and dark.</p></header>
+      <figure class="lib-video reveal">
+        <video data-theme="dark" muted loop playsinline preload="none" poster="img/multibagg/proto-homepage.webp" width="1280" height="754" aria-label="Prototype of the invite-only homepage and Google sign-in, dark theme">
+          <source src="img/multibagg/proto-homepage.webm" type="video/webm">
+          <source src="img/multibagg/proto-homepage.mp4" type="video/mp4">
+        </video>
+        <video data-theme="light" muted loop playsinline preload="none" poster="img/multibagg/proto-homepage-light.webp" width="1280" height="788" aria-label="Prototype of the invite-only homepage and Google sign-in, light theme" hidden>
+          <source src="img/multibagg/proto-homepage-light.webm" type="video/webm">
+          <source src="img/multibagg/proto-homepage-light.mp4" type="video/mp4">
+        </video>
+        <figcaption>Prototype: the invite-only homepage and Google sign-in.</figcaption>
+      </figure>
+    </div>
+  </div>
+  <div class="lib-in lanes-head">
+    <p>Drag to explore, click to open</p>
+    <div class="theme-switch" role="group" aria-label="Show the library in">
+      <button type="button" data-theme="light" aria-pressed="false"><span aria-hidden="true">☀</span> Light</button>
+      <button type="button" data-theme="dark" aria-pressed="true"><span aria-hidden="true">☾</span> Dark</button>
+    </div>
+  </div>
+  <div class="lanes" aria-label="Drag to scroll through the work; click a piece to open it"></div>
+  <div class="lib-in">
+    <div class="lib-more"><button class="lib-toggle" type="button" aria-expanded="false" aria-controls="lib-all">Browse the full library <i aria-hidden="true">↓</i></button></div>
+    <div class="lib-all" id="lib-all">
+      <div class="lib-filters" role="group" aria-label="Filter the library">
+        <button type="button" data-f="all" aria-pressed="true">All</button>
+        <button type="button" data-f="home" aria-pressed="false">Homepage</button>
+        <button type="button" data-f="cards" aria-pressed="false">Feature cards</button>
+        <button type="button" data-f="product" aria-pressed="false">Product UI</button>
+        <button type="button" data-f="social" aria-pressed="false">Social and brand</button>
       </div>
-      <div class="reveal" style="margin-top:36px">
-        <h3>Being transparent with the users</h3>
-        <p class="lede">In finance, trust plays a very important role. So it was important to make the system feel transparent by clearly showing users where the information comes from and how insights are being generated.</p>
+      <section class="lib-group" data-group="home" aria-label="Homepage">
+        <header><h3>Homepage <span>4</span></h3><p>Hero mockups for the homepage</p></header>
+        <div class="lib-grid lib-home">
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/home-hero-mockups-light.webp" data-full="img/multibagg/lib/f/home-hero-mockups-light.webp" width="900" height="549" alt="Homepage hero: a Stockhome screen with the Multibagg Assistant open, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/home-hero-mockups-dark.webp" data-full="img/multibagg/lib/f/home-hero-mockups-dark.webp" width="900" height="549" alt="Homepage hero: a Stockhome screen with the Multibagg Assistant open, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/home-invite-light.webp" data-full="img/multibagg/lib/f/home-invite-light.webp" width="900" height="889" alt="Hero art for the invite-only homepage, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/home-invite-dark.webp" data-full="img/multibagg/lib/f/home-invite-dark.webp" width="900" height="836" alt="Hero art for the invite-only homepage, dark theme" loading="lazy" decoding="async"></button>
+        </div>
+      </section>
+      <section class="lib-group" data-group="cards" aria-label="Feature cards">
+        <header><h3>Feature cards <span>28</span></h3><p>One card per feature, for mobile</p></header>
+        <div class="lib-grid lib-cards">
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/card-fire-light.webp" data-full="img/multibagg/lib/f/card-fire-light.webp" width="560" height="448" alt="F.I.R.E card for mobile, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/card-fire-dark.webp" data-full="img/multibagg/lib/f/card-fire-dark.webp" width="560" height="448" alt="F.I.R.E card for mobile, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/card-ai-assistant-light.webp" data-full="img/multibagg/lib/f/card-ai-assistant-light.webp" width="560" height="458" alt="AI Assistant card for mobile, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/card-ai-assistant-dark.webp" data-full="img/multibagg/lib/f/card-ai-assistant-dark.webp" width="560" height="458" alt="AI Assistant card for mobile, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/card-financial-statements-light.webp" data-full="img/multibagg/lib/f/card-financial-statements-light.webp" width="560" height="424" alt="Financial Statements card for mobile, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/card-financial-statements-dark.webp" data-full="img/multibagg/lib/f/card-financial-statements-dark.webp" width="560" height="424" alt="Financial Statements card for mobile, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/card-forecasting-light.webp" data-full="img/multibagg/lib/f/card-forecasting-light.webp" width="560" height="385" alt="Forecasting card for mobile, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/card-forecasting-dark.webp" data-full="img/multibagg/lib/f/card-forecasting-dark.webp" width="560" height="385" alt="Forecasting card for mobile, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/card-investment-checklist-light.webp" data-full="img/multibagg/lib/f/card-investment-checklist-light.webp" width="560" height="342" alt="Investment Checklist card for mobile, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/card-investment-checklist-dark.webp" data-full="img/multibagg/lib/f/card-investment-checklist-dark.webp" width="560" height="342" alt="Investment Checklist card for mobile, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/card-key-metrics-light.webp" data-full="img/multibagg/lib/f/card-key-metrics-light.webp" width="560" height="324" alt="Key Metrics card for mobile, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/card-key-metrics-dark.webp" data-full="img/multibagg/lib/f/card-key-metrics-dark.webp" width="560" height="324" alt="Key Metrics card for mobile, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/card-market-analysis-light.webp" data-full="img/multibagg/lib/f/card-market-analysis-light.webp" width="560" height="424" alt="Market Analysis card for mobile, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/card-market-analysis-dark.webp" data-full="img/multibagg/lib/f/card-market-analysis-dark.webp" width="560" height="424" alt="Market Analysis card for mobile, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/card-mb-corner-light.webp" data-full="img/multibagg/lib/f/card-mb-corner-light.webp" width="560" height="464" alt="MB Corner card for mobile, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/card-mb-corner-dark.webp" data-full="img/multibagg/lib/f/card-mb-corner-dark.webp" width="560" height="464" alt="MB Corner card for mobile, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/card-portfolio-analysis-light.webp" data-full="img/multibagg/lib/f/card-portfolio-analysis-light.webp" width="560" height="411" alt="Portfolio Analysis card for mobile, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/card-portfolio-analysis-dark.webp" data-full="img/multibagg/lib/f/card-portfolio-analysis-dark.webp" width="560" height="411" alt="Portfolio Analysis card for mobile, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/card-screener-light.webp" data-full="img/multibagg/lib/f/card-screener-light.webp" width="560" height="329" alt="Screener with Voice Input card for mobile, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/card-screener-dark.webp" data-full="img/multibagg/lib/f/card-screener-dark.webp" width="560" height="329" alt="Screener with Voice Input card for mobile, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/card-summarize-light.webp" data-full="img/multibagg/lib/f/card-summarize-light.webp" width="560" height="506" alt="Summarize with a click card for mobile, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/card-summarize-dark.webp" data-full="img/multibagg/lib/f/card-summarize-dark.webp" width="560" height="506" alt="Summarize with a click card for mobile, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/card-technical-analysis-light.webp" data-full="img/multibagg/lib/f/card-technical-analysis-light.webp" width="560" height="399" alt="Technical Analysis card for mobile, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/card-technical-analysis-dark.webp" data-full="img/multibagg/lib/f/card-technical-analysis-dark.webp" width="560" height="399" alt="Technical Analysis card for mobile, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/card-timeline-light.webp" data-full="img/multibagg/lib/f/card-timeline-light.webp" width="560" height="411" alt="Timeline card for mobile, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/card-timeline-dark.webp" data-full="img/multibagg/lib/f/card-timeline-dark.webp" width="560" height="411" alt="Timeline card for mobile, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/card-watchlist-light.webp" data-full="img/multibagg/lib/f/card-watchlist-light.webp" width="560" height="417" alt="Watchlist card for mobile, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/card-watchlist-dark.webp" data-full="img/multibagg/lib/f/card-watchlist-dark.webp" width="560" height="417" alt="Watchlist card for mobile, dark theme" loading="lazy" decoding="async"></button>
+        </div>
+      </section>
+      <section class="lib-group" data-group="product" aria-label="Product UI">
+        <header><h3>Product UI <span>59</span></h3><p>Stockhome, portfolio, discovery, screener, sign-in and market mood</p></header>
+        <div class="lib-grid lib-product">
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/ui-scorecard-light.webp" data-full="img/multibagg/lib/f/ui-scorecard-light.webp" width="614" height="514" alt="Stockhome scorecard: valuation, performance and growth with peer rank, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/ui-scorecard-dark.webp" data-full="img/multibagg/lib/f/ui-scorecard-dark.webp" width="614" height="514" alt="Stockhome scorecard: valuation, performance and growth with peer rank, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/ui-eps-desktop-light.webp" data-full="img/multibagg/lib/f/ui-eps-desktop-light.webp" width="640" height="185" alt="Stockhome EPS and revenue: actual vs estimated by quarter, desktop, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/ui-eps-desktop-dark.webp" data-full="img/multibagg/lib/f/ui-eps-desktop-dark.webp" width="640" height="185" alt="Stockhome EPS and revenue: actual vs estimated by quarter, desktop, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/ui-forecast-light.webp" data-full="img/multibagg/lib/f/ui-forecast-light.webp" width="640" height="344" alt="Stockhome forecast: average, max and min for price, EPS and revenue, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/ui-forecast-dark.webp" data-full="img/multibagg/lib/f/ui-forecast-dark.webp" width="640" height="344" alt="Stockhome forecast: average, max and min for price, EPS and revenue, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/ui-ai-summary-light.webp" data-full="img/multibagg/lib/f/ui-ai-summary-light.webp" width="640" height="311" alt="AI summary of revenue, profitability, expenses and financial health, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/ui-ai-summary-dark.webp" data-full="img/multibagg/lib/f/ui-ai-summary-dark.webp" width="640" height="329" alt="AI summary of revenue, profitability, expenses and financial health, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/ui-ai-corner-light.webp" data-full="img/multibagg/lib/f/ui-ai-corner-light.webp" width="640" height="163" alt="AI Corner: ranked insights about a company, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/ui-ai-corner-dark.webp" data-full="img/multibagg/lib/f/ui-ai-corner-dark.webp" width="640" height="163" alt="AI Corner: ranked insights about a company, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/ui-similar-desktop-light.webp" data-full="img/multibagg/lib/f/ui-similar-desktop-light.webp" width="640" height="177" alt="Similar stocks: financially, growth-wise and technically similar, desktop, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/ui-similar-desktop-dark.webp" data-full="img/multibagg/lib/f/ui-similar-desktop-dark.webp" width="640" height="177" alt="Similar stocks: financially, growth-wise and technically similar, desktop, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/ui-coming-soon-desktop-light.webp" data-full="img/multibagg/lib/f/ui-coming-soon-desktop-light.webp" width="640" height="182" alt="Coming-soon state: news, order book, capex and revenue guidance, desktop, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/ui-coming-soon-desktop-dark.webp" data-full="img/multibagg/lib/f/ui-coming-soon-desktop-dark.webp" width="640" height="185" alt="Coming-soon state: news, order book, capex and revenue guidance, desktop, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/ui-portfolio-forecast-light.webp" data-full="img/multibagg/lib/f/ui-portfolio-forecast-light.webp" width="640" height="192" alt="Portfolio: one-year forecasted value, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/ui-portfolio-forecast-dark.webp" data-full="img/multibagg/lib/f/ui-portfolio-forecast-dark.webp" width="640" height="201" alt="Portfolio: one-year forecasted value, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/ui-portfolio-metrics-desktop-light.webp" data-full="img/multibagg/lib/f/ui-portfolio-metrics-desktop-light.webp" width="640" height="241" alt="Portfolio metrics: beta, PB, PE, volatility and diversification, desktop, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/ui-portfolio-metrics-desktop-dark.webp" data-full="img/multibagg/lib/f/ui-portfolio-metrics-desktop-dark.webp" width="640" height="266" alt="Portfolio metrics: beta, PB, PE, volatility and diversification, desktop, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/ui-portfolio-redflags-light.webp" data-full="img/multibagg/lib/f/ui-portfolio-redflags-light.webp" width="640" height="181" alt="Portfolio red flags: holdings present in the ASM list, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/ui-portfolio-redflags-dark.webp" data-full="img/multibagg/lib/f/ui-portfolio-redflags-dark.webp" width="640" height="181" alt="Portfolio red flags: holdings present in the ASM list, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/ui-discovery-desktop-light.webp" data-full="img/multibagg/lib/f/ui-discovery-desktop-light.webp" width="640" height="142" alt="Discovery themes, desktop, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/ui-discovery-desktop-dark.webp" data-full="img/multibagg/lib/f/ui-discovery-desktop-dark.webp" width="640" height="143" alt="Discovery themes, desktop, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/ui-screener-light.webp" data-full="img/multibagg/lib/f/ui-screener-light.webp" width="640" height="395" alt="Screener with filters for market cap, PE ratio and debt ratio, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/ui-screener-dark.webp" data-full="img/multibagg/lib/f/ui-screener-dark.webp" width="640" height="388" alt="Screener with filters for market cap, PE ratio and debt ratio, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/ui-watchlist-light.webp" data-full="img/multibagg/lib/f/ui-watchlist-light.webp" width="640" height="277" alt="Watchlist with recommended stocks, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/ui-watchlist-dark.webp" data-full="img/multibagg/lib/f/ui-watchlist-dark.webp" width="640" height="272" alt="Watchlist with recommended stocks, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/ui-timeline-light.webp" data-full="img/multibagg/lib/f/ui-timeline-light.webp" width="640" height="665" alt="Timeline of company updates, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/ui-timeline-dark.webp" data-full="img/multibagg/lib/f/ui-timeline-dark.webp" width="640" height="637" alt="Timeline of company updates, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/ui-signin-askai-light.webp" data-full="img/multibagg/lib/f/ui-signin-askai-light.webp" width="640" height="611" alt="Sign-in illustration: Ask AI, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/ui-signin-askai-dark.webp" data-full="img/multibagg/lib/f/ui-signin-askai-dark.webp" width="640" height="611" alt="Sign-in illustration: Ask AI, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/ui-signin-discovery-light.webp" data-full="img/multibagg/lib/f/ui-signin-discovery-light.webp" width="640" height="665" alt="Sign-in illustration: Stock Discovery, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/ui-signin-discovery-dark.webp" data-full="img/multibagg/lib/f/ui-signin-discovery-dark.webp" width="640" height="665" alt="Sign-in illustration: Stock Discovery, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/ui-signin-summary-light.webp" data-full="img/multibagg/lib/f/ui-signin-summary-light.webp" width="640" height="584" alt="Sign-in illustration: AI Powered Summary, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/ui-signin-summary-dark.webp" data-full="img/multibagg/lib/f/ui-signin-summary-dark.webp" width="640" height="645" alt="Sign-in illustration: AI Powered Summary, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/ui-signin-timeline-light.webp" data-full="img/multibagg/lib/f/ui-signin-timeline-light.webp" width="640" height="651" alt="Sign-in illustration: Timeline, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/ui-signin-timeline-dark.webp" data-full="img/multibagg/lib/f/ui-signin-timeline-dark.webp" width="640" height="643" alt="Sign-in illustration: Timeline, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/ui-stocks-to-watch-light.webp" data-full="img/multibagg/lib/f/ui-stocks-to-watch-light.webp" width="640" height="156" alt="Stocks to watch: add-to-watchlist chips, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/ui-stocks-to-watch-dark.webp" data-full="img/multibagg/lib/f/ui-stocks-to-watch-dark.webp" width="640" height="165" alt="Stocks to watch: add-to-watchlist chips, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/ui-screener-filters-light.webp" data-full="img/multibagg/lib/f/ui-screener-filters-light.webp" width="640" height="391" alt="Screener filters on My Screen, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/ui-screener-filters-dark.webp" data-full="img/multibagg/lib/f/ui-screener-filters-dark.webp" width="640" height="384" alt="Screener filters on My Screen, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/ui-stockcard-tata.webp" data-full="img/multibagg/lib/f/ui-stockcard-tata.webp" width="640" height="888" alt="Stock card: Tata Motors" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/ui-stockcard-reliance.webp" data-full="img/multibagg/lib/f/ui-stockcard-reliance.webp" width="640" height="888" alt="Stock card: Reliance Industries" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/ui-stockcard-cipla.webp" data-full="img/multibagg/lib/f/ui-stockcard-cipla.webp" width="640" height="888" alt="Stock card: Cipla" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/ui-theme-space.webp" data-full="img/multibagg/lib/f/ui-theme-space.webp" width="640" height="465" alt="Discovery theme card: Space Technology Stocks" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/ui-theme-renewable.webp" data-full="img/multibagg/lib/f/ui-theme-renewable.webp" width="640" height="465" alt="Discovery theme card: Renewable Energy Stocks" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/ui-theme-ev.webp" data-full="img/multibagg/lib/f/ui-theme-ev.webp" width="640" height="465" alt="Discovery theme card: EV Stocks" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/ui-diversification.webp" data-full="img/multibagg/lib/f/ui-diversification.webp" width="640" height="215" alt="Diversification score against the community" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/ui-cap-scores.webp" data-full="img/multibagg/lib/f/ui-cap-scores.webp" width="640" height="249" alt="Scores by large, mid, small and micro cap" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/ui-discovery-screener.webp" data-full="img/multibagg/lib/f/ui-discovery-screener.webp" width="640" height="216" alt="Discovery buckets and the screener" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/mmi-panic-light.webp" data-full="img/multibagg/lib/f/mmi-panic-light.webp" width="268" height="269" alt="Market mood gauge: Panic, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/mmi-bearish-light.webp" data-full="img/multibagg/lib/f/mmi-bearish-light.webp" width="268" height="268" alt="Market mood gauge: Bearish, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/mmi-neutral-light.webp" data-full="img/multibagg/lib/f/mmi-neutral-light.webp" width="246" height="245" alt="Market mood gauge: Neutral, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/mmi-bullish-light.webp" data-full="img/multibagg/lib/f/mmi-bullish-light.webp" width="230" height="234" alt="Market mood gauge: Bullish, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="light" type="button"><img src="img/multibagg/lib/t/mmi-euphoria-light.webp" data-full="img/multibagg/lib/f/mmi-euphoria-light.webp" width="232" height="234" alt="Market mood gauge: Euphoria, light theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/mmi-panic-dark.webp" data-full="img/multibagg/lib/f/mmi-panic-dark.webp" width="268" height="269" alt="Market mood gauge: Panic, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/mmi-bearish-dark.webp" data-full="img/multibagg/lib/f/mmi-bearish-dark.webp" width="268" height="268" alt="Market mood gauge: Bearish, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/mmi-neutral-dark.webp" data-full="img/multibagg/lib/f/mmi-neutral-dark.webp" width="268" height="269" alt="Market mood gauge: Neutral, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/mmi-bullish-dark.webp" data-full="img/multibagg/lib/f/mmi-bullish-dark.webp" width="262" height="265" alt="Market mood gauge: Bullish, dark theme" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" data-theme="dark" type="button"><img src="img/multibagg/lib/t/mmi-euphoria-dark.webp" data-full="img/multibagg/lib/f/mmi-euphoria-dark.webp" width="312" height="317" alt="Market mood gauge: Euphoria, dark theme" loading="lazy" decoding="async"></button>
+        </div>
+      </section>
+      <section class="lib-group" data-group="social" aria-label="Social and brand">
+        <header><h3>Social and brand <span>41</span></h3><p>IPO carousels, data posts and the link preview</p></header>
+        <div class="lib-grid lib-social">
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/ipo-abha-power-and-steel-1.webp" data-full="img/multibagg/lib/f/ipo-abha-power-and-steel-1.webp" width="480" height="480" alt="Abha Power and Steel IPO carousel, slide 1 of 6" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/ipo-abha-power-and-steel-2.webp" data-full="img/multibagg/lib/f/ipo-abha-power-and-steel-2.webp" width="480" height="480" alt="Abha Power and Steel IPO carousel, slide 2 of 6" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/ipo-abha-power-and-steel-3.webp" data-full="img/multibagg/lib/f/ipo-abha-power-and-steel-3.webp" width="480" height="480" alt="Abha Power and Steel IPO carousel, slide 3 of 6" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/ipo-abha-power-and-steel-4.webp" data-full="img/multibagg/lib/f/ipo-abha-power-and-steel-4.webp" width="480" height="480" alt="Abha Power and Steel IPO carousel, slide 4 of 6" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/ipo-abha-power-and-steel-5.webp" data-full="img/multibagg/lib/f/ipo-abha-power-and-steel-5.webp" width="480" height="480" alt="Abha Power and Steel IPO carousel, slide 5 of 6" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/ipo-abha-power-and-steel-6.webp" data-full="img/multibagg/lib/f/ipo-abha-power-and-steel-6.webp" width="480" height="480" alt="Abha Power and Steel IPO carousel, slide 6 of 6" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/ipo-agarwal-1.webp" data-full="img/multibagg/lib/f/ipo-agarwal-1.webp" width="480" height="480" alt="Agarwal Toughened Glass India IPO carousel, slide 1 of 6" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/ipo-agarwal-2.webp" data-full="img/multibagg/lib/f/ipo-agarwal-2.webp" width="480" height="480" alt="Agarwal Toughened Glass India IPO carousel, slide 2 of 6" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/ipo-agarwal-3.webp" data-full="img/multibagg/lib/f/ipo-agarwal-3.webp" width="480" height="480" alt="Agarwal Toughened Glass India IPO carousel, slide 3 of 6" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/ipo-agarwal-4.webp" data-full="img/multibagg/lib/f/ipo-agarwal-4.webp" width="480" height="480" alt="Agarwal Toughened Glass India IPO carousel, slide 4 of 6" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/ipo-agarwal-5.webp" data-full="img/multibagg/lib/f/ipo-agarwal-5.webp" width="480" height="480" alt="Agarwal Toughened Glass India IPO carousel, slide 5 of 6" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/ipo-agarwal-6.webp" data-full="img/multibagg/lib/f/ipo-agarwal-6.webp" width="480" height="480" alt="Agarwal Toughened Glass India IPO carousel, slide 6 of 6" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/ipo-dam-capital-1.webp" data-full="img/multibagg/lib/f/ipo-dam-capital-1.webp" width="480" height="480" alt="DAM Capital Advisors IPO carousel, slide 1 of 6" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/ipo-dam-capital-2.webp" data-full="img/multibagg/lib/f/ipo-dam-capital-2.webp" width="480" height="480" alt="DAM Capital Advisors IPO carousel, slide 2 of 6" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/ipo-dam-capital-3.webp" data-full="img/multibagg/lib/f/ipo-dam-capital-3.webp" width="480" height="480" alt="DAM Capital Advisors IPO carousel, slide 3 of 6" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/ipo-dam-capital-4.webp" data-full="img/multibagg/lib/f/ipo-dam-capital-4.webp" width="480" height="480" alt="DAM Capital Advisors IPO carousel, slide 4 of 6" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/ipo-dam-capital-5.webp" data-full="img/multibagg/lib/f/ipo-dam-capital-5.webp" width="480" height="480" alt="DAM Capital Advisors IPO carousel, slide 5 of 6" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/ipo-dam-capital-6.webp" data-full="img/multibagg/lib/f/ipo-dam-capital-6.webp" width="480" height="480" alt="DAM Capital Advisors IPO carousel, slide 6 of 6" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/ipo-mobikwik-1.webp" data-full="img/multibagg/lib/f/ipo-mobikwik-1.webp" width="480" height="480" alt="MobiKwik IPO carousel, slide 1 of 6" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/ipo-mobikwik-2.webp" data-full="img/multibagg/lib/f/ipo-mobikwik-2.webp" width="480" height="480" alt="MobiKwik IPO carousel, slide 2 of 6" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/ipo-mobikwik-3.webp" data-full="img/multibagg/lib/f/ipo-mobikwik-3.webp" width="480" height="480" alt="MobiKwik IPO carousel, slide 3 of 6" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/ipo-mobikwik-4.webp" data-full="img/multibagg/lib/f/ipo-mobikwik-4.webp" width="480" height="480" alt="MobiKwik IPO carousel, slide 4 of 6" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/ipo-mobikwik-5.webp" data-full="img/multibagg/lib/f/ipo-mobikwik-5.webp" width="480" height="480" alt="MobiKwik IPO carousel, slide 5 of 6" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/ipo-mobikwik-6.webp" data-full="img/multibagg/lib/f/ipo-mobikwik-6.webp" width="480" height="480" alt="MobiKwik IPO carousel, slide 6 of 6" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/ipo-transrail-lighting-1.webp" data-full="img/multibagg/lib/f/ipo-transrail-lighting-1.webp" width="480" height="480" alt="Transrail Lighting IPO carousel, slide 1 of 6" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/ipo-transrail-lighting-2.webp" data-full="img/multibagg/lib/f/ipo-transrail-lighting-2.webp" width="480" height="480" alt="Transrail Lighting IPO carousel, slide 2 of 6" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/ipo-transrail-lighting-3.webp" data-full="img/multibagg/lib/f/ipo-transrail-lighting-3.webp" width="480" height="480" alt="Transrail Lighting IPO carousel, slide 3 of 6" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/ipo-transrail-lighting-4.webp" data-full="img/multibagg/lib/f/ipo-transrail-lighting-4.webp" width="480" height="480" alt="Transrail Lighting IPO carousel, slide 4 of 6" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/ipo-transrail-lighting-5.webp" data-full="img/multibagg/lib/f/ipo-transrail-lighting-5.webp" width="480" height="480" alt="Transrail Lighting IPO carousel, slide 5 of 6" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/ipo-transrail-lighting-6.webp" data-full="img/multibagg/lib/f/ipo-transrail-lighting-6.webp" width="480" height="480" alt="Transrail Lighting IPO carousel, slide 6 of 6" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/ipo-vishal-mega-mart-1.webp" data-full="img/multibagg/lib/f/ipo-vishal-mega-mart-1.webp" width="480" height="480" alt="Vishal Mega Mart IPO carousel, slide 1 of 6" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/ipo-vishal-mega-mart-2.webp" data-full="img/multibagg/lib/f/ipo-vishal-mega-mart-2.webp" width="480" height="480" alt="Vishal Mega Mart IPO carousel, slide 2 of 6" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/ipo-vishal-mega-mart-3.webp" data-full="img/multibagg/lib/f/ipo-vishal-mega-mart-3.webp" width="480" height="480" alt="Vishal Mega Mart IPO carousel, slide 3 of 6" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/ipo-vishal-mega-mart-4.webp" data-full="img/multibagg/lib/f/ipo-vishal-mega-mart-4.webp" width="480" height="480" alt="Vishal Mega Mart IPO carousel, slide 4 of 6" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/ipo-vishal-mega-mart-5.webp" data-full="img/multibagg/lib/f/ipo-vishal-mega-mart-5.webp" width="480" height="480" alt="Vishal Mega Mart IPO carousel, slide 5 of 6" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/ipo-vishal-mega-mart-6.webp" data-full="img/multibagg/lib/f/ipo-vishal-mega-mart-6.webp" width="480" height="480" alt="Vishal Mega Mart IPO carousel, slide 6 of 6" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/post-bjp-margins.webp" data-full="img/multibagg/lib/f/post-bjp-margins.webp" width="480" height="480" alt="Data post: BJP 2024 vote margins" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/post-nota-map.webp" data-full="img/multibagg/lib/f/post-nota-map.webp" width="480" height="480" alt="Data post: NOTA votes by state in the 2024 Lok Sabha elections" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/post-winning-margins.webp" data-full="img/multibagg/lib/f/post-winning-margins.webp" width="480" height="480" alt="Data post: Lok Sabha 2024 winning margins" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/post-pm-returns.webp" data-full="img/multibagg/lib/f/post-pm-returns.webp" width="480" height="480" alt="Data post: stock market returns under different prime ministers" loading="lazy" decoding="async"></button>
+          <button class="zoom lib-item" type="button"><img src="img/multibagg/lib/t/og-image.webp" data-full="img/multibagg/lib/f/og-image.webp" width="480" height="252" alt="Link-preview image for multibagg.ai" loading="lazy" decoding="async"></button>
+        </div>
+      </section>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · Understanding the problem space, and the goal -->
+<section class="ch" id="problem" data-ch="Problem space">
+  <div class="wrap">
+    <h2 class="reveal">Understanding the Problem Space</h2>
+    <ol class="space reveal">
+      <li><h3>Tip-Based Investing</h3><p>People buy on tips from influencers, WhatsApp forwards and relatives, without understanding the company.</p></li>
+      <li><h3>Information Overload</h3><p>Financial data is everywhere, but it is scattered and too technical for new investors.</p></li>
+      <li><h3>Low Confidence</h3><p>People want to invest, but don’t trust themselves to decide alone.</p></li>
+    </ol>
+    <div class="goal reveal">
+      <h2>The Goal</h2>
+      <p>A <b>conversational-first</b> platform where investors ask Iris, an AI chatbot, anything and understand the market in plain language.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · Problems of investors and how Multibagg solves them -->
+<section class="ch" id="solves" data-ch="Solution">
+  <div class="wrap">
+    <h2 class="reveal">Investor problems, and how Multibagg solves them</h2>
+    <div class="pf reveal" role="table" aria-label="Investor problems, and how Multibagg solves them">
+      <div class="pf-row" role="row"><p class="pf-p" role="cell">Finding opportunities is hard</p><div class="pf-s" role="cell"><h3>Stock Discovery</h3><p>Finds companies linked to a theme by reading presentations, concalls and filings.</p></div></div>
+      <div class="pf-row" role="row"><p class="pf-p" role="cell">Deep research takes too long</p><div class="pf-s" role="cell"><h3>Ask Iris</h3><p>Ask about drivers, risks or a concall, and get a structured answer instead of a long PDF.</p></div></div>
+      <div class="pf-row" role="row"><p class="pf-p" role="cell">Portfolio risk is unclear</p><div class="pf-s" role="cell"><h3>Portfolio Intelligence</h3><p>Shows concentration, sector exposure and benchmark comparisons, then lets you ask Iris about it.</p></div></div>
+      <div class="pf-row" role="row"><p class="pf-p" role="cell">Hard to track what changed</p><div class="pf-s" role="cell"><h3>Timeline</h3><p>One feed of filings and events for your portfolio and watchlist.</p></div></div>
+    </div>
+    <div class="story-row reveal">
+      <figure class="story"><button class="zoom" type="button"><img src="img/multibagg/data-to-insight.jpg" width="1793" height="413" alt="Three sketches: an investor buried in charts and papers; annual reports, announcements and financial data flowing into AI; the investor calmly reading an AI summary" loading="lazy"></button></figure>
+      <p>Multibagg pulls in company reports, announcements, filings and budget updates, and AI turns them into plain-language insights.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · My responsibilities and users -->
+<section class="ch" id="role" data-ch="Responsibilities">
+  <div class="wrap">
+    <div class="role reveal">
+      <div>
+        <h2>My Responsibilities</h2>
+        <p>I was the sole designer, responsible for:</p>
+        <ul class="dots">
+          <li>Understanding the problem, users and business</li>
+          <li>Brand identity and guidelines</li>
+          <li>The design system</li>
+          <li>Competition analysis</li>
+          <li>Wireframes, from sketches to high fidelity</li>
+          <li>Visual design</li>
+        </ul>
+      </div>
+      <figure><button class="zoom" type="button"><img class="shot" src="img/multibagg/team-call.jpg" width="1024" height="557" alt="A video call with the Multibagg team" loading="lazy"></button></figure>
+    </div>
+    <div class="users reveal">
+      <h2>Users</h2>
+      <p class="users-lead">Young investors who have money to grow, but not yet the confidence to pick stocks on their own.</p>
+      <dl class="persona">
+        <div><dt>Who they are</dt><dd>Young earners with disposable income</dd></div>
+        <div><dt>What they want</dt><dd>To build wealth on their own judgement</dd></div>
+        <div><dt>What gets in the way</dt><dd>Tips instead of research, too much data, and self-doubt</dd></div>
+        <div><dt>What Multibagg gives them</dt><dd>Plain answers from Iris, and the tools to analyse any stock themselves</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- 6 · My approach -->
+<section class="ch" id="approach" data-ch="Approach">
+  <div class="wrap">
+    <h2 class="reveal">My Approach</h2>
+    <p class="lede reveal">I started knowing almost nothing about the stock market. I learned by watching my father trade, listening to team discussions, and reading books and online resources.</p>
+    <figure class="approach reveal"><button class="zoom" type="button"><img src="img/multibagg/v3/approach.webp" width="1720" height="605" alt="My process, hand-drawn: getting a brief about a feature, understanding the concept, referencing and competitive analysis, wireframing and layouts, then after feedback and iterations, high-fidelity screens, prototyping, dev handoff explaining the devs, and making sure the design is replicated properly. A second flow: UI/UX audit of the platform, finding out design gaps, suggesting improvements." loading="lazy"></button></figure>
+  </div>
+</section>
+
+<!-- 7 · Research: benchmarking, every day -->
+<section class="ch band bench" id="research" data-ch="Research">
+  <div class="wrap">
+    <div class="bench-head reveal">
+      <h2>Research: benchmarking, every day</h2>
+      <p class="lede">Benchmarking was part of my daily routine. I kept studying other investing platforms, and each one shaped a different part of Multibagg.</p>
+    </div>
+    <div class="orbit reveal">
+      <div class="rings" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="orbit-core"><img src="img/multibagg/v3/mb-mark.webp" width="360" height="258" alt=""><b>Multibagg</b></div>
+      <ul class="orbit-list" aria-label="Platforms I benchmarked, and what each taught me">
+        <li style="--i:0"><img src="img/multibagg/v3/bm-tickertape.png" width="160" height="160" alt="" loading="lazy"><b>Tickertape</b><span>Creative layouts and mockups</span></li>
+        <li style="--i:1"><img src="img/multibagg/v3/bm-groww.png" width="160" height="160" alt="" loading="lazy"><b>Groww</b><span>Minimal design</span></li>
+        <li style="--i:2"><img src="img/multibagg/v3/bm-trendlyne.png" width="160" height="160" alt="" loading="lazy"><b>Trendlyne</b><span>Charts and graphs</span></li>
+        <li style="--i:3"><img src="img/multibagg/v3/bm-dhan.png" width="160" height="160" alt="" loading="lazy"><b>Dhan</b><span>Showing lots of data, creatively</span></li>
+        <li style="--i:4"><img src="img/multibagg/v3/bm-tijori.png" width="64" height="64" alt="" loading="lazy"><b>Tijori</b><span>Design inspiration</span></li>
+        <li style="--i:5"><img src="img/multibagg/v3/bm-screener.png" width="160" height="160" alt="" loading="lazy"><b>Screener</b><span>Stock screens and filters</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 8 · Ideation phase -->
+<section class="ch" id="ideation" data-ch="Ideation">
+  <div class="wrap">
+    <div class="idea-text reveal">
+      <h2>Ideation Phase</h2>
+      <p class="idea-lead">Here’s a glimpse of how I think while designing a page.</p>
+      <div class="idea-context">
+        <p class="ctx-label">Context</p>
+        <p class="ctx-main">Stockhome is where people come to really understand a stock.</p>
+        <p>The job isn’t to put all the data on screen. It’s to decide what matters: what to show, what to skip, and what should stand out first, so every number is easy to scan and act on.</p>
+        <p class="ctx-end">Because in the stock market, even the smallest detail can change a decision.</p>
       </div>
     </div>
-  </section>
-
-  <section class="chapter" id="screens" data-stop="Final screens">
-    <div class="wrap">
-      <header class="reveal"><span class="num">07</span><h2>High fidelity screens</h2></header>
-      <div class="grid g2 reveal" style="gap:40px 28px;align-items:start">
-        <figure class="shot"><button class="frame px" type="button"><img src="img/multibagg/hifi-stockhome.jpg" alt="The Stockhome page for Reliance Industries on a desktop monitor: price, market cap, P/E, discovery themes, the investment checklist and the price graph" loading="lazy"></button>
-          <figcaption><b>Stockhome page</b>This page is essentially a single-company dashboard which combines live market data, company fundamentals, and future estimates to help users evaluate a stock from multiple perspectives.</figcaption></figure>
-        <figure class="shot"><div class="pair" style="--cols:1.334fr .483fr"><button class="frame px" type="button"><img src="img/multibagg/hifi-ask-iris.jpg" alt="The Ask Iris page on a desktop monitor: Be a Pro Investor, with a question box and chips for For you, Trending, Portfolio, Stocks and Screening" loading="lazy"></button><button class="frame px" type="button"><img src="img/multibagg/hifi-ask-iris-mobile.jpg" alt="The same Ask Iris page on a phone, with the bottom tab bar: Dashboard, Portfolio, Ask Iris, Discovery and Timeline" loading="lazy"></button></div>
-          <figcaption><b>Ask Iris page</b>Ask Iris is an AI-powered equity research assistant inside Multibagg that helps users understand markets, analyze companies, compare peers, and interpret news, quickly and in simple language.</figcaption></figure>
-        <figure class="shot"><button class="frame px" type="button"><img src="img/multibagg/hifi-discovery.jpg" alt="The Discovery page on a desktop monitor: theme cards such as 3D Printing, 5G Technology, Agriculture Technology, Artificial Intelligence, Battery Technology and Biotechnology, each with views and a count of companies" loading="lazy"></button>
-          <figcaption><b>Discovery page</b>Instead of searching for stocks one by one, this page lets users explore the market through themes.</figcaption></figure>
-        <figure class="shot"><button class="frame px" type="button"><img src="img/multibagg/hifi-dashboard.jpg" alt="The user dashboard on a desktop monitor: Good morning, Samiksha, a portfolio breakdown ring, counts of AI prompts, stocks researched and watchlisted stocks, and a market poll" loading="lazy"></button>
-          <figcaption><b>User Dashboard</b>A personalized dashboard that shows user metrics and insights based on their activity and usage on Multibagg.</figcaption></figure>
+    <figure class="wf-pair reveal">
+      <div class="wf-row">
+        <button class="zoom" type="button"><img src="img/multibagg/stockhome-first.jpg" width="1494" height="972" alt="Stockhome's first thought wireframe: a sticky sidebar with the stock, its price and the investment checklist, and a sticky navigation bar over the overview, price graph and company profile" loading="lazy"></button>
+        <span class="wf-arrow" aria-hidden="true">→</span>
+        <button class="zoom" type="button"><img src="img/multibagg/v3/stockhome-iterated-titled.webp" data-full="img/multibagg/stockhome-iterated.jpg" width="1688" height="776" alt="Stockhome after multiple iterations, annotated: stock name and ticker name for easier recognition; price as hero with the two most important metrics, market cap and P/E ratio; the description removed from the top; a clear guide on how to read the checklist" loading="lazy"></button>
       </div>
-      <p class="note reveal">Note: The device mockups and backgrounds were generated using ChatGPT, while the screens inside are completely designed by me.</p>
-    </div>
-  </section>
+      <figcaption>Stockhome, from the first wireframe to the version after several rounds.</figcaption>
+    </figure>
 
-  <section class="chapter" id="visual" data-stop="Visual design">
-    <div class="wrap">
-      <header class="reveal"><span class="num">08</span><h2>Visual designs</h2></header>
-      <div class="reveal">
-        <p>Since this was a new platform, I wanted users to quickly understand what it offers, visually. To make that easier, I <strong>grouped</strong> related features together instead of showing everything separately.</p>
-        <p>For example, the top 4 key features from the stock home were placed in one section, all AI-driven features were grouped together, and everyday essentials like market analysis and commonly tracked investor data were kept in another group.</p>
-        <p><strong>This ended up being one of my favorite challenges to work on.</strong> Here are some of the visual designs for the homepage, designed from scratch.</p>
+    <h3 class="h3 reveal more-wf">More from the ideation phase</h3>
+    <div class="wf-grid wf-a reveal">
+      <figure><button class="zoom" type="button"><img src="img/multibagg/v3/wf-sketch.webp" width="515" height="812" alt="Paper sketches for a results summary and an FII inflow card, with a declared-results strip pasted in" loading="lazy"></button><figcaption>Paper sketches: results summary and FII inflow</figcaption></figure>
+      <figure><button class="zoom" type="button"><img src="img/multibagg/v3/wf-dash-final.webp" width="1008" height="925" alt="Dashboard ideation wireframes beside the final homepage for logged-in users, in light and dark" loading="lazy"></button><figcaption>Dashboard: wireframe to the final homepage, light and dark</figcaption></figure>
+    </div>
+    <div class="wf-grid wf-b reveal">
+      <figure><button class="zoom" type="button"><img src="img/multibagg/v3/wf-dash-sizes.webp" width="1135" height="1536" alt="Dashboard wireframes at two widths, with two versions of the Profile Overview card" loading="lazy"></button><figcaption>Dashboard wireframes at two widths</figcaption></figure>
+      <figure><button class="zoom" type="button"><img src="img/multibagg/v3/wf-profile.webp" width="1154" height="706" alt="Two layouts of the Profile Overview card: icons on the left of each stat, and icons on the right inside a bordered card" loading="lazy"></button><figcaption>Profile Overview card: two layouts</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 9 · Final design: Stockhome, and how it reads -->
+<section class="ch" id="stockhome" data-ch="Stockhome">
+  <div class="wrap">
+    <h2 class="reveal">Stockhome: people look for the price first</h2>
+    <p class="lede reveal">The page itself was a given. What it leads with, and in what order, was my call.</p>
+
+    <div class="reads reveal">
+      <!-- TODO(Samiksha): replace with the flat Figma export of the final Stockhome when you send it. -->
+      <figure class="reads-img"><button class="zoom" type="button"><img src="img/multibagg/hifi-stockhome.jpg" width="1430" height="1072" alt="The final Stockhome for Reliance Industries on a desktop monitor: price, market cap, P/E, discovery themes, the investment checklist and the price graph" loading="lazy"></button><figcaption>The final Stockhome</figcaption></figure>
+      <div class="reads-text">
+        <h3>How the page reads, top to bottom</h3>
+        <p class="reads-ex">Example: the live <a href="https://www.multibagg.ai/stocks/hdfc-bank-ltd-MBEQU5391" target="_blank" rel="noopener">HDFC Bank page ↗</a></p>
+        <ol class="steps">
+          <li><b>Recognise it</b><p>The name sits with its ticker: HDFC Bank Ltd, HDFCBANK.</p></li>
+          <li><b>See the price</b><p>The price leads, with market cap and P/E beside it.</p></li>
+          <li><b>See the trend</b><p>The price graph comes before any company description.</p></li>
+          <li><b>Read the signals</b><p>The Investment Checklist sums up performance, valuation, growth, profitability, technicals and risk in plain words, with a guide to reading it. It never says whether to buy.</p></li>
+          <li><b>Go deeper</b><p>Tabs lead into the detail:</p>
+            <ul class="tabs" aria-label="Stockhome tabs, in order"><li>Overview</li><li>Technicals</li><li>Forecast</li><li>Peers</li><li>Financials</li><li>Shareholdings</li><li>Projection</li><li>Documents</li><li>Actions</li><li>Announcements</li><li>Articles</li></ul></li>
+          <li><b>Ask</b><p>Anything still unclear goes to Iris.</p></li>
+        </ol>
       </div>
-      <figure class="shot reveal" style="margin-top:28px"><button class="frame pad px" type="button"><img src="img/multibagg/visual-designs.jpg" alt="Homepage feature cards: Financial Statements, Key Metrics, Screener with Voice Input, Watchlist, Technical Analysis, Forecasting, AI Assistant, Summarize with a click, Market Analysis, F.I.R.E, Timeline and MB Corner" loading="lazy"></button>
-        <figcaption>Financial Statements · Key Metrics · Screener with Voice Input · Watchlist · Technical Analysis · Forecasting · AI Assistant · Summarize with a click · Market Analysis · F.I.R.E · Timeline · MB Corner</figcaption></figure>
     </div>
-  </section>
 
-  <section class="chapter" id="iterations" data-stop="Iterations">
-    <div class="wrap">
-      <header class="reveal"><span class="num">09</span><h2>Glimpse of iterations</h2></header>
-      <figure class="shot reveal"><button class="frame pad px" type="button"><img src="img/multibagg/iterations.jpg" alt="Three iterations each of the Market analysis card (from a world map, to a globe, to a list of global indices with a market breadth ring) and the Forecasting card" loading="lazy"></button>
-        <figcaption><b>Market analysis mockup · Forecasting mockup</b>Each card went through three rounds, left to right.</figcaption></figure>
-    </div>
-  </section>
+    <h3 class="h3 reveal check-h">Plain words beside the numbers</h3>
+    <p class="lede reveal">Beginners struggle to read financial metrics, so each area is described in simple words. Multibagg never says whether a stock is good or bad; it helps people analyse it.</p>
+    <figure class="check reveal">
+      <div class="check-img"><button class="zoom" type="button"><img src="img/multibagg/mb-checklist.webp" width="1400" height="207" alt="The investment checklist: Performance, Steady Performer, neutral; Valuation, Undervalued; Growth, Exceptional, positive; Profitability, Moderate Margin, neutral; Risk, High Risk, negative; Technicals, Bullish, positive" loading="lazy"></button></div>
+      <ul class="anno" aria-label="What the checklist does">
+        <li style="--x:9%">Simple words, not ratios</li>
+        <li style="--x:48%">One icon shows the direction of each signal</li>
+        <li style="--x:96%">Each area read separately</li>
+      </ul>
+    </figure>
+  </div>
+</section>
 
-  <section class="chapter" id="testimonials" data-stop="Testimonials">
-    <div class="wrap">
-      <header class="reveal"><span class="num">10</span><h2>Some user testimonials</h2></header>
-      <figure class="shot reveal" style="--ar:16 / 8"><button class="frame px" type="button"><img src="img/multibagg/testimonials.jpg" alt="User testimonials on scattered notes, such as: Iris helped me avoid a major mistake; Super intuitive and amazing UI/UX; Multibagg has changed how I research companies" loading="lazy"></button></figure>
+<!-- 10 · Final design: Iris -->
+<section class="ch" id="iris" data-ch="Iris">
+  <div class="wrap">
+    <h2 class="reveal">Iris: AI answers people can check</h2>
+    <p class="lede reveal">Answers take time, they can be wrong, and people act on them with real money.</p>
+    <h3 class="h3 reveal">Three ways I made Iris easier to trust</h3>
+    <div class="trust reveal">
+      <figure><h4>Show the thinking</h4><p>Each step is visible while people wait.</p><button class="zoom" type="button"><img src="img/multibagg/v3/iris-thinking.webp" data-full="img/multibagg/trust-thinking.jpg" width="720" height="405" alt="Iris thought for 13.48 seconds and lists each step: parsing the query, scanning databases, fetching sector details and live data, drafting the answer" loading="lazy"></button></figure>
+      <figure><h4>Show the sources</h4><p>Every answer lists where it came from.</p><button class="zoom" type="button"><img src="img/multibagg/v3/iris-sources.webp" data-full="img/multibagg/trust-sources.jpg" width="438" height="958" alt="The Sources panel: 23 sources, a sector database and web pages such as NSE India, 5paisa, Multibagg, Economic Times and Tickertape" loading="lazy"></button></figure>
+      <figure><h4>Admit mistakes</h4><p>A clear reminder to check important facts.</p><button class="zoom" type="button"><img src="img/multibagg/v3/iris-mistakes.webp" data-full="img/multibagg/trust-mistakes.jpg" width="550" height="88" alt="Under the Iris question box: AI can make mistakes. Check important information." loading="lazy"></button></figure>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="next">
-    <div class="wrap reveal">
-      <a class="card-next" href="elevator.html" style="--n0:#ff8a3d; --n1:#ff4f8b"><span><small>Next stop · 02</small><strong>Elevator</strong></span><span class="go" aria-hidden="true">→</span></a>
-      <div class="more"><a class="btn ghost" href="../pixel-bloom.html#work">← Back to the work tour</a><a class="btn" href="../riff.html">Chat with Riff</a></div>
+<!-- 11 · Design system, as a set of building blocks -->
+<section class="ch dsys" id="system" data-ch="Design system">
+  <div class="wrap">
+    <h2 class="reveal">One design system behind 300+ screens</h2>
+    <p class="lede reveal">I built it from scratch, in light and dark, and designed the icons the product was missing.</p>
+    <div class="blocks reveal">
+
+      <article class="blk span-3 blk-persona">
+        <div class="blk-demo persona-demo">
+          <div class="scale"><span>Too serious</span><div class="track"><i></i><b>Multibagg</b></div><span>Too childish</span></div>
+          <p class="persona-q">A friendly, knowledgeable friend</p>
+        </div>
+        <p class="blk-n">Block 01</p><h3>Personality and design language</h3><p>Multibagg speaks like a friend who knows the market: not too serious, not too childish. That shows in simple layouts and a clean hierarchy, so the data never feels intimidating.</p>
+      </article>
+
+      <article class="blk span-2">
+        <div class="blk-demo sw-row">
+          <span style="--c:#4990f2"><i></i>Primary<code>#4990F2</code></span>
+          <span style="--c:#1f2836"><i></i>Ink<code>#1F2836</code></span>
+          <span style="--c:#9ca3af"><i></i>Muted<code>#9CA3AF</code></span>
+          <span style="--c:#f2f4f6"><i></i>Surface<code>#F2F4F6</code></span>
+          <span style="--c:#21c45d"><i></i>Positive<code>#21C45D</code></span>
+          <span style="--c:#f97216"><i></i>Neutral<code>#F97216</code></span>
+          <span style="--c:#ef4444"><i></i>Negative<code>#EF4444</code></span>
+        </div>
+        <p class="blk-n">Block 02</p><h3>Colour palette</h3><p>One blue for actions; green, orange and red only to show the direction of a signal.</p>
+      </article>
+
+      <article class="blk">
+        <div class="blk-demo type-demo"><span class="a1">Aa</span><span class="a2">Aa</span><span class="a3">Aa</span><span class="a4">Aa</span></div>
+        <p class="blk-n">Block 03</p><h3>Typography</h3><p>Inter. We tried several typefaces over time, Jost among them; Inter stayed the longest.</p>
+      </article>
+
+      <article class="blk">
+        <div class="blk-demo steps2"><i style="--s:10"></i><i style="--s:14"></i><i style="--s:16"></i><i style="--s:20"></i><i style="--s:28"></i><i style="--s:36"></i><i style="--s:44"></i>
+          <div class="steps2-n"><span>10</span><span>14</span><span>16</span><span>20</span><span>28</span><span>36</span><span>44</span></div></div>
+        <p class="blk-n">Block 04</p><h3>2-point grid</h3><p>Every size, space and radius is a multiple of 2, so spacing stays even across 300+ screens.</p>
+      </article>
+
+      <article class="blk span-2">
+        <div class="blk-demo cols"><span class="cols-m">120</span><div class="cols-in"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="cols-m">120</span></div>
+        <p class="blk-n">Block 05</p><h3>Layout grid</h3><p>Desktop at 1440 × 1024: 12 columns of 71 px, 32 px gutters and 120 px margins. Everything inside it sits on the 2-point grid.</p>
+      </article>
+
+      <!-- TODO(Samiksha): add the tablet and mobile breakpoint widths (and the radius value below). -->
+      <article class="blk span-2">
+        <div class="blk-demo devices"><span class="dv dv-d"><b>Desktop</b><small>1440</small></span><span class="dv dv-t"><b>Tablet</b></span><span class="dv dv-m"><b>Mobile</b></span></div>
+        <p class="blk-n">Block 06</p><h3>Breakpoints</h3><p>Three layouts, for desktop, tablet and mobile, built from the same components.</p>
+      </article>
+
+      <article class="blk">
+        <div class="blk-demo radii"><span>Button</span><span class="r-card">Card</span><span>Chip</span></div>
+        <p class="blk-n">Block 07</p><h3>Corner radius</h3><p>One radius for buttons, cards and chips, on the 2-point grid, so every surface feels part of one family.</p>
+      </article>
+
+
+      <article class="blk span-3">
+        <div class="blk-demo states" role="table" aria-label="Button types and their states">
+          <div role="row" class="st-head"><span role="columnheader"></span><span role="columnheader">Default</span><span role="columnheader">Hover</span><span role="columnheader">Pressed</span><span role="columnheader">Processing</span><span role="columnheader">Disabled</span></div>
+          <div role="row"><span role="rowheader">Solid</span><span role="cell"><i class="b solid">Button</i></span><span role="cell"><i class="b solid hov">Button</i></span><span role="cell"><i class="b solid pre">Button</i></span><span role="cell"><i class="b solid">↻ Button</i></span><span role="cell"><i class="b solid dis">Button</i></span></div>
+          <div role="row"><span role="rowheader">Outline</span><span role="cell"><i class="b out">Button</i></span><span role="cell"><i class="b out hov">Button</i></span><span role="cell"><i class="b out pre">Button</i></span><span role="cell"><i class="b out">↻ Button</i></span><span role="cell"><i class="b out dis">Button</i></span></div>
+          <div role="row"><span role="rowheader">Text</span><span role="cell"><i class="b txt">Button</i></span><span role="cell"><i class="b txt hov">Button</i></span><span role="cell"><i class="b txt pre">Button</i></span><span role="cell"><i class="b txt">↻ Button</i></span><span role="cell"><i class="b txt dis">Button</i></span></div>
+        </div>
+        <p class="blk-n">Block 08</p><h3>Button types and states</h3><p>Solid, outline and text buttons, each with five states.</p>
+      </article>
+
+      <article class="blk">
+        <div class="blk-demo icons"><span title="Performance" role="img" aria-label="Performance"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M7 12.5l3-3 2.5 2 4-4"/><path d="M12 16v4M8.5 20h7"/></svg></span><span title="Valuation" role="img" aria-label="Valuation"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M8 20h8M5 7h14"/><path d="M5 7l-2.5 6a2.5 2.5 0 0 0 5 0L5 7zM19 7l-2.5 6a2.5 2.5 0 0 0 5 0L19 7z"/></svg></span><span title="Growth" role="img" aria-label="Growth"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="13" width="4" height="7" rx="1"/><rect x="10" y="9" width="4" height="11" rx="1"/><rect x="16" y="4" width="4" height="16" rx="1"/></svg></span><span title="Profitability" role="img" aria-label="Profitability"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 7.5h7M8.5 10.5h7M10.5 7.5c3 0 3 6-1.5 6l4.5 3.5"/></svg></span><span title="Risk" role="img" aria-label="Risk"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.2a2 2 0 0 1 3.4 0l7.4 12.8a2 2 0 0 1-1.7 3H4.6a2 2 0 0 1-1.7-3z"/><path d="M12 9.5v4M12 16.8v.1"/></svg></span><span title="Technicals" role="img" aria-label="Technicals"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.83 10.47 L21.12 10.81 L21.12 13.19 L18.83 13.53 L17.91 15.75 L19.29 17.61 L17.61 19.29 L15.75 17.91 L13.53 18.83 L13.19 21.12 L10.81 21.12 L10.47 18.83 L8.25 17.91 L6.39 19.29 L4.71 17.61 L6.09 15.75 L5.17 13.53 L2.88 13.19 L2.88 10.81 L5.17 10.47 L6.09 8.25 L4.71 6.39 L6.39 4.71 L8.25 6.09 L10.47 5.17 L10.81 2.88 L13.19 2.88 L13.53 5.17 L15.75 6.09 L17.61 4.71 L19.29 6.39 L17.91 8.25 Z"/><circle cx="12" cy="12" r="3"/></svg></span></div>
+        <p class="blk-n">Block 09</p><h3>Icons</h3><p>Where the product needed an icon that didn’t exist, I designed it, keeping one stroke weight across the set.</p>
+      </article>
+
+      <article class="blk span-2 blk-file">
+        <div class="blk-demo file-demo"><button class="zoom" type="button"><img src="img/multibagg/v3/ds-spec.webp" width="1200" height="2251" alt="A page from my design-system file: the desktop grid (1440 by 1024, 12 columns, 32 px gutters, 120 px margins), button sizes small, medium and large with and without icons, and button states for solid, outline and text buttons" loading="lazy"></button></div>
+        <p class="blk-n">From the file</p><h3>The source page</h3><p>The grid and button specs, as they sit in my design-system file.</p>
+      </article>
     </div>
-  </section>
+    
+  </div>
+</section>
+
+<!-- 12 · Mockups and their iterations -->
+<section class="ch" id="mockups" data-ch="Mockups">
+  <div class="wrap">
+    <h2 class="reveal">Mockups, round by round</h2>
+    <p class="lede reveal">Feature cards went through several rounds before they shipped.</p>
+    <div class="rounds reveal">
+      <h3>Market Analysis</h3>
+      <div class="rounds-row">
+        <button class="zoom" type="button"><img src="img/multibagg/mb-iter-market-1.webp" width="686" height="522" alt="Market Analysis card, round 1: a world map with index labels" loading="lazy"></button>
+        <button class="zoom" type="button"><img src="img/multibagg/mb-iter-market-2.webp" width="686" height="522" alt="Market Analysis card, round 2: a globe with index labels and a 76 percent ring" loading="lazy"></button>
+        <button class="zoom" type="button"><img src="img/multibagg/mb-iter-market-3.webp" width="686" height="522" alt="Market Analysis card, round 3: a list of global indices beside a 76 percent ring" loading="lazy"></button>
+      </div>
+    </div>
+    <div class="rounds reveal">
+      <h3>Forecasting</h3>
+      <div class="rounds-row">
+        <button class="zoom" type="button"><img src="img/multibagg/mb-iter-forecast-1.webp" width="686" height="512" alt="Forecasting card, round 1" loading="lazy"></button>
+        <button class="zoom" type="button"><img src="img/multibagg/mb-iter-forecast-2.webp" width="686" height="512" alt="Forecasting card, round 2" loading="lazy"></button>
+        <button class="zoom" type="button"><img src="img/multibagg/mb-iter-forecast-3.webp" width="686" height="512" alt="Forecasting card, round 3" loading="lazy"></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Closing -->
+<section class="ch closing" id="closing" data-ch="Closing">
+  <div class="wrap reveal">
+    <p class="close-kicker">Built from scratch</p>
+    <p class="close-line">Multibagg began as a blank page and a small founding team, and I was one of them. After many sleepless nights building it together, it went on to be <b>featured on Shark Tank</b>.</p>
+  </div>
+</section>
+
+<nav class="next wrap" aria-label="More work">
+  <a class="next-card" href="elevator.html"><small>Next case study</small><b>Elevator</b><span aria-hidden="true">→</span></a>
+  <div class="next-links"><a href="../pixel-bloom.html#work">← Back to all work</a><a href="../riff.html">Chat with Riff</a></div>
+</nav>
 </main>
-<footer class="end">Samiksha Anasane · UX designer</footer>
-<nav class="stops" aria-label="Sections of this case study"><ol></ol></nav>
-<dialog id="lightbox" aria-label="Picture, full size"><header><p></p><button type="button">Close ✕</button></header><img alt=""></dialog>
-<script src="project.js?v=20261214" defer></script>
+
+<footer class="foot"><span class="px" aria-hidden="true">■</span> Samiksha Anasane · UX designer</footer>
+
+<dialog class="lb" aria-label="Image, full size">
+  <button class="lb-close" type="button" aria-label="Close">✕</button>
+  <button class="lb-prev" type="button" aria-label="Previous image">←</button>
+  <figure><img alt=""><figcaption></figcaption></figure>
+  <button class="lb-next" type="button" aria-label="Next image">→</button>
+</dialog>
+<script src="multibagg.js?v=20261229g" defer></script>
 </body>
 </html>

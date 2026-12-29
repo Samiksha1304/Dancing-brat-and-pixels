@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Semester 1 notebook</title>
+<meta name="claude:search" content="A smart notebook of handwritten semester course notes (Ergonomics, Human Factors, TDS and more), cleaned up and redrawn, in one book. Opens on a wooden bookshelf where each course is a shelf section and each chapter a book that pops up on hover, then a library of courses with pastel chapter cards, and reads two pages side by side on desktop, compare each clean page with the original handwritten page, and search a word to see everywhere it appears. Looks like white ruled Cornell-style notebook paper with neat handwriting and pastel highlighter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Patrick+Hand&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Inter:wght@400;500;600&family=Marcellus&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study, calm and personal
+   IDEA her Cornell-style notebook: white ruled paper, neat handwriting, pastel highlighter
+   PICTURE the page itself, with her diagrams redrawn cleanly in ink
+   COLOUR white, soft ink, lavender lead, pastel green, blue, pink, yellow highlights
+   TYPE Pacifico for page titles, Patrick Hand for everything else
+   LAYOUT laptop: clean page + original side by side; phone: one page, tap to see original */
+:root{color-scheme:light;--desk:#ffffff;--paper:#ffffff;--ink:#2b2b33;--soft:#6c6c78;--rule:#e4e7f0;--line:#dfe6f3;--blue:#7b52c9;--hl:#fbeca6;--lav:#e6dcf8;--grn:#d6f0cf;--sky:#d6e7fb;--pnk:#f9d9e3;--red:#e0607a;--green:#5aa55a;--org:#f0a060}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#fff;color:var(--ink);font:20px/1.5 "Patrick Hand","Comic Sans MS",cursive;overflow-x:clip}
+button,input{font:inherit;color:inherit;cursor:pointer}
+.top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px max(4vw,16px);background:#fff;border-bottom:1.5px solid var(--rule)}
+.top h1{margin:0;font:400 26px/1.3 Pacifico,cursive;flex:1 1 auto;white-space:nowrap;color:var(--ink)}
+.srch{flex:1 1 260px;max-width:420px;position:relative}
+.srch input{width:100%;height:44px;border-radius:22px;border:1.5px solid #cfc3ea;padding:0 18px;font-size:18px;background:#fff;cursor:text}
+.srch input:focus{outline:3px solid var(--lav)}
+.res{position:absolute;top:50px;left:0;right:0;max-height:70vh;overflow:auto;background:#fff;border:1.5px solid var(--rule);border-radius:14px;box-shadow:0 12px 30px #0002;padding:8px;display:none}
+.res.on{display:block}
+.res a{display:block;padding:10px 12px;border-radius:10px;color:inherit;text-decoration:none;line-height:1.35}
+.res a:hover,.res a:focus{background:var(--lav);outline:none}
+.res b{display:block;font-size:16px;color:var(--blue);font-weight:400}
+.res .sum{padding:8px 12px 10px;font-size:17px;color:var(--soft);border-bottom:1px solid var(--rule)}
+mark{background:var(--hl);color:inherit;border-radius:4px;padding:0 3px}
+.stage{margin:0 auto;padding:12px max(1.5vw,10px) 84px}
+.spread{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.page{background:#fff;border:1.5px solid var(--rule);border-radius:10px;padding:clamp(22px,4vw,44px) clamp(16px,4vw,48px);background-image:repeating-linear-gradient(transparent 0 29px,var(--line) 29px 30px);background-position:0 12px;position:relative}
+h2{font:400 clamp(30px,5vw,44px)/1.3 Pacifico,cursive;margin:0 0 10px;color:var(--ink)}
+h3{font:400 24px/1.2 "Patrick Hand",cursive;margin:30px 0 8px;letter-spacing:.02em}
+h3 span{background:var(--lav);padding:2px 12px;border-radius:8px;display:inline-block}
+.hl{background:var(--hl);border-radius:4px;padding:0 4px}
+.sub{color:var(--soft);margin:0 0 6px}
+ul,ol{padding-left:1.3em;margin:6px 0}
+li{margin:2px 0}
+ul.star{list-style:none;padding-left:0}
+ul.star li{padding-left:1.4em;position:relative}
+ul.star li::before{content:"✱";position:absolute;left:0;color:var(--blue)}
+.k{border-radius:5px;padding:0 4px;background:var(--lav)}
+.k.c1{background:var(--grn)}.k.c2{background:var(--sky)}.k.c3{background:var(--pnk)}.k.c4{background:var(--hl)}
+.box{display:inline-block;border:2px dashed var(--blue);padding:6px 18px;font-size:24px;border-radius:40px;margin:8px 0;background:#fff}
+.note{border-left:4px solid var(--blue);padding:8px 14px;margin:12px 0;background:#f6f1fd;border-radius:0 10px 10px 0}
+.assign{background:#e9dffa;border-radius:4px;padding:6px 18px 14px;margin:30px 0 8px;box-shadow:3px 4px 0 #d3c4f0;position:relative}
+.assign::before{content:"";position:absolute;top:-10px;left:50%;width:70px;height:18px;margin-left:-35px;background:#2b2b33;border-radius:2px;opacity:.85}
+.assign h3{margin-top:14px}
+.empty{color:var(--soft)}
+figure{margin:14px 0;text-align:center}
+figure svg{width:100%;height:auto;display:block;margin:0 auto}
+svg text{font-family:"Patrick Hand",cursive;fill:var(--ink)}
+.ln{stroke:var(--ink);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;padding:0;list-style:none;counter-reset:s}
+.steps li{flex:1 1 150px;border:1.5px solid #cfc3ea;background:#fff;border-radius:12px;padding:8px 12px;margin:0;counter-increment:s;line-height:1.35}
+.steps li b{display:block;font-weight:400;font-size:22px}
+.steps li b::before{content:counter(s) ". ";color:var(--blue)}
+.bars{margin:10px 0 4px}
+.bar{display:grid;grid-template-columns:9em minmax(0,1fr);align-items:center;gap:10px;margin:6px 0;font-size:18px}
+.bar i{display:block;height:20px;border-radius:6px;background:#b9a2ea}
+.bar.h i{background:#f3b3c4}
+.two-col{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:4px 28px;align-items:start}
+.links{margin-top:34px;padding-top:14px;border-top:2px solid var(--rule);font-size:18px}
+.chip{display:inline-flex;align-items:center;min-height:40px;margin:4px 6px 0 0;padding:2px 14px;border-radius:20px;border:1.5px solid var(--blue);background:#fff;color:var(--blue);font-size:18px}
+.chip:hover{background:var(--lav)}
+.flash{animation:fl 1.6s ease-out}
+@keyframes fl{from{background:var(--hl)}}
+@media(prefers-reduced-motion:reduce){.flash{animation:none}}
+.cover{text-align:center;padding-block:clamp(40px,8vw,80px)}
+.cover h2{font-size:clamp(52px,10vw,90px)}
+.cover .sem{font-size:26px;color:var(--blue)}
+.toc{list-style:none;padding:0;margin:26px auto 0;max-width:540px;text-align:left}
+.toc li{margin:0}
+.toc button{display:flex;width:100%;gap:12px;align-items:baseline;min-height:52px;padding:8px 6px;border:0;border-bottom:1.5px dashed #cfc3ea;background:none;text-align:left}
+.toc button:hover{background:#f6f1fd}
+.toc .n{font-size:26px;color:var(--blue);width:1.2em}
+.toc .t{font-size:26px;line-height:1.2;flex:1}
+.toc .p{font-size:16px;color:var(--soft);white-space:nowrap}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;align-items:center;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(#fff0,#fff 40%)}
+.nav button{min-width:48px;height:46px;border-radius:23px;border:1.5px solid #cfc3ea;background:var(--lav);padding:0 20px;font-size:19px}
+.nav button:disabled{opacity:.35;cursor:default}
+.nav .pg{color:var(--soft);font-size:17px;min-width:7em;text-align:center}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media(max-width:600px){body{font-size:19px}.top h1{font-size:21px}.bar{grid-template-columns:7.5em minmax(0,1fr);font-size:16px}}
+.crs{font:400 30px/1.2 Pacifico,cursive;margin:26px 0 4px;color:var(--ink)}
+.tbl{border-collapse:collapse;width:100%;font-size:18px;background:#fff}
+.tbl th,.tbl td{border:1.5px solid #cfc3ea;padding:6px 10px;text-align:left;vertical-align:top}
+.tbl th{background:var(--lav);font-weight:400}
+.tl{list-style:none;padding:0}
+.tl li{border-left:3px solid #cfc3ea;padding:2px 0 12px 16px;position:relative}
+.tl li::before{content:"";position:absolute;left:-8px;top:8px;width:13px;height:13px;border-radius:50%;background:var(--lav);border:2px solid var(--blue)}
+.tl b{display:block;color:var(--blue);font-weight:400;font-size:21px}
+.cols3{columns:3 9em;column-gap:24px;padding-left:1.5em}
+.mono{list-style:none;padding:0;letter-spacing:.12em}
+.dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;margin:8px 0}
+.dl dt{background:var(--lav);border-radius:6px;padding:0 8px;height:fit-content}
+.dl dd{margin:0}
+@media(max-width:600px){.dl{grid-template-columns:minmax(0,1fr)}.dl dd{margin:0 0 8px}}
+.cm{display:grid;grid-template-columns:auto 1fr 1fr;gap:4px;max-width:280px;margin:0 auto;text-align:center}
+.cm b{font-weight:400;font-size:17px;align-self:center}
+.cm i{font-style:normal;padding:18px 0;border:1.5px solid var(--ink);border-radius:6px;font-size:22px}
+.stroop{font-size:30px;letter-spacing:.06em}
+.knobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.knobs svg{max-width:90px}
+.knobs figcaption{font-size:17px;line-height:1.3;color:var(--ink)}
+figcaption{font-size:16px;color:var(--soft)}
+.scroll{overflow-x:auto}
+.sketch{width:100%;max-width:820px;border-radius:10px;border:1px solid var(--rule);background:#fff;display:block;margin:0 auto}
+.tree{list-style:none;padding-left:0;border-left:3px solid #cfc3ea;margin-left:8px}
+.tree>li{padding:4px 0 8px 18px;position:relative}
+.tree>li::before{content:"";position:absolute;left:0;top:18px;width:12px;border-top:3px solid #cfc3ea}
+.tree b{background:var(--lav);border-radius:6px;padding:0 6px;font-weight:400}
+.tree ul{padding-left:1.2em}
+.cloudtypes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.cloudtypes div{border-radius:30px;padding:10px 16px;border:1.5px solid #cfd6e6;line-height:1.3;font-size:18px}
+.cloudtypes b{display:block;font-weight:400;font-size:20px}
+.cycle{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:22px 14px;counter-reset:c}
+.cycle li{border:1.5px solid var(--ink);border-radius:12px;padding:10px 14px;position:relative;line-height:1.3;font-size:18px;counter-increment:c}
+.cycle li b{display:block;font-weight:400;font-size:21px}
+.cycle li b::before{content:counter(c) ". ";color:var(--blue)}
+.cycle li i{display:block;font-style:normal;color:var(--blue);margin-bottom:2px}
+.back{color:var(--blue);margin-top:4px}
+.legend{list-style:none;padding:0}
+.legend i{display:inline-block;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--ink);margin-right:8px;vertical-align:-2px}
+.ladder{display:flex;align-items:flex-end;gap:4px;margin:12px 0 6px}
+.ladder div{flex:1 1 0;height:calc(48px + var(--h)*28px);background:var(--lav);border:1.5px solid var(--ink);border-radius:8px 8px 0 0;padding:6px 4px;font-size:16px;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.ladder div.ext{background:var(--grn)}
+.ladder b{display:block;font-weight:400;font-size:20px;color:var(--blue)}
+.tabs{flex:1 1 100%;display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;min-height:38px;border:1.5px solid #cfc3ea;border-bottom-width:4px;border-radius:12px 12px 4px 4px;background:#fff;padding:2px 16px;font-size:18px}
+.tabs button:nth-child(5n+1){border-bottom-color:#b9a2ea}.tabs button:nth-child(5n+2){border-bottom-color:#9fd39a}.tabs button:nth-child(5n+3){border-bottom-color:#9cc7ef}.tabs button:nth-child(5n+4){border-bottom-color:#efa6bd}.tabs button:nth-child(5n+5){border-bottom-color:#f2d55a}
+.tabs button.on{background:var(--lav)}
+.leaf{position:relative;min-width:0}
+.leaf>.page{border:0;border-radius:0;background:transparent;padding-top:8px}
+.leaf{background:#fff;border:1.5px solid var(--rule);border-radius:10px;background-image:repeating-linear-gradient(transparent 0 29px,var(--line) 29px 30px);background-position:0 12px}
+.rh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px clamp(16px,3vw,40px) 0;color:var(--blue);font-size:18px}
+.flipbtn{border:1.5px solid var(--blue);color:var(--blue);background:#fff;border-radius:20px;min-height:40px;padding:2px 16px;font-size:17px;flex:none}
+.orig{display:none;padding:10px clamp(16px,3vw,40px) 24px}
+.orig img{width:100%;display:block;border-radius:8px;border:1px solid var(--rule);background:#fff}
+.orig p{margin:0 0 10px;color:var(--soft);font-size:17px}
+.orig a{color:var(--blue)}
+.leaf.showorig .orig{display:block}
+.leaf.showorig>.page{display:none}
+.folio{text-align:center;color:var(--soft);font-size:16px;padding:0 0 12px}
+@media(min-width:1000px){
+.spread.book{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;height:calc(100svh - 190px);min-height:520px;filter:drop-shadow(0 10px 22px #0002)}
+.spread.book .leaf{overflow-y:auto;overscroll-behavior:contain;height:100%}
+.spread.book .leaf:first-child{border-radius:12px 0 0 12px;border-right:0;box-shadow:inset -18px 0 22px -18px #0003}
+.spread.book .leaf:last-child{border-radius:0 12px 12px 0;box-shadow:inset 18px 0 22px -18px #0003}
+.spread.book .leaf.blank{background-image:none}
+.spread.book h2{font-size:clamp(28px,2.6vw,40px)}
+}
+[hidden]{display:none!important}
+
+.home{min-height:100svh;background:#f1efea;padding:22px clamp(14px,3vw,40px) 0;overflow:hidden;color:#141311}
+.htop{display:flex;justify-content:space-between;align-items:center;font:400 clamp(15px,1.3vw,20px) Marcellus,Georgia,serif;letter-spacing:.02em}
+.hnums{display:flex;gap:10px}
+.hnums button{border:0;background:none;font:inherit;color:#141311;padding:4px 2px;min-width:22px;min-height:36px;cursor:pointer;transition:color .2s}
+.hnums button:hover,.hnums button:focus-visible{color:#e3a12f}
+.hhead{text-align:center;margin-top:clamp(0px,1vw,10px)}
+.kick{font:400 clamp(20px,2.2vw,34px)/1 Marcellus,Georgia,serif;margin:0;letter-spacing:.01em;animation:up .8s .05s both}
+.kick sup{font-size:.5em}
+.htitle{font:400 clamp(36px,7.4vw,124px)/1 Marcellus,Georgia,serif;margin:.06em 0 0;letter-spacing:-.005em;text-transform:uppercase;animation:up .9s .15s both}
+@keyframes up{from{opacity:0;transform:translateY(24px)}}
+.case{--wood:#c99a62;position:relative;width:min(1320px,100%);margin:clamp(22px,3vw,40px) auto 0;padding:0 clamp(14px,1.8vw,26px);
+ background:repeating-linear-gradient(90deg,#0000 0 3px,#7a4a2010 3px 4px,#0000 4px 11px,#ffffff0d 11px 12px),linear-gradient(90deg,#b98852,#d3a771 8%,#c69560 50%,#d3a771 92%,#b98852);
+ border-radius:6px 6px 0 0;box-shadow:0 30px 60px -20px #5a3a1a55,inset 0 2px 0 #e7c493;animation:up 1s .25s both}
+.case::before{content:"";display:block;height:clamp(16px,1.8vw,26px)}
+.sec{position:relative}
+.board{position:relative;z-index:2;height:clamp(26px,2.6vw,38px);margin:0 calc(-1*clamp(4px,.6vw,8px));display:flex;align-items:center;justify-content:center;
+ background:repeating-linear-gradient(0deg,#0000 0 2px,#8a5a2a14 2px 3px,#0000 3px 6px),linear-gradient(#e2bb85,#d4a86f 55%,#c3935a);
+ box-shadow:0 2px 0 #a8773f,0 8px 10px -2px #3a22104d;border-radius:2px;font:500 clamp(13px,1.35vw,20px) 'Barlow Condensed',Inter,sans-serif;letter-spacing:.06em;color:#5a3a1c}
+.board.top{margin-top:0}
+.bay{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:clamp(14px,2.6vw,40px);padding:clamp(56px,6vw,96px) clamp(10px,2vw,34px) 0;min-height:clamp(150px,15vw,220px);
+ background:repeating-linear-gradient(90deg,#0000 0 5px,#3a1f0a12 5px 6px,#0000 6px 17px,#ffffff08 17px 18px),linear-gradient(#5e3a1c 0,#7b4f2a 22%,#8a5b33 60%,#93633a);
+ box-shadow:inset 0 22px 24px -12px #1f10058c,inset 14px 0 18px -14px #1f100580,inset -14px 0 18px -14px #1f100580}
+.stack{display:flex;flex-direction:column;width:calc((100% - 2*clamp(14px,2.6vw,40px))/3);max-width:420px;padding-bottom:2px}
+.book{--b:#eee;--t:#141311;position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;height:clamp(44px,4.3vw,62px);margin-right:clamp(14px,1.4vw,22px);padding:0 clamp(12px,1.6vw,24px);
+ border:0;border-radius:2px 3px 3px 2px;background:linear-gradient(#ffffff1f,#0000 30%,#0000 75%,#0000001f),var(--b);color:var(--t);
+ font:600 calc(clamp(15px,1.55vw,24px)*var(--fs,1))/1 'Barlow Condensed',Inter,sans-serif;text-transform:uppercase;letter-spacing:.01em;text-align:left;cursor:pointer;
+ box-shadow:0 1px 0 #0003,0 3px 4px -1px #0006;transform:translateX(var(--x,0));transition:transform .35s cubic-bezier(.2,.9,.25,1.25),box-shadow .35s;z-index:1}
+.book::after{content:"";position:absolute;top:2px;bottom:2px;right:calc(-1*clamp(14px,1.4vw,22px));width:clamp(14px,1.4vw,22px);border-radius:0 3px 3px 0;
+ background:repeating-linear-gradient(0deg,#f7f3ea 0 1.5px,#d8d0bf 1.5px 2.5px);box-shadow:inset 3px 0 4px -2px #0004,1px 2px 3px -1px #0005}
+.book::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:#0000001a;border-radius:2px 0 0 2px}
+.book .bt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.book .bv{flex:none;font-size:clamp(14px,1.3vw,20px)}
+.book:hover,.book:focus-visible{transform:translate(var(--x,0),-22px) rotate(-2deg) scale(1.04);box-shadow:0 18px 22px -8px #000a;z-index:3;outline:none}
+.book.out{transition:transform .45s cubic-bezier(.5,0,.3,1),opacity .45s;transform:translate(var(--x,0),-60px) scale(1.12) rotate(-3deg);opacity:0;z-index:4}
+.shelf.play .book{animation:drop .9s cubic-bezier(.22,1.25,.36,1) both;animation-delay:calc(var(--i)*70ms + .45s)}
+@keyframes drop{0%{transform:translate(var(--x,0),-70vh) rotate(var(--r));opacity:0}55%{opacity:1}100%{transform:translateX(var(--x,0))}}
+.hfoot{text-align:center;font:400 15px Marcellus,Georgia,serif;color:#6d675d;padding:18px 0 22px}
+@media(max-width:700px){
+.stack{width:100%;max-width:none}
+.bay{gap:16px;padding:58px 14px 0}
+.htop{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.shelf.play .book,.htitle,.kick,.case{animation:none}}
+.lib{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:100svh;background:#fbf9f5}
+.side{position:sticky;top:0;height:100svh;overflow:auto;border-right:1px solid #ece6dc;padding:18px 14px 30px;font-family:Inter,sans-serif;background:#f7f4ee}
+.brand{border:0;background:none;font:500 15px Inter,sans-serif;color:#3b3731;padding:6px 8px;min-height:40px}
+.side .srch{max-width:none;margin:8px 0 16px}
+.side .srch input{height:42px;font:15px Inter,sans-serif;border-color:#e2dccf}
+.sideh{font:600 14px Inter,sans-serif;color:#2b2823;margin:10px 8px 6px}
+.clist,.chs{list-style:none;margin:0;padding:0}
+.cbtn,.chs button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;border-radius:8px;font:15px/1.3 Inter,sans-serif;color:#2b2823;padding:7px 8px;min-height:38px}
+.cbtn:hover,.chs button:hover{background:#eee8dd}
+.cbtn i,.chs i,.crumb i{width:11px;height:11px;border-radius:50%;flex:none;display:inline-block}
+.cbtn span{flex:1}.cbtn em{font-style:normal;color:#9a9385;font-size:14px}
+.chs{display:none;margin-left:16px;border-left:1.5px solid #e2dccf;padding-left:6px}
+.clist>li.on>.chs{display:block}
+.clist>li.on>.cbtn{background:#ece5d8}
+.chs button{font-size:14px;color:#5b564d;min-height:34px;padding:5px 8px}
+.chs button.on{background:#ece5d8;color:#1d1b18}
+.main{padding:22px clamp(16px,3vw,44px) 40px;min-width:0}
+.crumb{font:14px Inter,sans-serif;color:#8a8478;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.crumb button{border:0;background:none;font:inherit;color:#3b3731;padding:4px 2px;display:inline-flex;align-items:center;gap:6px}
+.crumb span{display:inline-flex;align-items:center;gap:6px;color:#3b3731}
+.ctitle{font:500 clamp(38px,5vw,60px)/1.05 Newsreader,Georgia,serif;letter-spacing:-.02em;margin:4px 0 10px;color:#1d1b18}
+.cdesc{font:16.5px/1.55 Inter,sans-serif;color:#5b564d;max-width:720px;margin:0 0 20px}
+.chipbox{border:1px solid #e8e1d4;border-radius:14px;padding:12px 14px;background:#fff;margin-bottom:22px}
+.chipbox p{font:600 14px Inter,sans-serif;margin:0 0 8px;color:#2b2823}
+.tchip{font:14px Inter,sans-serif;background:#efe7da;border:0;border-radius:8px;padding:5px 10px;margin:0 6px 6px 0;min-height:32px;color:#3b3731}
+.tchip:hover{background:#e4d9c6}
+.ihead{font:600 15px Inter,sans-serif;color:#2b2823;margin:0 0 12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{display:flex;flex-direction:column;gap:8px;text-align:left;min-height:250px;background:var(--c);border:1.5px solid color-mix(in srgb,var(--c) 70%,#000 12%);border-radius:16px;padding:14px 16px;font-family:Inter,sans-serif;color:#1d1b18;transition:transform .25s,box-shadow .25s;animation:up .6s both;animation-delay:calc(var(--n)*60ms)}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 24px #0001}
+.ctag{font-size:13px;display:flex;gap:8px;align-items:center}
+.ctag b{background:#fff9;border-radius:6px;padding:1px 7px;font-weight:600}
+.ct{font:600 22px/1.2 Newsreader,Georgia,serif}
+.cs{font-size:13.5px;line-height:1.45;color:#3b3731;flex:1}
+.cf{display:flex;justify-content:space-between;font-size:13px;color:#4b463f}
+body.reading .main{padding-bottom:20px}
+#readView .spread.book{height:calc(100svh - 150px)}
+#readView .nav{position:sticky;bottom:0;background:linear-gradient(#fbf9f500,#fbf9f5 40%)}
+.endnote{color:var(--soft);text-align:center;margin-top:40%}
+@media(max-width:899px){
+.lib{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;align-content:start}
+
+.side{position:static;height:auto;border-right:0;border-bottom:1px solid #ece6dc;padding:10px 12px}
+.clist{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.clist>li{flex:none}
+.clist .chs{display:none!important}
+.cbtn{border:1px solid #e2dccf;background:#fff;white-space:nowrap}
+.sideh{display:none}
+.side .srch{margin:6px 0 10px}
+.main{padding:14px 12px 30px}
+.cards{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.card{min-height:200px}
+.ct{font-size:19px}
+}
+</style>
+</head>
+<body>
+<section class="home" id="home" aria-label="Notebook home">
+  <header class="htop"><span>SEM/01</span><nav class="hnums" id="hnums" aria-label="Courses"></nav></header>
+  <div class="hhead"><p class="kick">SEMESTER<sup>1</sup></p><h1 class="htitle">Samiksha's notebook</h1></div>
+  <div class="case"><div class="shelf" id="shelf"></div></div>
+  <p class="hfoot" id="hcount"></p>
+</section>
+<div class="lib" id="lib" hidden>
+  <aside class="side">
+    <button class="brand" id="toHome">← My notebook</button>
+    <div class="srch">
+      <input id="q" type="search" placeholder="Search everything" autocomplete="off" aria-label="Search notes">
+      <div class="res" id="res" role="listbox"></div>
+    </div>
+    <p class="sideh">My courses</p>
+    <ul class="clist" id="clist"></ul>
+  </aside>
+  <main class="main">
+    <div class="crumb" id="crumb"></div>
+    <div id="courseView"></div>
+    <div id="readView" hidden>
+      <div class="spread" id="spread"></div>
+      <nav class="nav">
+        <button id="prev" aria-label="Previous pages">‹ Back</button>
+        <span class="pg" id="pg"></span>
+        <button id="next" aria-label="Next pages">Next ›</button>
+      </nav>
+    </div>
+  </main>
+</div>
+
+<template id="t-cover">
+<article class="page cover clean">
+  <p class="cover sem" style="padding:0;margin:0">Semester 1</p>
+  <h2>My notes</h2>
+  <p class="sub">Every point kept, just easier to read.</p>
+  <ol class="toc" id="toc"></ol>
+  <p class="sub" style="margin-top:26px;font-size:14px">Swipe or use the arrow keys to move between pages. Search finds every place a word shows up.</p>
+</article>
+</template>
+
+<template id="t-human-body">
+<article class="page clean">
+  <h2>Understanding the human body in designing spaces</h2>
+  <section data-sec="The spine">
+    <h3><span>The spine</span></h3>
+    <div class="two-col">
+      <figure>
+        <svg viewBox="0 0 340 400" style="max-width:380px" role="img" aria-label="Spine: 7 cervical, 12 thoracic, 5 lumbar vertebrae and 5 fused in the sacrum">
+          <g id="sp"></g>
+        </svg>
+      </figure>
+      <ul>
+        <li><span class="k">7 cervical</span> vertebrae (neck)</li>
+        <li><span class="k">12 thoracic</span> vertebrae</li>
+        <li><span class="k">5 lumbar</span> vertebrae</li>
+        <li><span class="k">5 sacrum</span></li>
+      </ul>
+    </div>
+  </section>
+  <section data-sec="Centre of gravity (COG)">
+    <h3><span>Centre of gravity (COG)</span></h3>
+    <figure>
+      <svg viewBox="0 0 340 200" style="max-width:420px" role="img" aria-label="Back view of the body with the centre of gravity where the vertical and horizontal axes cross">
+        <path class="ln" d="M120 40 q-30 4-48 22 M220 40 q30 4 48 22 M72 62 q-10 40-16 70 M268 62 q10 40 16 70 M128 58 q-6 60 -2 130 M212 58 q6 60 2 130"/>
+        <path class="ln" d="M150 30 v-14 M190 30 v-14"/>
+        <line class="ln" x1="170" y1="6" x2="170" y2="196" style="stroke-width:3"/>
+        <line class="ln" x1="40" y1="128" x2="300" y2="128" style="stroke-width:3"/>
+        <circle cx="170" cy="128" r="8" fill="var(--red)"/>
+        <path class="ln" d="M182 140 q30 26 70 22" marker-end="url(#ar)"/>
+        <text x="258" y="172" font-size="26">COG</text>
+      </svg>
+    </figure>
+  </section>
+  <section data-sec="Anthropometry">
+    <h3><span>Anthropometry</span></h3>
+    <figure>
+      <svg viewBox="0 0 340 170" style="max-width:420px" role="img" aria-label="Static anthropometry: standing still. Dynamic anthropometry: body in motion, reaching">
+        <g class="ln"><circle cx="90" cy="28" r="12"/><path d="M90 40 v62 M62 52 h56 M66 54 v44 M114 54 v44 M80 102 v46 M100 102 v46"/></g>
+        <g class="ln"><circle cx="250" cy="40" r="12"/><path d="M250 52 v50 M250 60 l-34 -40 M250 60 l38 -22 M250 102 l-18 46 M250 102 l22 46"/></g>
+        <text x="58" y="168" font-size="21">1. Static</text>
+        <text x="206" y="168" font-size="21">2. Dynamic</text>
+      </svg>
+    </figure>
+    <ol><li><span class="k">Static</span></li><li><span class="k">Dynamic</span></li></ol>
+  </section>
+  <section data-sec="Principles in application of anthropometric data">
+    <h3><span>Principles in application of anthropometric data</span></h3>
+    <ul class="star">
+      <li>Design for <span class="k">extreme individuals</span></li>
+      <li>Design for an <span class="k">adjustable range</span></li>
+      <li>Design for the <span class="k">average</span></li>
+    </ul>
+  </section>
+  <section class="assign" data-sec="Assignment: product">
+    <h3>Assignment: product</h3>
+    <ol><li>Find problems</li><li>Suggest improvements</li></ol>
+  </section>
+  <section data-sec="Methods for collecting information">
+    <h3><span>Methods for collecting information</span></h3>
+    <ol class="steps">
+      <li><b>Phase 1</b>Analysis of the existing condition</li>
+      <li><b>Phase 2</b>Development of concepts and fabrication of working prototypes</li>
+      <li><b>Phase 3</b>Field testing with the prototypes and finalization of designs (detailing of the finalized prototype)</li>
+    </ol>
+  </section>
+  <section data-sec="Data gathering methods">
+    <h3><span>Data gathering methods</span></h3>
+    <ul class="star"><li>Database methods</li><li>Observational methods</li><li>Subjective methods</li></ul>
+    <h3><span>Database methods</span></h3>
+    <ul>
+      <li>Books, journals, magazines etc.</li>
+      <li>Visiting websites / blogs</li>
+      <li>Study system records</li>
+      <li>Analyse videos / photos</li>
+      <li>Obtain advice from experts / experienced users, and first-timers too</li>
+    </ul>
+  </section>
+  <section data-sec="RULA and REBA">
+    <h3><span>Assessment worksheets</span></h3>
+    <ul>
+      <li><span class="k">RULA</span> worksheet: Rapid assessment Limb assessment</li>
+      <li><span class="k">REBA</span>: Rapid Entire Body Assessment</li>
+    </ul>
+  </section>
+  <div class="links"></div>
+</article>
+</template>
+
+<template id="t-cognitive">
+<article class="page clean">
+  <h2>Cognitive ergonomics</h2>
+  <section data-sec="Human information processing">
+    <h3><span>Human information processing</span></h3>
+    <figure>
+      <svg viewBox="0 0 340 230" style="max-width:440px" role="img" aria-label="Six senses feeding information into the human: eyes, ears, nose, tongue, skin, body">
+        <g class="ln"><circle cx="170" cy="112" r="30"/><path d="M140 112 h60 M170 82 v60 M156 142 v16 M184 142 v16"/></g>
+        <g class="ln" style="stroke:var(--blue)" marker-end="url(#arb)">
+          <path d="M170 34 v36"/><path d="M262 112 h-48"/><path d="M78 112 h48"/>
+          <path d="M100 52 l38 34"/><path d="M246 182 l-44 -38"/><path d="M118 188 l26 -34"/>
+        </g>
+        <text x="148" y="26" font-size="21">eyes</text>
+        <text x="268" y="120" font-size="21">ears</text>
+        <text x="20" y="120" font-size="21">skin</text>
+        <text x="42" y="48" font-size="21">tongue</text>
+        <text x="246" y="206" font-size="21">nose</text>
+        <text x="88" y="214" font-size="21">body</text>
+      </svg>
+    </figure>
+    <ul>
+      <li>Human as a <span class="k">receiver</span> → info comes in</li>
+      <li>Human as a <span class="k">transmitter</span> → info goes out</li>
+    </ul>
+    <p class="box">Interface = Display + Control</p>
+  </section>
+  <section data-sec="Information processing steps">
+    <h3><span>Information processing steps</span></h3>
+    <ol class="steps">
+      <li><b>Sensation</b>Perceive info with different modalities</li>
+      <li><b>Perception</b>Tries to understand</li>
+      <li><b>Cognition</b>Actual info processing</li>
+      <li><b>Decision making</b>Decides what to do</li>
+      <li><b>Action function</b>Actually acts</li>
+    </ol>
+  </section>
+  <section data-sec="Information">
+    <h3><span>Information</span></h3>
+    <div class="bars">
+      <div class="bar"><span>Humans process</span><i style="width:4%"></i></div>
+      <div class="bar h"><span>Environment offers</span><i style="width:100%"></i></div>
+    </div>
+    <ul>
+      <li><span class="hl">Humans can process about <b>4 bits/sec</b> on average</span></li>
+      <li>The environment offers <span class="k">&gt; 100 bits/sec</span></li>
+      <li>So design to <span class="k">reduce info</span> and <span class="k">increase the rate of processing</span></li>
+    </ul>
+  </section>
+  <section data-sec="Short-term memory">
+    <h3><span>Short-term memory</span></h3>
+    <ul>
+      <li>7–9 items can be held</li>
+      <li>People remember in <span class="k">chunks of 3</span></li>
+      <li><span class="k">Decays rapidly</span></li>
+      <li>Avoid presenting more than 5–9 items</li>
+      <li><span class="k">Miller's law: 7 ± 2 items</span></li>
+    </ul>
+  </section>
+  <section data-sec="Reducing human error">
+    <h3><span>Products should be made in a way that…</span></h3>
+    <p>The decisions taken by the user which are more error-prone should be handed over to, or taken care of by, the machine/product.</p>
+    <ul>
+      <li>Basically, <span class="hl k">reducing human error</span></li>
+      <li>Transferring mental load to the machine, automating the product</li>
+    </ul>
+  </section>
+  <section data-sec="Sensory input limitations">
+    <h3><span>Sensory input limitations</span></h3>
+    <div class="two-col">
+      <ul>
+        <li>Near / far focusing</li>
+        <li>Monocular and binocular visual field</li>
+        <li>Colour blindness</li>
+        <li>Dark and light adaptation</li>
+        <li>Night vision / illumination</li>
+        <li>Glare</li>
+        <li>Optical illusion</li>
+      </ul>
+      <figure>
+        <svg viewBox="0 0 340 190" role="img" aria-label="Visual cone above a head, and an optical illusion of two equal lines that look different lengths">
+          <path d="M20 22 Q70 2 120 22 L72 150 Z" fill="none" class="ln"/>
+          <g id="hatch"></g>
+          <g class="ln"><circle cx="72" cy="162" r="11"/><path d="M60 162 h-4 M84 162 h4"/></g>
+          <text x="38" y="188" font-size="20">visual cone</text>
+          <g class="ln"><path d="M180 70 h130 M190 60 l-10 10 l10 10 M300 60 l10 10 l-10 10"/><path d="M180 120 h130 M170 110 l10 10 l-10 10 M320 110 l-10 10 l10 10"/></g>
+          <text x="184" y="160" font-size="20">same length, look different</text>
+        </svg>
+      </figure>
+    </div>
+    <p>Example: ICEF Chennai → Vande Bharat</p>
+  </section>
+  <section data-sec="Circadian rhythm">
+    <h3><span>Circadian rhythm</span></h3>
+    <p class="empty">Heading only, nothing written under it yet.</p>
+  </section>
+  <section class="assign" data-sec="Assignment: tea maker interface">
+    <h3>Assignment: interface for a tea maker</h3>
+    <ul>
+      <li><span class="k">Customisable</span> tabletop tea maker</li>
+      <li>Two interfaces: <span class="k">buttons and knobs</span>, and <span class="k">fully digital</span></li>
+      <li>Office environment</li>
+      <li>Payment is also needed</li>
+      <li>2 users: supervisors and office staff</li>
+    </ul>
+  </section>
+  <div class="links"></div>
+</article>
+</template>
+
+<template id="t-decision">
+<article class="page clean">
+  <h2>Aspects of decision-making</h2>
+  <section data-sec="Aspects of decision-making">
+    <ul>
+      <li>Working memory, attention span and cognitive load</li>
+      <li><span class="k">Jacob's law</span>: users expect your product to work the same as others</li>
+      <li><span class="k">Hick's law</span>: the more the number of options, the more time it takes to decide</li>
+    </ul>
+  </section>
+  <section data-sec="Shannon–Weaver model of communication">
+    <h3><span>Communication models</span></h3>
+    <p style="margin:4px 0"><span class="k">Shannon–Weaver model of communication</span></p>
+    <figure>
+      <svg id="sw" viewBox="0 0 340 250" style="max-width:520px" role="img" aria-label="Sender, encoder, channel with noise, decoder, receiver, with feedback from receiver back to sender"></svg>
+    </figure>
+  </section>
+  <section data-sec="Geiser George model">
+    <p style="margin:18px 0 4px"><span class="k">Geiser George model</span></p>
+    <figure>
+      <svg viewBox="0 0 340 330" style="max-width:480px" role="img" aria-label="Cycle: intention, action specification, input device, machine, display, interpretation, assessment, man or woman, back to intention. Top half is execution, bottom half is evaluation.">
+        <rect x="8" y="8" width="324" height="152" rx="16" fill="color-mix(in srgb,var(--blue) 8%,transparent)"/>
+        <rect x="8" y="170" width="324" height="152" rx="16" fill="color-mix(in srgb,var(--hl) 35%,transparent)"/>
+        <text x="132" y="92" font-size="22" style="fill:var(--blue)">Execution</text>
+        <text x="128" y="250" font-size="22" style="fill:var(--blue)">Evaluation</text>
+        <g class="ln" marker-end="url(#ar)">
+          <path d="M246 56 L216 44"/><path d="M106 40 L84 60"/><path d="M62 96 L50 138"/>
+          <path d="M50 182 L66 222"/><path d="M100 262 L126 280"/><path d="M216 280 L244 262"/>
+          <path d="M282 222 L294 182"/><path d="M294 138 L276 92"/>
+        </g>
+        <text x="112" y="30" font-size="21">Action</text><text x="112" y="50" font-size="21">specification</text>
+        <text x="222" y="78" font-size="22">Intention</text>
+        <text x="24" y="86" font-size="21">Input device</text>
+        <text x="16" y="168" font-size="22">Machine</text>
+        <text x="44" y="246" font-size="22">Display</text>
+        <text x="122" y="302" font-size="21">Interpretation</text>
+        <text x="236" y="246" font-size="21">Assessment</text>
+        <text x="250" y="168" font-size="22">(Wo)Man</text>
+      </svg>
+    </figure>
+  </section>
+  <section data-sec="Geratt's model and brand experience">
+    <h3><span>Geratt's model</span></h3>
+    <div class="two-col">
+      <div>
+        <ul>
+          <li><span class="k">Brand experience</span></li>
+          <li><span class="k">Strategy of brand</span></li>
+        </ul>
+        <div class="note"><span class="k">Example: Apple.</span> The unboxing of the phone: its quality matches the phone.</div>
+      </div>
+      <div>
+        <ul>
+          <li>Tangible things</li>
+          <li>Stores: kaise design</li>
+          <li>More visual things</li>
+        </ul>
+        <p>→ Branding of a <span class="k">retail brand</span></p>
+      </div>
+    </div>
+  </section>
+  <section data-sec="10 usability heuristics of UX">
+    <h3><span>10 usability heuristics of UX</span></h3>
+    <ol>
+      <li>Visibility of system status</li>
+      <li>Match between system and real world</li>
+      <li>User control and freedom</li>
+    </ol>
+    <p class="empty">Notes stop at 3 here.</p>
+  </section>
+  <div class="links"></div>
+</article>
+</template>
+
+<template id="t-hci">
+<article class="page clean">
+  <h2>Human computer interaction (HCI)</h2>
+  <section data-sec="What HCI covers">
+    <div class="two-col">
+      <figure>
+        <svg viewBox="0 0 300 130" role="img" aria-label="Human (sensory, brain) interacts with hardware and software">
+          <text x="10" y="58" font-size="26">Human</text>
+          <text x="10" y="86" font-size="20" style="fill:var(--soft)">(sensory, brain)</text>
+          <g class="ln" marker-end="url(#ar)"><path d="M104 50 L170 24"/><path d="M104 56 L170 88"/></g>
+          <text x="178" y="30" font-size="24">Hardware</text>
+          <text x="178" y="98" font-size="24">Software</text>
+        </svg>
+      </figure>
+      <ul class="star"><li>Physical ergonomics</li><li>Cognitive ergonomics</li></ul>
+    </div>
+  </section>
+  <section data-sec="Short-term memory (STM)">
+    <h3><span>Short-term memory (STM)</span></h3>
+    <p>Capacity: <span class="k">7 ± 2</span> (Miller's law), the magic number.</p>
+  </section>
+  <section data-sec="Eye scanning patterns">
+    <h3><span>Eye scanning patterns</span></h3>
+    <figure>
+      <svg viewBox="0 0 340 190" style="max-width:460px" role="img" aria-label="F pattern and Z pattern of eye scanning, with numbered points">
+        <g class="ln" style="stroke:var(--green)" marker-end="url(#arg)">
+          <path d="M30 30 H140"/><path d="M30 30 V160"/><path d="M30 90 H96"/>
+          <path d="M200 30 H310"/><path d="M310 30 L200 160"/><path d="M200 160 H310"/>
+        </g>
+        <g style="fill:var(--green)"><circle cx="30" cy="30" r="5"/><circle cx="140" cy="30" r="5"/><circle cx="30" cy="90" r="5"/><circle cx="96" cy="90" r="5"/><circle cx="30" cy="160" r="5"/>
+        <circle cx="200" cy="30" r="5"/><circle cx="310" cy="30" r="5"/><circle cx="200" cy="160" r="5"/><circle cx="310" cy="160" r="5"/></g>
+        <g font-size="20"><text x="22" y="20">1</text><text x="136" y="20">2</text><text x="10" y="96">3</text><text x="104" y="96">4</text><text x="10" y="168">5</text>
+        <text x="194" y="20">1</text><text x="306" y="20">2</text><text x="184" y="184">3</text><text x="306" y="184">4</text></g>
+        <text x="60" y="186" font-size="21">F pattern</text>
+        <text x="228" y="120" font-size="21">Z pattern</text>
+      </svg>
+    </figure>
+  </section>
+  <section data-sec="Gestalt laws">
+    <h3><span>Gestalt laws</span></h3>
+    <ol class="two-col" style="padding-left:1.3em">
+      <li>Law of proximity</li><li>Law of simplicity</li><li>Law of similarity</li>
+      <li>Law of closure</li><li>Law of symmetry</li><li>Law of continuation</li>
+    </ol>
+  </section>
+  <section data-sec="Hick's law">
+    <h3><span>Hick's law</span></h3>
+    <p class="box">More options = more time to decide</p>
+  </section>
+  <section data-sec="Fitts's law">
+    <h3><span>Fitts's law</span></h3>
+    <p>The time to acquire a target is a function of the <span class="k">distance</span> and <span class="k">size</span> of the target.</p>
+  </section>
+  <section data-sec="Prime pixel">
+    <h3><span>Prime pixel</span></h3>
+    <div class="two-col">
+      <p>The point where the cursor is when the user lands on the page.</p>
+      <figure>
+        <svg viewBox="0 0 200 130" style="max-width:240px" role="img" aria-label="Screen with diagonals crossing at the centre, the prime pixel">
+          <rect class="ln" x="20" y="10" width="160" height="96" rx="6"/>
+          <path class="ln" d="M20 10 L180 106 M180 10 L20 106 M92 106 l-6 16 h28 l-6 -16"/>
+          <circle cx="100" cy="58" r="9" fill="var(--red)"/>
+        </svg>
+      </figure>
+    </div>
+  </section>
+  <section data-sec="Automation and allocation of functions">
+    <h3><span>Automation and allocation of functions</span></h3>
+    <ul>
+      <li>A lot of decisions are involved</li>
+      <li>When our capabilities are getting exhausted a lot</li>
+      <li><span class="k">NASA TLX</span>: Task Load Index</li>
+    </ul>
+  </section>
+  <div class="links"></div>
+</article>
+</template>
+
+<template id="t-hf-origins">
+<article class="page clean">
+  <h2>Human factors: where it all began</h2>
+  <p class="sub">Gourab Kar · 26 Sept</p>
+  <section data-sec="What this course covers">
+    <ul class="star">
+      <li>Understanding the history of HF/E</li>
+      <li>Systems thinking in HF/E</li>
+      <li>Human information processing</li>
+    </ul>
+    <div class="note"><b>Books:</b> <span class="k">Human Factors in Engineering and Design</span>; <span class="k">The Design of Everyday Things</span>. Rules of design are changing the way we live, work and play.</div>
+  </section>
+  <section data-sec="Origins of human factors and ergonomics">
+    <h3><span>Origins of human factors &amp; ergonomics</span></h3>
+    <p><b>What is it?</b> Ergonomics (or human factors) is the scientific discipline concerned with the understanding of interactions among <span class="hl">humans and other elements of a system</span>, and the profession that applies theory, principles, data and methods to design in order to <span class="hl">optimize human well-being and overall system performance</span>.</p>
+    <p><span class="k">Socio-technical systems</span> → interaction of <b>social elements</b> (people, culture, values etc.) with <b>technical elements</b> (hardware, software etc.)</p>
+  </section>
+  <section data-sec="Ergonomic design">
+    <h3><span>Ergonomic design</span></h3>
+    <p>To be "ergonomic", a design must:</p>
+    <ul class="star">
+      <li>Fit the users</li>
+      <li>Be easy to use and appropriate for the task</li>
+      <li>Improve comfort</li>
+      <li>Improve performance</li>
+      <li>Improve health and safety</li>
+    </ul>
+    <p>Root of the word <span class="k">"comfort"</span>: to give strength.</p>
+  </section>
+  <section data-sec="History: when did ergonomics come into existence?">
+    <h3><span>When did "ergonomics" come into existence?</span></h3>
+    <ul class="tl">
+      <li><b>1700 · Bernardino Ramazzini</b> Father of occupational medicine. He studied how injuries relate to <span class="hl">working environments</span> and the occupations of patients.</li>
+      <li><b>1857 · Wojciech Jastrzębowski</b> Coined "ergonomics", a Greek word. <span class="k">Ergon / ergos = work</span>, <span class="k">nomikos / nomos = laws / order</span>. Ergonomics = science of work.</li>
+      <li><b>1890 · Frederick Winslow Taylor</b> "In the past, the man (human) has been the first; in the future the system must be the first."</li>
+      <li><b>1949</b> Ergonomics was finally accepted as a subject.</li>
+    </ul>
+  </section>
+  <section data-sec="Principles of scientific management">
+    <h3><span>Principles of scientific management</span></h3>
+    <ul class="star">
+      <li>Science, not rule of thumb (develop a science that replaces rule of thumb)</li>
+      <li>Scientific selection of the worker</li>
+      <li>Harmony, not discord</li>
+      <li>Co-operation, not individualism</li>
+    </ul>
+  </section>
+  <section data-sec="Chrono-cycle graph and Gilbreth therbligs">
+    <h3><span>Chrono-cycle graph</span></h3>
+    <p>Study of time and movement → <span class="k">Lillian &amp; Frank Gilbreth</span></p>
+    <h3><span>Gilbreth therbligs</span></h3>
+    <ol class="cols3">
+      <li>Search</li><li>Find</li><li>Select</li><li>Grasp</li><li>Hold</li><li>Transport loaded</li><li>Transport empty</li><li>Position</li><li>Assemble</li>
+      <li>Use</li><li>Disassemble</li><li>Inspect</li><li>Preposition</li><li>Release load</li><li>Unavoidable delay</li><li>Avoidable delay</li><li>Plan</li><li>Rest</li>
+    </ol>
+    <p>Medtronic, Da Vinci → companies which have a monopoly.</p>
+  </section>
+  <section data-sec="Information acquisition">
+    <h3><span>Information acquisition</span></h3>
+    <ul>
+      <li>Information is the key to survival</li>
+      <li>Information about the <b>external world</b> is acquired by <span class="k">exteroceptors</span></li>
+      <li><b>Internal state</b> ⇒ <span class="k">interoceptors</span> (e.g. balance, kinesthesia, proprioception). Kinesthesia is related to movement; proprioception is the sixth sense.</li>
+      <li>Tiny sensors called <span class="hl">mechanoreceptors</span> live inside your muscles, tendons, ligaments and joints</li>
+    </ul>
+    <p><span class="k">Kinesthesia</span> ⇒ the body's awareness of its active movement<br><span class="k">Proprioception</span> ⇒ the body's awareness of its static position</p>
+    <p><span class="k">SNR</span> = signal to noise ratio</p>
+  </section>
+  <section data-sec="Sensory input and balance">
+    <h3><span>Sensory input</span></h3>
+    <ul>
+      <li>Sensory receptors transduce external energy in a limited spectrum into nerve impulses</li>
+      <li><b>Balance</b> is a biomechanical sense: the ability to maintain a line of gravity of a body within the base of support with minimal postural sway</li>
+      <li>Maintaining balance = <span class="k">vestibular</span> + <span class="k">somatosensory</span> + <span class="k">visual</span> systems</li>
+      <li>Being able to detect changes in body position and movements without relying on info from the five senses</li>
+      <li>Mechanosensory neurons → mechanoreceptors in muscles etc.</li>
+      <li><b>TRP channels</b> are in control of our ability to perceive temperature</li>
+      <li>Piezo … ?</li>
+    </ul>
+  </section>
+  <section data-sec="Sensory thresholds">
+    <h3><span>Sensory thresholds</span></h3>
+    <div class="scroll"><table class="tbl">
+      <thead><tr><th>Sense</th><th>Approximate detection threshold</th></tr></thead>
+      <tbody>
+        <tr><td>Sight</td><td>Candle flame at 30 miles (48.28 km) on a dark night</td></tr>
+        <tr><td>Hearing</td><td>Tick of a watch at 20 feet (6.09 m) in quiet conditions</td></tr>
+        <tr><td>Taste</td><td>Teaspoon of sugar in 2 gallons (7.57 l) of water</td></tr>
+        <tr><td>Smell</td><td>A drop of perfume in a 6-room house</td></tr>
+        <tr><td>Touch</td><td>A wing of a fly on your cheek, dropped from 1 cm</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section data-sec="Just noticeable difference (JND)">
+    <h3><span>Just noticeable difference (JND)</span></h3>
+    <p>The minimum amount by which the stimulus intensity must be changed in order to produce a noticeable variation in the sensory experience. → classical psychophysics, <span class="k">Weber's law</span></p>
+    <div class="two-col">
+      <figure>
+        <svg viewBox="0 0 320 220" role="img" aria-label="Log curve: perceived intensity rises fast at first and then flattens as stimulus intensity grows">
+          <path class="ln" d="M40 10 V180 H310"/>
+          <path d="M42 178 C60 80 110 52 300 34" fill="none" stroke="var(--blue)" stroke-width="3"/>
+          <path d="M70 180 V96 H40 M100 180 V74 H40" stroke="var(--soft)" stroke-dasharray="4 4" fill="none"/>
+          <path d="M220 180 V42 H40 M250 180 V39 H40" stroke="var(--soft)" stroke-dasharray="4 4" fill="none"/>
+          <text x="120" y="210" font-size="18">stimulus intensity</text>
+          <text x="6" y="24" font-size="18">perceived</text>
+        </svg>
+        <figcaption>The same step in stimulus feels big when it is small, and tiny when it is large.</figcaption>
+      </figure>
+      <div class="assign" style="margin-top:20px"><h3>The coolest thing I learnt today ✦</h3><p style="margin:0">We perceive things <b>logarithmically</b>!!! Each sense perceives in log.</p></div>
+    </div>
+  </section>
+  <section data-sec="Weber's law">
+    <h3><span>Weber's law</span></h3>
+    <p class="box">K = ΔI / I</p>
+    <p>The ratio of increment threshold to background intensity is constant. (Refer Khan Academy.)</p>
+  </section>
+  <section data-sec="Fechner's law">
+    <h3><span>Fechner's law</span></h3>
+    <p class="box">R = k log (S / S₀)</p>
+    <p>R = perceived sensation, S = stimulus intensity, S₀ = threshold intensity.</p>
+    <ul><li>The subjective sensation is proportional to the logarithm of the stimulus intensity</li><li>The actual stimulus is perceived as a logarithm, not as how it actually is</li></ul>
+  </section>
+  <section data-sec="Stevens' power law (1957)">
+    <h3><span>Stevens' power law (1957)</span></h3>
+    <figure>
+      <svg viewBox="0 0 320 220" style="max-width:420px" role="img" aria-label="Stevens power law: electric shock curves up steeply, length is a straight line, brightness flattens">
+        <path class="ln" d="M40 10 V180 H310"/>
+        <path d="M40 180 L290 40" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
+        <path d="M40 180 C120 100 200 80 300 74" fill="none" stroke="#4a7fd6" stroke-width="2.5"/>
+        <path d="M40 180 C140 176 190 120 214 12" fill="none" stroke="var(--red)" stroke-width="2.5"/>
+        <text x="250" y="40" font-size="18">length</text>
+        <text x="236" y="96" font-size="18" style="fill:#4a7fd6">brightness</text>
+        <text x="150" y="40" font-size="18" style="fill:var(--red)">electric shock</text>
+        <text x="110" y="210" font-size="18">stimulus magnitude</text>
+        <text x="6" y="24" font-size="18">psychological</text>
+      </svg>
+    </figure>
+  </section>
+  <div class="links"></div>
+</article>
+</template>
+
+<template id="t-hf-information">
+<article class="page clean">
+  <h2>Quantifying information &amp; perception</h2>
+  <p class="sub">Part 2 · 26 Sept</p>
+  <section data-sec="Quantifying information">
+    <h3><span>Quantifying information</span></h3>
+    <ul>
+      <li>Info is <b>not</b> synonymous with sensation</li>
+      <li><span class="hl">Info is reduction of uncertainty</span></li>
+      <li><span class="hl">Highly probable events</span> convey little info and merely confirm what we anticipate</li>
+      <li><span class="hl">Highly improbable events convey greater information</span>, because they're not anticipated</li>
+    </ul>
+    <p>Info is quantified in <span class="k">bits (H)</span> (binary digits)</p>
+    <div class="two-col">
+      <p class="box">H = log₂ N</p>
+      <div class="scroll"><table class="tbl">
+        <thead><tr><th>N (no. of alternatives)</th><th>H</th></tr></thead>
+        <tbody><tr><td>2</td><td>1 (log₂2 = 1)</td></tr><tr><td>4</td><td>2 (log₂4 = 2)</td></tr><tr><td>8</td><td>3 (log₂8 = 3)</td></tr></tbody>
+      </table></div>
+    </div>
+    <p>Shannon, C.E. (Claude) (1948), <i>A mathematical theory of communication</i></p>
+    <div class="note"><b>H is called the entropy rate.</b> It quantifies the uncertainty involved in determining which message the source will generate. <span class="hl">The lower the entropy rate, the less the uncertainty, the easier it is to compress the message.</span></div>
+  </section>
+  <section data-sec="Simple reaction time (SRT)">
+    <h3><span>SRT (simple reaction time)</span></h3>
+    <p>Stimulus → Response, typically <span class="k">150–200 milliseconds</span></p>
+    <p><span class="hl">Auditory SRTs are approx. 50 msec faster than visual SRTs</span></p>
+  </section>
+  <section data-sec="Information and behaviour">
+    <h3><span>Information and behaviour</span></h3>
+    <ul><li>Has functional effects on human performance</li><li>It dramatically affects the speed and accuracy of a response</li></ul>
+  </section>
+  <section data-sec="Hick's law: choice reaction time">
+    <h3><span>Hick's law</span></h3>
+    <p>Choice reaction time (CRT)</p>
+    <p class="box">Mean CRT = K log₂ (n + 1)</p>
+    <ul><li>n = no. of choices</li><li>+1 = has the event occurred or not</li><li>K = constant</li></ul>
+  </section>
+  <section data-sec="Information theory: redundancy and bandwidth">
+    <h3><span>Information theory</span></h3>
+    <p><b>Redundancy</b></p>
+    <p class="box">% redundancy = (1 − H<sub>av</sub> / H<sub>max</sub>) × 100</p>
+    <p>English language is <span class="k">68% redundant</span>.</p>
+    <p><b>Bandwidth</b>: rate of information transmission</p>
+    <ul>
+      <li>Bandwidth of eye is ~ 8,750,000 bits/sec (research: retina may transmit 10,000,000 bits/sec; ethernet = 100,000,000 bits/sec)</li>
+      <li>Ear = 10,000 bits/sec</li>
+      <li>Bandwidth of brain is much lower, ~ 50 bits/sec (for a conscious mind)</li>
+    </ul>
+  </section>
+  <section data-sec="Tor Nørretranders: sense bandwidth">
+    <h3><span>Tor Nørretranders</span></h3>
+    <div class="bars">
+      <div class="bar"><span>Sight</span><i style="width:100%;background:#9cc7ef"></i></div>
+      <div class="bar"><span>Touch</span><i style="width:10%;background:#eaa6c3"></i></div>
+      <div class="bar"><span>Hearing, smell</span><i style="width:3%;background:#f2d55a"></i></div>
+      <div class="bar"><span>Taste</span><i style="width:1.2%;background:var(--red)"></i></div>
+    </div>
+    <p style="font-size:16px;color:var(--soft)">Sight ≈ 1250 MB/s, touch ≈ 125 MB/s, hearing and smell ≈ 12.5 MB/s.</p>
+    <ul><li>You sense far more than you are conscious of, whether you want to or not</li><li>The tiny part is what the brain can process</li></ul>
+    <p class="box">Black box model: human brain as a computer</p>
+  </section>
+  <section data-sec="Information load">
+    <h3><span>Information load</span></h3>
+    <p>Larger no. of equiprobable choices ∝ time to take the decision.</p>
+  </section>
+  <section data-sec="Functional information processing">
+    <h3><span>Functional information processing</span></h3>
+    <div class="note">"There are things known and there are things unknown, and in between are the doors of perception." ~ Aldous Huxley</div>
+    <ul>
+      <li>Sensation and perception are <span class="hl">different</span> processes</li>
+      <li>Perceptual organization occurs in a top-down manner to impose order on sensory info to fit the mental model. (Given multiple options which are logical, choosing one of them: dictatorial approach.)</li>
+      <li>Sensory info is actively organized by perceptual processes to create an <span class="hl">internal representation of our external world</span> (schema or mental model)</li>
+      <li>Think aloud protocol</li>
+    </ul>
+  </section>
+  <section data-sec="Perceptual process">
+    <h3><span>Perceptual process</span></h3>
+    <ol class="steps">
+      <li><b>Detection</b>(false alarm, miss)</li>
+      <li><b>Recognition</b></li>
+      <li><b>Identification</b>(recognition + labeling)</li>
+    </ol>
+    <p>Gestalt psychologists: <span class="k">"The whole is other than the sum of its parts"</span> (Kurt Koffka)</p>
+  </section>
+  <section data-sec="Perceptual constancy">
+    <h3><span>Perceptual constancy</span></h3>
+    <div class="two-col">
+      <ol>
+        <li>Perceptual constancy</li>
+        <li>Size constancy → Ponzo illusion</li>
+        <li>Shape constancy: most common in railways, a threat to drivers</li>
+        <li>Colour constancy → checker shadow illusion</li>
+        <li>Brightness constancy</li>
+      </ol>
+      <figure>
+        <svg viewBox="0 0 200 170" style="max-width:220px" role="img" aria-label="Ponzo illusion: two equal bars between converging rails look different sizes">
+          <path class="ln" d="M80 6 L20 164 M120 6 L180 164"/>
+          <path d="M70 46 H130 M70 130 H130" stroke="var(--red)" stroke-width="4"/>
+          <path class="ln" d="M60 74 H140 M44 116 H156" style="stroke-width:1.2"/>
+        </svg>
+        <figcaption>Ponzo illusion: both red bars are the same length.</figcaption>
+      </figure>
+    </div>
+    <div class="note" style="background:var(--sky);border-color:#7aa6e6">"The world is full of magic things, patiently waiting for our senses to grow sharper." ~ W.B. Yeats</div>
+  </section>
+  <div class="links"></div>
+</article>
+</template>
+
+<template id="t-hf-decision">
+<article class="page clean">
+  <h2>Decision making &amp; attention</h2>
+  <section data-sec="CAPTCHA">
+    <h3><span>CAPTCHA</span></h3>
+    <p><b>C</b>ompletely <b>A</b>utomated <b>P</b>ublic <b>T</b>uring test to tell <b>C</b>omputers and <b>H</b>umans <b>A</b>part.</p>
+    <p>Pattern recognition, Face on Mars (July 1976, Viking Orbiter 1): do you really see what you think you see?</p>
+    <p class="box">Decision making is about pattern recognition</p>
+  </section>
+  <section data-sec="Pattern recognition">
+    <h3><span>Pattern recognition</span></h3>
+    <ul class="two-col" style="padding-left:1.3em">
+      <li>Familiarity</li><li>Stimulus magnitude</li><li>Stimulus orientation / location</li><li>Stimulus clarity</li><li>Association between stimuli</li><li>Temporal relations</li><li>Situational awareness</li>
+    </ul>
+    <div class="note"><b>Side note:</b> New Education Minister of India: Pralhad Joshi. Secretary, Higher Education: Deepti Gaur Mukherjee (the person who signs papers so that IITs get money).</div>
+  </section>
+  <section data-sec="Situational awareness (SA)">
+    <h3><span>Situational awareness (SA)</span></h3>
+    <p>Perception of environmental elements mirrors the reality.</p>
+  </section>
+  <section data-sec="Pandemonium model">
+    <h3><span>Pandemonium model</span></h3>
+    <p>(~ Selfridge, 1959) How the brain understands patterns; how visual images are processed by the brain.</p>
+    <ul>
+      <li>Pandemonium: extreme state of confusion and noise. Root word (Greek) = <span class="k">pan + daimon</span> (evil)</li>
+      <li>One of the first computational models in pattern recognition</li>
+      <li>The model = different demons</li>
+    </ul>
+    <ol class="steps">
+      <li><b>Image demons</b>Process raw sensory input</li>
+      <li><b>Feature demons</b>Feature extraction</li>
+      <li><b>Cognitive demons</b>Pattern generation</li>
+      <li><b>Decision demon</b>Pattern identification</li>
+    </ol>
+  </section>
+  <section data-sec="Signal detection theory (SDT)">
+    <h3><span>Signal detection theory</span></h3>
+    <p>The starting point for signal detection theory (SDT) is that nearly all reasoning and decision making… (refer Khan Academy)</p>
+    <p><b>E.g. CT scan:</b> how do we still have a framework so that, in spite of the best doctors out there making mistakes sometimes, it will still not affect the result?</p>
+    <p><b>4 possible outcomes</b> (in terms of SDT):</p>
+    <div class="two-col">
+      <ol>
+        <li><span class="k">Hit</span> (yes, doctor correctly identifies)</li>
+        <li><span class="k">Miss</span> (tumor present, doc says no)</li>
+        <li><span class="k">False alarm</span> (tumor absent, doc says yes)</li>
+        <li><span class="k">Correct rejection</span> (tumor absent, doc says no)</li>
+      </ol>
+      <figure>
+        <div class="cm" role="img" aria-label="Confusion matrix">
+          <span></span><b>NV</b><b>Normal</b>
+          <b>NV</b><i style="background:#c9daf6">TP</i><i style="background:var(--grn)">FN</i>
+          <b>Normal</b><i style="background:var(--pnk)">FP</i><i style="background:#fde2c4">TN</i>
+        </div>
+        <figcaption>Confusion matrix: rows = output class, columns = target class</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section data-sec="Attention">
+    <h3><span>Attention</span></h3>
+    <ul>
+      <li><span class="k">Overt attention</span>: physically moving eyes or head to look directly at the stimulus</li>
+      <li><span class="k">Covert attention</span>: without moving eyes, paying attention to the stimulus</li>
+    </ul>
+    <p><b>Attention concepts</b></p>
+    <ul class="star">
+      <li>Focused attention</li><li>Sustained attention (vigilance)</li><li>Selective attention</li><li>Alternating attention</li><li>Divided attention</li>
+    </ul>
+  </section>
+  <section data-sec="Stroop effect">
+    <h3><span>Stroop effect</span></h3>
+    <p>Tendency to experience difficulty naming a colour when it is used to spell the name of a different colour.</p>
+    <p class="stroop"><span style="color:#4a7fd6">RED</span> <span style="color:var(--red)">GREEN</span> <span style="color:var(--green)">BLUE</span></p>
+  </section>
+  <section data-sec="Information processing model, Wickens 1984">
+    <h3><span>Information processing model, Wickens 1984</span></h3>
+    <figure>
+      <svg id="wk" viewBox="0 0 340 450" style="max-width:420px" role="img" aria-label="Wickens model: stimuli go to short-term sensory store, perception, decision and response selection, response execution, responses. Attention resources feed perception, decision and response. Working memory and long-term memory connect to perception and decision. Feedback loops from responses back to stimuli."></svg>
+    </figure>
+  </section>
+  <div class="links"></div>
+</article>
+</template>
+
+<template id="t-hf-memory">
+<article class="page clean">
+  <h2>Memories</h2>
+  <section data-sec="Three kinds of memory">
+    <ul class="star">
+      <li><span class="k">Short-term sensory storage</span> (STSS) (&lt; sec)</li>
+      <li><span class="k">Working memory</span> (WM, aka short-term memory, STM)</li>
+      <li><span class="k">Long-term memory</span> (LTM)</li>
+    </ul>
+    <p><b>Q.</b> Where are these stored exactly?</p>
+    <figure>
+      <svg viewBox="0 0 340 250" style="max-width:520px" role="img" aria-label="Input goes to STSS. With attention it moves to working memory, which has a rehearsal loop. Transfer to long-term memory and retrieval back. Info not attended is lost from STSS; WM forgets through decay or displacement; LTM forgets through interference or retrieval failure.">
+        <g stroke="var(--ink)" stroke-width="2"><rect x="20" y="40" width="64" height="56" rx="8" fill="var(--sky)"/><rect x="138" y="40" width="64" height="56" rx="8" fill="var(--lav)"/><rect x="256" y="40" width="64" height="56" rx="8" fill="var(--grn)"/></g>
+        <g font-size="21" text-anchor="middle"><text x="52" y="75">STSS</text><text x="170" y="75">WM</text><text x="288" y="75">LTM</text></g>
+        <g class="ln" marker-end="url(#ar)"><path d="M86 68 H134"/><path d="M204 58 H252"/><path d="M254 80 H206"/><path d="M52 100 V130"/><path d="M170 132 V176"/><path d="M288 100 V130"/></g>
+        <path class="ln" d="M150 100 q20 26 40 0" marker-end="url(#ar)"/>
+        <g font-size="15" text-anchor="middle"><text x="110" y="58">attention</text><text x="229" y="50">transfer</text><text x="229" y="98">retrieval</text><text x="170" y="128">rehearsal</text></g>
+        <g font-size="15" text-anchor="middle" style="fill:var(--soft)"><text x="52" y="150">info not</text><text x="52" y="167">attended</text><text x="170" y="196">forgotten through</text><text x="170" y="213">decay or displacement</text><text x="284" y="150">forgotten through</text><text x="284" y="167">interference or</text><text x="284" y="184">retrieval failure</text></g>
+        <text x="4" y="24" font-size="16" style="fill:var(--soft)">input ↘</text>
+      </svg>
+    </figure>
+    <p>Limit to the amount of info held in WM = <span class="k">5–9 chunks</span> (a chunk is an item of info)</p>
+  </section>
+  <section data-sec="STSS">
+    <h3><span>STSS</span></h3>
+    <p>Automatic, fast (&lt; 1 sec)</p>
+  </section>
+  <section data-sec="Working memory">
+    <h3><span>Working memory</span></h3>
+    <ul>
+      <li>Can handle <span class="k">7 ± 2 chunks</span></li>
+      <li>Chunks are not single stimuli such as letters</li>
+      <li>Reference: The Psychological Review, Harvard University</li>
+      <li>Sympathetic system, parasympathetic system</li>
+    </ul>
+    <div class="note">We tend to remember elements in the <span class="hl">beginning</span> and the <span class="hl">end</span> better than elements in the middle: <span class="k">primacy effect</span> and <span class="k">recency effect</span>.</div>
+  </section>
+  <section data-sec="Memory tests we did in class">
+    <h3><span>Memory tests we did in class</span></h3>
+    <div class="two-col">
+      <div>
+        <p><b>Letter strings</b> (✓ = remembered)</p>
+        <ul class="mono">
+          <li>✓ UM</li><li>✓ T2LD</li><li>✓ KXCEJO</li><li>✓ AVCYISEH</li><li>LBFQKOMAUX</li><li>ZECTBMONARY</li>
+        </ul>
+        <p><b>Chunking</b></p>
+        <ul class="mono"><li>BOMDELCCUHYDAMD</li><li>BOM DEL CCU HYD AMD DXY</li><li>FOX SUN DOG HOG DIG HO … CAT FIG, DIN PIN</li></ul>
+      </div>
+      <div>
+        <p><b>Picture and word recall</b>: tractor, tea, balloons, rugby ball, whiteboard, dog, sandwich, tree, pencil, globe, magnifying glass, green flag, books…</p>
+        <p class="box">My score: 16 / 25</p>
+      </div>
+    </div>
+  </section>
+  <section data-sec="Long-term memory">
+    <h3><span>Long-term memory</span></h3>
+    <div class="two-col">
+      <ul class="star"><li>Procedural</li><li>Episodic</li><li>Semantic → stored as associative links in a <span class="k">semantic net</span></li></ul>
+      <figure>
+        <svg viewBox="0 0 220 150" style="max-width:240px" role="img" aria-label="Semantic net: one idea linked to many related ideas">
+          <g class="ln" style="stroke-width:1.5"><path d="M110 75 L40 30 M110 75 L180 30 M110 75 L30 105 M110 75 L190 110 M110 75 L110 135 M40 30 L14 10 M180 30 L206 12 M30 105 L10 132 M190 110 L210 136"/></g>
+          <g fill="var(--lav)" stroke="var(--ink)" stroke-width="1.5"><circle cx="110" cy="75" r="16"/><circle cx="40" cy="30" r="10"/><circle cx="180" cy="30" r="10"/><circle cx="30" cy="105" r="10"/><circle cx="190" cy="110" r="10"/><circle cx="110" cy="135" r="10"/></g>
+          <g fill="#fff" stroke="var(--ink)" stroke-width="1.2"><circle cx="14" cy="10" r="6"/><circle cx="206" cy="12" r="6"/><circle cx="10" cy="132" r="6"/><circle cx="210" cy="136" r="6"/></g>
+        </svg>
+      </figure>
+    </div>
+  </section>
+  <div class="links"></div>
+</article>
+</template>
+
+<template id="t-hf-displays">
+<article class="page clean">
+  <h2>Displays: functional requirements</h2>
+  <section data-sec="Functional requirements of displays">
+    <dl class="dl">
+      <dt>Speed</dt><dd>How quickly can info be acquired?</dd>
+      <dt>Accuracy</dt><dd>Unambiguous? Error free?</dd>
+      <dt>Sensitivity</dt><dd>Can a change in the display's variable be detected at a relevant magnitude? (signal / noise ratio). <span class="k">SNR</span> ⇒ strength of a desired, meaningful signal relative to unwanted background noise.</dd>
+      <dt>Detection</dt><dd>Can the user <b>detect</b> displayed info?</dd>
+      <dt>Recognition</dt><dd>Can the user extract relevant info?</dd>
+      <dt>Comprehension</dt><dd>Can the user understand the displayed info?</dd>
+    </dl>
+    <div class="note" lang="mr" style="font-family:system-ui,sans-serif">येथे थुंकू नये<br>येथे थुंकून ये</div>
+  </section>
+  <section data-sec="Viewing angle">
+    <h3><span>Viewing angle</span></h3>
+    <div class="two-col">
+      <figure>
+        <svg viewBox="0 0 320 220" style="max-width:380px" role="img" aria-label="A person looking left: a 20 degree active attention zone in the middle, inside wider 60 and 75 degree angles">
+          <path d="M262 100 L30 74 L30 128 Z" fill="var(--hl)" opacity=".8"/>
+          <path class="ln" d="M262 100 L120 8 M262 100 L120 206 M262 100 L20 40 M262 100 L20 166"/>
+          <path class="ln" d="M262 100 L20 100" style="stroke-dasharray:5 5"/>
+          <path class="ln" d="M206 66 Q192 100 206 140" style="stroke-width:1.4"/>
+          <g fill="var(--ink)"><circle cx="276" cy="80" r="11"/><path d="M268 94 h16 l4 50 h-8 l-2 36 h-6 l-2 -36 h-6 z"/></g>
+          <text x="150" y="38" font-size="18">60°</text><text x="130" y="108" font-size="18">20°</text><text x="150" y="178" font-size="18">75°</text>
+        </svg>
+      </figure>
+      <div><p class="box">Active attention zone = 20°</p></div>
+    </div>
+    <p><span class="k">ISO</span> ⇒ our official body who approves signage / icons designed.</p>
+  </section>
+  <div class="links"></div>
+</article>
+</template>
+
+<template id="t-hf-controls">
+<article class="page clean">
+  <h2>Design of controls</h2>
+  <p class="sub">Applied ergonomics</p>
+  <section data-sec="Shape coding and types of controls">
+    <p>Field of <span class="k">shape coding</span>: each control has a different shape.</p>
+    <h3><span>Types of controls</span></h3>
+    <ul>
+      <li><b>Type</b> (discrete / continuous)</li>
+      <li><b>Action type</b> (rotary crank, wheel, push / pull)</li>
+      <li><b>Actuating force needed</b> (large or small)</li>
+      <li><b>Controls as displays</b> (touch screen)</li>
+      <li><b>Cursor positioning</b> (mouse, touchpads)</li>
+    </ul>
+  </section>
+  <section data-sec="Shape coding">
+    <h3><span>Shape coding</span></h3>
+    <p>Tactile sensitivity, and it impacts grip strength. The USAF developed <span class="k">16 knob designs</span> that are not often confused.</p>
+    <div class="knobs">
+      <figure><svg viewBox="0 0 90 90" role="img" aria-label="Multiple rotation knob"><circle cx="45" cy="45" r="30" fill="var(--lav)" stroke="var(--ink)" stroke-width="2"/><path class="ln" d="M45 45 m-18 0 a18 18 0 1 1 18 18" marker-end="url(#ar)"/></svg><figcaption><b>Multiple rotation</b><br>position isn't critical (twirling, spinning)</figcaption></figure>
+      <figure><svg viewBox="0 0 90 90" role="img" aria-label="Fractional rotation knob"><circle cx="45" cy="45" r="30" fill="var(--grn)" stroke="var(--ink)" stroke-width="2"/><path class="ln" d="M24 40 a22 22 0 0 1 40 0" marker-end="url(#ar)"/></svg><figcaption><b>Fractional rotation</b><br>position isn't critical</figcaption></figure>
+      <figure><svg viewBox="0 0 90 90" role="img" aria-label="Detent positioning knob with fixed positions"><circle cx="45" cy="45" r="28" fill="var(--pnk)" stroke="var(--ink)" stroke-width="2"/><path class="ln" d="M45 45 L45 20"/><g fill="var(--ink)"><circle cx="45" cy="9" r="3"/><circle cx="76" cy="30" r="3"/><circle cx="14" cy="30" r="3"/><circle cx="76" cy="62" r="3"/><circle cx="14" cy="62" r="3"/></g></svg><figcaption><b>Detent positioning</b><br>position is critical</figcaption></figure>
+    </div>
+  </section>
+  <section data-sec="Affordances (Gibson)">
+    <h3><span>Affordances (Gibson)</span></h3>
+    <p>Gibson → <span class="k">ecological perception</span>. Appropriate shape coding can improve usability in a control.</p>
+  </section>
+  <section data-sec="Location, operational and label coding">
+    <h3><span>Location coding</span></h3>
+    <p>Controls work better when they are located <b>vertically</b> rather than horizontally.</p>
+    <p>Crown Corporation: design hardwares.</p>
+    <h3><span>Operational coding</span></h3>
+    <p>Each control is activated by a unique movement.</p>
+    <h3><span>Label coding</span></h3>
+    <p class="empty">Heading only, nothing written under it yet.</p>
+  </section>
+  <section data-sec="Control-response ratio (C/R ratio)">
+    <h3><span>Control-response ratio (C/R ratio)</span></h3>
+    <p><span class="k">C/R ratio</span>: amount of movement of a control that creates a system response.</p>
+    <p>Feedback on control action may be received either from:</p>
+    <ul><li>Change in display</li><li>Change in system response</li></ul>
+  </section>
+  <div class="links"></div>
+</article>
+</template>
+
+<template id="t-tds-forgetting">
+<article class="page clean">
+  <h2>Design for presence: forgetting</h2>
+  <section data-sec="The brief">
+    <p class="box">Make the person <b>feel present</b> in the moment</p>
+    <div class="note">"If the thoughts feel too big, go somewhere you feel small." → This will result in forgetting, or managing it.</div>
+  </section>
+  <section data-sec="Mind map: forgetting">
+    <h3><span>Mind map: forgetting</span></h3>
+    <ul class="tree">
+      <li><b>Who forgets?</b></li>
+      <li><b>What do they forget?</b> Memories that are not visited frequently.</li>
+      <li><b>What do they want to forget?</b> Some bad memories, or unnecessary info that I have nothing to do with.
+        <ul><li>Bad memories: disputes, a bad day, an argument, an awkward moment with something / someone, anxiety / stress for the future</li></ul></li>
+      <li><b>What does forgetting allow?</b> <span class="k">Newness</span>, space for <span class="k">new memories</span>.</li>
+      <li><b>How / what helps in forgetting?</b>
+        <ul><li>Speaking up about it</li><li>Journalling about it</li><li>Something different / a more important event occurs, which replaces the less bad event</li></ul></li>
+    </ul>
+  </section>
+  <section data-sec="Idea 1: feel your surroundings">
+    <h3><span>Idea 1</span></h3>
+    <p>Something that will make the person feel his / her surroundings <b>more</b>.</p>
+  </section>
+  <section data-sec="Idea 2: empty screen">
+    <h3><span>Idea 2: empty screen</span></h3>
+    <figure><img class="sketch" src="img/tds-s-empty.jpg" alt="Storyboard of six phone screens: empty, searched WhatsApp, added WhatsApp, search contact, found the contact, start texting"></figure>
+    <ol class="steps">
+      <li><b>Empty</b>By default the phone is in an empty state</li>
+      <li><b>Search</b>Searched WhatsApp</li>
+      <li><b>Add</b>Added WhatsApp</li>
+      <li><b>Find</b>Search contact, found the contact</li>
+      <li><b>Use</b>Start texting</li>
+    </ol>
+    <p>By default the screen would be in the <span class="hl">"forgotten state"</span>.</p>
+    <p class="box">Human → World → Tech ✓ &nbsp; Human → Tech → World ✗</p>
+  </section>
+  <section data-sec="Idea 3: an empty page">
+    <h3><span>Idea 3: an empty page</span></h3>
+    <div class="two-col">
+      <div>
+        <p>Journal your thoughts, all the thoughts you want to forget. The words will <span class="k">fade day by day</span>. If you revisit it, it will slowly fade, indicating that you're forgetting it.</p>
+        <p>Inspired by: a faded photograph, dust on a shelf. ✱ Shrinking things to forget them.</p>
+      </div>
+      <figure><img class="sketch" src="img/tds-s-journal.jpg" alt="Two journal pages, the writing fading" style="max-width:300px"></figure>
+    </div>
+  </section>
+  <section data-sec="Idea 4: thoughts as clouds">
+    <h3><span>Idea 4: thoughts as clouds</span></h3>
+    <figure><img class="sketch" src="img/tds-s-clouds.jpg" alt="Storyboard: a cloud enters, add a thought to it, add a second thought, too many thoughts gather, it rains"></figure>
+    <ol class="steps">
+      <li><b>A cloud enters</b></li><li><b>Add your thought</b>to that cloud</li><li><b>Add your second thought</b></li><li><b>Too many thoughts gather</b></li><li><b>It rains</b></li>
+    </ol>
+    <div class="cloudtypes">
+      <div style="background:#f3f5fa"><b>Light cloud</b>Small everyday thoughts</div>
+      <div style="background:#dfe3ea"><b>Heavy cloud</b>Thoughts that feel difficult to carry</div>
+      <div style="background:var(--pnk)"><b>Pink cloud</b>Happy memories and pleasant thoughts</div>
+      <div style="background:var(--sky)"><b>Blue cloud</b>Unfinished thoughts and things on your mind</div>
+    </div>
+  </section>
+  <section data-sec="Idea 5: a system of passing things on">
+    <h3><span>Idea 5: a system</span></h3>
+    <p>A person will lend a thing to another person, the second person will add some value to it and pass it to the third person, and so on… So the value of the original object is now being forgotten and has been added to something new.</p>
+    <p>Settings: <span class="k">travelling</span>, <span class="k">classroom</span>.</p>
+  </section>
+  <section data-sec="Idea 6: focus on something else">
+    <h3><span>Idea 6</span></h3>
+    <div class="two-col">
+      <div>
+        <p>Make them focus on something more, rather than focusing on forgetting. E.g. give them a task at the start of the day itself.</p>
+        <ul><li>"Count all browns today!" → "How many browns did you see? <b>63</b>"</li><li>Through a locket, or a camera</li><li>Identify 5 different sounds around you</li></ul>
+      </div>
+      <figure><img class="sketch" src="img/tds-s-browns.jpg" alt="Two screens: count all browns today, then how many browns you saw: 63" style="max-width:300px"></figure>
+    </div>
+  </section>
+  <section data-sec="More small ideas">
+    <h3><span>More small ideas</span></h3>
+    <ul class="star">
+      <li>Water bottle is empty by default</li>
+      <li>Lost file path: just not <span class="k">JND</span> (just noticeable difference)</li>
+      <li>An interaction: a <b>ranting app</b></li>
+    </ul>
+  </section>
+  <section data-sec="Reddit and digital content">
+    <h3><span>Reddit &amp; digital content</span></h3>
+    <p><b>Reddit:</b> discussions that go in only one direction need new perspectives to think and talk about. This is one thread.</p>
+    <p><b>Digital content:</b> anti-recommendation, <span class="k">digital death</span>. Only if the device is present will it show your comments. De-opinionated. Wrong comments.</p>
+  </section>
+  <section data-sec="Tech is scripted to remember">
+    <h3><span>Tech is scripted to remember</span></h3>
+    <p><b>Project managers:</b> by default they forget → messaging, algorithms remember, library.</p>
+    <ul>
+      <li>Insta remembers you; it has created your identity because of recording and storing a lot of things</li>
+      <li><span class="hl">Articulate forgetting in a way that it is not deleting</span></li>
+      <li>Why no tech around forgetting?? → devices cannot… Forgetting can be an interaction itself, between two devices or two people</li>
+    </ul>
+  </section>
+  <div class="links"></div>
+</article>
+</template>
+
+<template id="t-tds-presenting">
+<article class="page clean">
+  <h2>Presenting an idea</h2>
+  <section data-sec="Presentation experience carrot">
+    <h3><span>Presentation experience carrot</span></h3>
+    <div class="two-col">
+      <figure>
+        <svg viewBox="0 0 300 330" style="max-width:340px" role="img" aria-label="A carrot with four layers, built from the bottom: content, flow, time distribution, who will speak">
+          <path d="M40 40 Q150 20 260 40 Q250 180 160 312 Q150 324 140 312 Q50 180 40 40 Z" fill="#fbd3b0" stroke="var(--ink)" stroke-width="2"/>
+          <path d="M150 38 l-14 -30 M150 38 l0 -34 M150 38 l14 -30" stroke="var(--green)" stroke-width="5" stroke-linecap="round"/>
+          <g stroke="var(--ink)" stroke-width="1.5" fill="none"><path d="M46 96 Q150 112 254 96"/><path d="M60 160 Q150 176 240 160"/><path d="M90 226 Q150 240 210 226"/></g>
+          <g font-size="19" text-anchor="middle"><text x="150" y="74">Who will speak</text><text x="150" y="136">Time distribution</text><text x="150" y="202">Flow</text><text x="150" y="264">Content ✱</text></g>
+          <path class="ln" d="M150 296 V280 M150 246 V220 M150 186 V160 M150 120 V94" style="stroke-dasharray:4 4"/>
+        </svg>
+        <figcaption>Build from the bottom up.</figcaption>
+      </figure>
+      <ol>
+        <li><span class="k">Content</span> ✱</li>
+        <li><span class="k">Flow</span> (logically): what is necessary to understand first; emotion / affect / rhetoric</li>
+        <li><span class="k">Time distribution</span></li>
+        <li><span class="k">Who will speak</span></li>
+      </ol>
+    </div>
+  </section>
+  <section data-sec="How to present">
+    <h3><span>How to present</span></h3>
+    <ul class="star">
+      <li>Set the <span class="hl">premise</span> well</li>
+      <li>Focus on the <span class="hl">feeling</span></li>
+      <li>Choose the <span class="hl">words</span> very carefully</li>
+      <li>Should not take forever to come to the solution</li>
+      <li>Nice <span class="hl">content</span> should be <span class="hl">set</span> before</li>
+      <li>Let the audience <span class="hl">feel</span> the emotions every time</li>
+      <li>Pose your question</li>
+      <li><span class="k">Use visuals</span>, however shitty they are</li>
+    </ul>
+    <p>E.g. anytime, anywhere, everywhere → devices try to do everything → selective jobs.</p>
+  </section>
+  <section data-sec="Show, don't tell">
+    <h3><span>Show, don't tell</span></h3>
+    <p>While adding visual elements, ask <b>why</b> you are adding it and <b>how</b> you are adding it.</p>
+    <p>It's fine if you're:</p>
+    <ul><li>✓ <b>Clean and wrong</b></li><li>✗ Vague and right</li></ul>
+  </section>
+  <section data-sec="Feedback on my presentation">
+    <div class="assign"><h3>Feedback</h3><p style="margin:0">The idea of "technology is scripted to remember" was there, but it was not conveyed well enough. Could have given an example.</p></div>
+  </section>
+  <section data-sec="Questions to ask yourself">
+    <h3><span>Questions to ask yourself</span></h3>
+    <ol>
+      <li>Does a user exist without a product?</li>
+      <li>Your flavour of designing: cook your own stuff, a bit derived, become more original</li>
+    </ol>
+    <div class="note">"You should have your own philosophy. Better be on an island if you don't communicate." ~ Sahil Thappa</div>
+  </section>
+  <div class="links"></div>
+</article>
+</template>
+
+<template id="t-tds-rituals">
+<article class="page clean">
+  <h2>Rituals &amp; a context-aware phone</h2>
+  <section data-sec="Things to sort out">
+    <h3><span>Things to sort out</span></h3>
+    <ul>
+      <li><b>Q.</b> Will it need the user to set the preferences, go through all the apps and set their contexts?</li>
+      <li>What if, in a classroom, a particular app is needed to be studied?</li>
+      <li>Why is tech going away from interaction? The world is voluntarily going for lesser interactions. Why? Ease of use?</li>
+      <li>✱ Call apps</li>
+    </ul>
+  </section>
+  <section data-sec="Rituals">
+    <h3><span>Rituals</span></h3>
+    <p>Rituals are there for relief: hygiene, punctuality, discipline, the outside world outside, to be fit.</p>
+    <ul>
+      <li><span class="k">Thresholds</span>: nice objects for thresholds</li>
+      <li>Focus is an outcome</li>
+      <li>Time constraints + space constraints → <span class="k">rituals</span></li>
+      <li>Hypothesis: only a time constraint is probably not working. We're experimenting around it.</li>
+      <li><b>Geofencing + RFID</b> (5–10 cards, ₹12/-)</li>
+      <li>E.g. the phone resting for some time could be a ritual</li>
+      <li>Attention economy, hook model, social structure</li>
+      <li>Next: (1) the "present" flow, (2) state diagram. A <span class="hl">super app that is controlling other apps</span>.</li>
+    </ul>
+    <div class="note">What is the difference between <b>meaningful rituals</b> and <b>mundane habits</b>? What is culture?</div>
+  </section>
+  <section data-sec="State diagram">
+    <h3><span>State diagram</span></h3>
+    <ol class="cycle">
+      <li style="background:#fff"><b>Default state</b><i>All features available</i>No specific context is active</li>
+      <li style="background:var(--sky)"><b>Context detection</b><i>Monitoring surroundings</i>The system detects location changes</li>
+      <li style="background:var(--lav)"><b>Context activation</b><i>Entering a zone</i>The system starts to prepare to adapt</li>
+      <li style="background:var(--grn)"><b>Context-aware state</b><i>Being in the zone</i>Selected features relevant to the context are accessible</li>
+      <li style="background:var(--pnk)"><b>Context deactivation</b><i>Leaving the zone</i>The system gradually releases the previous context</li>
+    </ol>
+    <p class="back">↺ back to the default state</p>
+    <p><b>First sketch of the same loop:</b> all features available, waiting to change the context (walking towards a zone) → contemplating the environment (threshold to enter that zone) → only some features available based on context (being in the zone) → forgetting the current context, preparing to get back to default (getting out of the zone) → all features available (getting back to the default state).</p>
+  </section>
+  <div class="links"></div>
+</article>
+</template>
+
+<template id="t-st-futures">
+<article class="page clean">
+  <h2>Speculative design &amp; world building</h2>
+  <p class="sub">Sahil Thappa · 24/9/26</p>
+  <section data-sec="Kitbashing">
+    <h3><span>Kitbashing</span></h3>
+    <p>Movie-making types, worldmaking. Only believable prototypes, for imaginary worlds or the future, probably.</p>
+    <p>Core principle is <span class="hl">the interaction and the idea with that object</span>.</p>
+  </section>
+  <section data-sec="Saviour complex, cult and culture">
+    <ul class="star"><li>Saviour complex</li><li>Cult &amp; culture</li></ul>
+  </section>
+  <section data-sec="Social dreaming">
+    <h3><span>Social dreaming</span></h3>
+    <p><span class="k">Collective imagination</span>. (Book: speculative dreaming.)</p>
+    <p><span class="k">Skeuomorphism</span>: physical attributes to digital objects.</p>
+    <p>Utopia, dystopia.</p>
+  </section>
+  <section data-sec="Futures cone">
+    <h3><span>Futures cone</span></h3>
+    <figure>
+      <svg viewBox="0 0 340 230" style="max-width:520px" role="img" aria-label="Futures cone from where we are over time: possible future widest, then plausible, probable, and preferred futures">
+        <path d="M24 110 L250 12 L250 208 Z" fill="var(--lav)" opacity=".5"/>
+        <ellipse cx="250" cy="110" rx="40" ry="98" fill="var(--lav)" stroke="var(--ink)" stroke-width="2"/>
+        <ellipse cx="250" cy="122" rx="28" ry="66" fill="var(--sky)" stroke="var(--ink)" stroke-width="1.6"/>
+        <ellipse cx="250" cy="102" rx="16" ry="34" fill="var(--grn)" stroke="var(--ink)" stroke-width="1.6"/>
+        <ellipse cx="250" cy="96" rx="7" ry="14" fill="var(--hl)" stroke="var(--ink)" stroke-width="1.4"/>
+        <circle cx="24" cy="110" r="5" fill="var(--ink)"/>
+        <text x="4" y="96" font-size="17">where we are</text>
+        <path class="ln" d="M24 222 H200" marker-end="url(#ar)"/><text x="96" y="216" font-size="16">time</text>
+      </svg>
+    </figure>
+    <ul class="legend">
+      <li><i style="background:var(--lav)"></i><b>Possible future</b> (includes laws unknown to humankind)</li>
+      <li><i style="background:var(--sky)"></i><b>Plausible future</b> (according to known laws)</li>
+      <li><i style="background:var(--grn)"></i><b>Probable future</b></li>
+      <li><i style="background:var(--hl)"></i><b>Preferred future</b></li>
+    </ul>
+    <p>✱ <span class="hl">The worst thing that'll happen is it will not work.</span></p>
+  </section>
+  <section data-sec="Narrative world building">
+    <h3><span>Narrative world building</span></h3>
+    <ul>
+      <li>LLMs for snippets of this world, just the glimpses of that world: eating, staying etc. (by night)</li>
+      <li>Decide the object, and then build</li>
+      <li>No need to make working prototypes; make it like a <b>dummy</b>. Fake it till you make it.</li>
+    </ul>
+  </section>
+  <section data-sec="Extrapolation of the current">
+    <h3><span>Extrapolation of the current</span></h3>
+    <div class="note"><b>Ex:</b> It's 2035. There's a company. People became emotionless because of things. A doctor who sends an impulse through a <span class="k">nanobot</span> (the object) → a monthly Aadhaar-linked injection containing millions of learning nanobots that live in bloodstreams. <b>Open-sensored nanoformers.</b></div>
+    <ul>
+      <li>How info is processed in the brain → neurons and electrical signals</li>
+      <li>The brain is the most energy-consuming organ in the body</li>
+      <li>Hallucinations</li>
+    </ul>
+  </section>
+  <section data-sec="Danish design ladder">
+    <h3><span>Danish design ladder</span></h3>
+    <p>Systems take time to show their results.</p>
+    <div class="ladder">
+      <div style="--h:1"><b>1</b>Nothing</div>
+      <div style="--h:2"><b>2</b>Aesthetics</div>
+      <div style="--h:3"><b>3</b>Process</div>
+      <div style="--h:4"><b>4</b>Strategy</div>
+      <div style="--h:5" class="ext"><b>5</b>Systemic change</div>
+      <div style="--h:6" class="ext"><b>6</b>Culture</div>
+    </div>
+    <p style="font-size:17px"><span style="background:var(--grn);border-radius:5px;padding:0 4px">Green steps</span> = the extended version.</p>
+  </section>
+  <div class="links"></div>
+</article>
+</template>
+
+<template id="t-st-nano">
+<article class="page clean">
+  <h2>Nanomedical engineering</h2>
+  <section data-sec="Nanomedical engineering">
+    <p>We can go to the smallest part of a tissue and help cells in <span class="k">regeneration</span>.</p>
+  </section>
+  <section data-sec="2035: the world">
+    <h3><span>2035 (+9 yrs)</span></h3>
+    <ul><li>AI, automation</li><li>Influence tissue <b>development</b></li><li>Development of a <b>baby</b> before birth</li></ul>
+  </section>
+  <section data-sec="Who'll use it?">
+    <h3><span>Who'll use it?</span></h3>
+    <ul class="star"><li>Growing organs</li><li>Organ banks</li><li>Artificial skin</li></ul>
+  </section>
+  <section data-sec="Making the prototype">
+    <div class="assign">
+      <h3>Making the prototype</h3>
+      <ul>
+        <li><span class="k">HIPS sheets</span>, flat sheets, mouldable</li>
+        <li>Soap cases can be used</li>
+        <li><b>Branding</b></li>
+        <li><b>Disclaimers:</b> safe for external use only</li>
+        <li><b>Emergency?</b> Self-absorbing patch for external use (if patches)</li>
+        <li><b>Cautions:</b> designed in… etc.</li>
+      </ul>
+    </div>
+  </section>
+  <div class="links"></div>
+</article>
+</template>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink)"/></marker>
+    <marker id="arb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker>
+    <marker id="arg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--green)"/></marker>
+  </defs>
+</svg>
+
+<script>
+{
+const pages=[
+  {id:'cover',title:'Contents'},
+  {id:'human-body',course:'Ergonomics',title:'Understanding the human body',img:'img/human-body.jpg'},
+  {id:'cognitive',course:'Ergonomics',title:'Cognitive ergonomics',img:'img/cognitive.jpg'},
+  {id:'decision',course:'Ergonomics',title:'Aspects of decision-making',img:'img/decision.jpg'},
+  {id:'hci',course:'Ergonomics',title:'Human computer interaction',img:'img/hci.jpg'},
+  {id:'hf-origins',course:'Human Factors',title:'Where it all began',img:'img/hf-origins.jpg'},
+  {id:'hf-information',course:'Human Factors',title:'Quantifying information & perception',img:'img/hf-information.jpg'},
+  {id:'hf-decision',course:'Human Factors',title:'Decision making & attention',img:'img/hf-decision.jpg'},
+  {id:'hf-memory',course:'Human Factors',title:'Memories',img:'img/hf-memory.jpg'},
+  {id:'hf-displays',course:'Human Factors',title:'Displays',img:'img/hf-displays.jpg'},
+  {id:'hf-controls',course:'Human Factors',title:'Design of controls',img:'img/hf-controls.jpg'},
+  {id:'tds-forgetting',course:'TDS',title:'Design for presence: forgetting',img:'img/tds-forgetting.jpg'},
+  {id:'tds-presenting',course:'TDS',title:'Presenting an idea',img:'img/tds-presenting.jpg'},
+  {id:'tds-rituals',course:'TDS',title:'Rituals & a context-aware phone',img:'img/tds-rituals.jpg'},
+  {id:'st-futures',course:'Sahil Thappa',title:'Speculative design & world building',img:'img/st-futures.jpg'},
+  {id:'st-nano',course:'Sahil Thappa',title:'Nanomedical engineering',img:'img/st-nano.jpg'}
+];
+const topics=["Miller's law","Hick's law","7 ± 2","short-term memory","working memory","decision","attention","perception","cognitive","interface","error","memory","display","SNR","Gestalt","feedback","control","Shannon","chunk","pattern recognition","JND","ritual","forgetting","prototype","presentation","culture","visual"];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const spread=document.getElementById('spread');
+const texts={};
+pages.forEach(p=>{const t=document.getElementById('t-'+p.id).content;texts[p.id]=[...t.querySelectorAll('section')].map(s=>({sec:s.dataset.sec,txt:s.textContent.replace(/\s+/g,' ').trim()}));});
+let cur=0;
+
+function drawSpine(root){
+  const segs=[[7,'var(--org)','7 cervical'],[12,'var(--blue)','12 thoracic'],[5,'#e6c229','5 lumbar'],[5,'var(--green)','5 sacrum']];
+  let y=10,h='';
+  segs.forEach(([n,c,l],gi)=>{const y0=y;const fused=gi===3;
+    for(let i=0;i<n;i++){const w=gi===0?26:gi===1?32:gi===2?40:40-i*6;const hh=gi===0?11:gi===2?15:9;
+      h+=`<rect x="${110-w/2+(gi===1?Math.sin(i/11*Math.PI)*-10:0)}" y="${y}" width="${w}" height="${fused?9:hh}" rx="4" fill="${c}" stroke="var(--ink)" stroke-width="1.2"/>`;y+=(fused?9:hh)+(fused?0:3);}
+    const mid=(y0+y)/2;h+=`<path class="ln" d="M${gi===1?138:140} ${mid} h40" marker-end="url(#ar)"/><text x="188" y="${mid+8}" font-size="21">${l}</text>`;y+=4;});
+  h+=`<path d="M110 ${y} q-4 10 -2 14" stroke="#c45aa8" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  root.innerHTML=h;
+}
+function drawHatch(root){let h='';for(let i=0;i<11;i++){const t=i/10;h+=`<line x1="${22+t*94}" y1="${22-Math.sin(t*Math.PI)*14}" x2="${72+(t-.5)*12}" y2="${140-Math.abs(t-.5)*40}" stroke="var(--ink)" stroke-width="1" opacity=".45"/>`;}root.innerHTML=h;}
+function drawSW(s){
+  const b=[['Sender',20,30],['Encoder',180,30],['Channel',100,110],['Decoder',20,190],['Receiver',180,190]];
+  let h='';b.forEach(([t,x,y],i)=>{h+=`<rect x="${x}" y="${y}" width="140" height="44" rx="8" fill="${i===2?'color-mix(in srgb,var(--hl) 45%,transparent)':'none'}" stroke="var(--ink)" stroke-width="2"/><text x="${x+70}" y="${y+31}" font-size="22" text-anchor="middle">${t}</text>`;});
+  h+=`<g class="ln" marker-end="url(#ar)"><path d="M160 52 H176"/><path d="M250 74 L210 106"/><path d="M130 154 L94 186"/><path d="M160 212 H176"/></g>`;
+  h+=`<path d="M250 234 V244 H90 V234" class="ln" style="stroke-dasharray:6 5"/><path class="ln" d="M90 244 H8 V52 H16" marker-end="url(#ar)" style="stroke-dasharray:6 5"/>`;
+  h+=`<text x="16" y="120" font-size="20" style="fill:var(--soft)">feedback</text>`;
+  h+=`<g stroke="var(--red)" stroke-width="2" fill="none"><path d="M262 120 l8 6 l-6 6 l8 6"/><path d="M276 116 l8 6 l-6 6 l8 6"/></g><text x="258" y="166" font-size="22" style="fill:var(--red)">Noise</text>`;
+  s.innerHTML=h;
+}
+function drawWK(s){
+  const box=(x,y,w,h,lines,fill)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${fill}" stroke="var(--ink)" stroke-width="2"/>`+lines.map((l,i)=>`<text x="${x+w/2}" y="${y+h/2+6-(lines.length-1)*9+i*18}" font-size="17" text-anchor="middle">${l}</text>`).join('');
+  let h='';
+  h+=`<text x="100" y="22" font-size="18" text-anchor="middle">Stimuli</text>`;
+  h+=box(20,46,160,46,['Short-term','sensory store'],'var(--sky)');
+  h+=box(20,118,160,40,['Perception'],'var(--lav)');
+  h+=box(20,198,160,56,['Decision and','response selection'],'var(--hl)');
+  h+=box(20,292,160,44,['Response execution'],'var(--grn)');
+  h+=`<text x="100" y="384" font-size="18" text-anchor="middle">Responses</text>`;
+  h+=`<ellipse cx="272" cy="60" rx="60" ry="28" fill="var(--pnk)" stroke="var(--ink)" stroke-width="2"/><text x="272" y="56" font-size="16" text-anchor="middle">Attention</text><text x="272" y="74" font-size="16" text-anchor="middle">resources</text>`;
+  h+=box(214,214,116,46,['Working','memory'],'#fff');
+  h+=box(214,320,116,46,['Long-term','memory'],'#fff');
+  h+=`<g class="ln" marker-end="url(#ar)"><path d="M100 28 V42"/><path d="M100 92 V114"/><path d="M100 158 V194"/><path d="M100 254 V288"/><path d="M100 336 V364"/><path d="M180 150 L212 222"/><path d="M180 234 L210 236"/><path d="M214 250 L184 246"/><path d="M262 260 V316"/><path d="M286 320 V264"/><path d="M100 392 V424 H10 V18 H58"/></g>`;
+  h+=`<g class="ln" style="stroke-dasharray:5 4;stroke-width:1.6" marker-end="url(#ar)"><path d="M232 80 L184 126"/><path d="M250 88 L184 210"/><path d="M264 88 L184 300"/></g>`;
+  h+=`<text x="16" y="440" font-size="16" style="fill:var(--soft)">feedback</text>`;
+  s.innerHTML=h;
+}
+function linksFor(id){
+  const mine=texts[id].map(x=>x.txt.toLowerCase()).join(' ');
+  const out=[];
+  topics.forEach(t=>{if(!mine.includes(t.toLowerCase()))return;const others=pages.filter(p=>p.id!==id&&p.id!=='cover'&&texts[p.id].some(x=>x.txt.toLowerCase().includes(t.toLowerCase())));if(others.length)out.push(t);});
+  return out;
+}
+const C={
+  'Ergonomics':{col:'#cfe8c0',dot:'#6fb35f',d:'How the body and mind meet the things we design: the spine and anthropometry, cognitive ergonomics, decision-making and the basics of HCI.'},
+  'Human Factors':{col:'#dccbf3',dot:'#8c62d6',d:'The history and science of human factors: senses and thresholds, information and perception, attention, memory, displays and controls.'},
+  'TDS':{col:'#ece6ae',dot:'#c3b23a',d:'Design for presence and forgetting, how to present an idea, and rituals behind a context-aware phone.'},
+  'Sahil Thappa':{col:'#f4cfdf',dot:'#d9709c',d:'Speculative design, futures, world building, and a nanomedical engineering project.'}
+};
+const courseList=[...new Set(pages.slice(1).map(q=>q.course))];
+const slug=c=>'c-'+c.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+const pagesOf=c=>pages.map((p,k)=>({p,k})).filter(x=>x.p.course===c);
+let view='home',curCourse=courseList[0];
+function show(v){view=v;document.getElementById('home').hidden=v!=='home';document.getElementById('lib').hidden=v==='home';document.getElementById('readView').hidden=v!=='read';document.getElementById('courseView').hidden=v!=='course';document.body.classList.toggle('reading',v==='read');window.scrollTo(0,0);}
+const BK=[['#f2a9c4','#1b1a18'],['#2f5fae','#fff'],['#2e8a47','#fff'],['#ebe6da','#1b1a18'],['#f0c23a','#1b1a18'],['#e8463b','#1b1a18'],['#f4f2ed','#1b1a18'],['#1f2d5a','#fff'],['#4a4a47','#fff'],['#ad5643','#fff'],['#e3653a','#fff'],['#e7dccb','#1b1a18'],['#2b76b9','#fff']];
+function buildHome(){
+  const sh=document.getElementById('shelf');let n=0;
+  sh.innerHTML=courseList.map((c,ci)=>{const ps=pagesOf(c);const st=[];for(let j=0;j<ps.length;j+=2)st.push(ps.slice(j,j+2));
+    return `<div class="sec"><div class="board">SECTION ${String(ci+1).padStart(2,'0')} · ${esc(c.toUpperCase())}</div><div class="bay">${st.map(g=>`<div class="stack">${g.map(({p,k})=>{const i=n++;const col=BK[(i*5)%BK.length];
+      return `<button class="book" data-go="${k}" style="--i:${i};--b:${col[0]};--t:${col[1]};--x:${((k*29)%15)-7}px;--r:${((k*53)%11)-5}deg;--fs:${p.title.length>30?.74:p.title.length>22?.9:1}" aria-label="${esc(p.title)}, ${esc(c)}, page ${k}"><span class="bt">${esc(p.title)} —</span><span class="bv">PG. ${k}</span></button>`;}).join('')}</div>`).join('')}</div></div>`;}).join('')+'<div class="board"></div>';
+  document.getElementById('hnums').innerHTML=courseList.map((c,i)=>`<button data-c="${esc(c)}" title="${esc(c)}">${i+1}</button>`).join('');
+  document.getElementById('hcount').textContent=`${courseList.length} courses · ${pages.length-1} pages · hover a book, tap to open`;
+  sh.addEventListener('click',e=>{const b=e.target.closest('.book');if(!b)return;b.classList.add('out');setTimeout(()=>{go(+b.dataset.go);b.classList.remove('out');},380);});
+}
+function buildSide(){
+  document.getElementById('clist').innerHTML=courseList.map(c=>`<li><button class="cbtn" data-c="${esc(c)}"><i style="background:${C[c].dot}"></i><span>${esc(c)}</span><em>${pagesOf(c).length}</em></button><ul class="chs">${pagesOf(c).map(({p,k})=>`<li><button data-go="${k}"><i style="background:${C[c].col}"></i>${esc(p.title)}</button></li>`).join('')}</ul></li>`).join('');
+}
+function markSide(){
+  document.querySelectorAll('.clist>li').forEach(li=>{const c=li.querySelector('.cbtn').dataset.c;li.classList.toggle('on',c===curCourse);});
+  document.querySelectorAll('.chs button').forEach(b=>{const k=+b.dataset.go;b.classList.toggle('on',view==='read'&&(k===cur||(wide()&&k===cur+1)));});
+}
+function openCourse(c){
+  curCourse=c;show('course');history.replaceState(null,'','#'+slug(c));
+  const tp=topics.filter(t=>pagesOf(c).some(({p})=>texts[p.id].some(x=>x.txt.toLowerCase().includes(t.toLowerCase()))));
+  document.getElementById('crumb').innerHTML=`<button data-home>My notebook</button> / <span><i style="background:${C[c].dot}"></i>${esc(c)}</span>`;
+  document.getElementById('courseView').innerHTML=`<h1 class="ctitle">${esc(c)}</h1><p class="cdesc">${esc(C[c].d)}</p>
+  ${tp.length?`<div class="chipbox"><p>Topics in this course</p>${tp.map(t=>`<button class="tchip" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}
+  <p class="ihead">Chapters (${pagesOf(c).length})</p>
+  <div class="cards">${pagesOf(c).map(({p,k},n)=>{const secs=texts[p.id];return `<button class="card" data-go="${k}" style="--c:${C[c].col};--n:${n}"><span class="ctag"><b>Page ${k}</b>${esc(c)}</span><span class="ct">${esc(p.title)}</span><span class="cs">${secs.slice(0,4).map(x=>esc(x.sec)).join(' · ')}${secs.length>4?' …':''}</span><span class="cf"><span>${secs.length} topics</span><span>${p.img?'original inside':''}</span></span></button>`;}).join('')}</div>`;
+  markSide();
+}
+const wide=()=>matchMedia('(min-width:1100px)').matches;
+const step=()=>wide()?2:1;
+function leaf(i){
+  const p=pages[i];
+  const w=document.createElement('div');w.className='leaf';w.dataset.i=i;
+  w.innerHTML=`<div class="rh"><span>${esc(p.course)} · page ${i}</span>${p.img?'<button class="flipbtn">See my original page</button>':''}</div>`;
+  w.appendChild(document.getElementById('t-'+p.id).content.cloneNode(true));
+  if(p.img){
+    const o=document.createElement('div');o.className='orig';
+    o.innerHTML=`<p>My original page · <a href="${p.img}" target="_blank" rel="noopener">open full size</a></p><img src="${p.img}" alt="Handwritten original page: ${esc(p.title)}" loading="lazy">`;
+    w.appendChild(o);
+    const fb=w.querySelector('.flipbtn');
+    fb.onclick=()=>{const on=w.classList.toggle('showorig');fb.textContent=on?'Back to clean notes':'See my original page';w.scrollTop=0;};
+    const l=linksFor(p.id),box=w.querySelector('.links');
+    if(box){if(l.length)box.innerHTML='<b>Also shows up in my other notes:</b><br>'+l.map(t=>`<button class="chip" data-t="${esc(t)}">${esc(t)}</button>`).join('');else box.remove();}
+  }
+  w.querySelectorAll('.k').forEach((e,n)=>e.classList.add('c'+(n%5)));
+  const sp=w.querySelector('#sp');if(sp)drawSpine(sp);
+  const ha=w.querySelector('#hatch');if(ha)drawHatch(ha);
+  const sw=w.querySelector('#sw');if(sw)drawSW(sw);
+  const wk=w.querySelector('#wk');if(wk)drawWK(wk);
+  return w;
+}
+function render(i){
+  spread.innerHTML='';
+  spread.className='spread'+(wide()?' book':'');
+  spread.appendChild(leaf(i));
+  const last=pages.length-1;
+  if(wide()){if(i+1<=last)spread.appendChild(leaf(i+1));else{const e=document.createElement('div');e.className='leaf blank';e.innerHTML='<p class="endnote">More notes coming soon.</p>';spread.appendChild(e);}}
+  document.getElementById('pg').textContent=wide()?`Pages ${i}${i+1<=last?'–'+(i+1):''} of ${last}`:`Page ${i} of ${last}`;
+  document.getElementById('prev').disabled=i<=1;
+  document.getElementById('next').disabled=i+step()>last;
+  const p=pages[i];curCourse=p.course;
+  const p2=wide()&&pages[i+1]&&pages[i+1].course!==p.course?pages[i+1]:null;
+  document.getElementById('crumb').innerHTML=`<button data-home>My notebook</button> / <button data-c="${esc(p.course)}"><i style="background:${C[p.course].dot}"></i>${esc(p.course)}</button>`+(p2?` &amp; <button data-c="${esc(p2.course)}"><i style="background:${C[p2.course].dot}"></i>${esc(p2.course)}</button>`:'')+` / <span>${esc(p.title)}</span>`;
+}
+function go(i,sec){
+  if(i<1){goHome();return;}
+  if(i>=pages.length)return;
+  const s0=wide()?(i%2===1?i:i-1):i;
+  cur=s0;show('read');render(s0);markSide();history.replaceState(null,'','#'+pages[i].id);
+  if(sec){const lf=spread.querySelector(`.leaf[data-i="${i}"]`);const el=lf&&[...lf.querySelectorAll('section')].find(s=>s.dataset.sec===sec);if(el){el.scrollIntoView({block:'start'});el.classList.add('flash');}}
+}
+function goHome(){show('home');history.replaceState(null,'','#home');const sh=document.getElementById('shelf');sh.classList.remove('play');void sh.offsetWidth;sh.classList.add('play');}
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-home]')||e.target.closest('#toHome')){goHome();return;}
+  const cb=e.target.closest('.cbtn,[data-c]');if(cb&&!e.target.closest('.shelf')){openCourse(cb.dataset.c);return;}
+  const g=e.target.closest('.side [data-go],#courseView [data-go]');if(g){go(+g.dataset.go);return;}
+  const t=e.target.closest('.tchip');if(t){q.value=t.dataset.t;search();q.focus();}
+});
+buildHome();buildSide();
+let lastWide=wide();
+window.addEventListener('resize',()=>{if(wide()!==lastWide){lastWide=wide();if(view==='read')go(cur);}});
+document.getElementById('prev').onclick=()=>go(Math.max(1,cur-step()));
+document.getElementById('next').onclick=()=>go(cur+step());
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(view!=='read')return;if(e.key==='ArrowRight'&&cur+step()<pages.length)go(cur+step());if(e.key==='ArrowLeft'&&cur>1)go(cur-step());});
+let tx=null,ty=null;
+spread.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+spread.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.8){const t=cur+(dx<0?step():-step());if(t>=1&&t<pages.length)go(t);}},{passive:true});
+spread.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(+g.dataset.go);const c=e.target.closest('[data-t]');if(c){q.value=c.dataset.t;search();q.focus();window.scrollTo(0,0);}});
+
+const q=document.getElementById('q'),res=document.getElementById('res');
+function snip(t,w){const i=t.toLowerCase().indexOf(w.toLowerCase());const a=Math.max(0,i-50),b=Math.min(t.length,i+w.length+70);
+  return (a>0?'…':'')+esc(t.slice(a,i))+'<mark>'+esc(t.slice(i,i+w.length))+'</mark>'+esc(t.slice(i+w.length,b))+(b<t.length?'…':'');}
+function search(){
+  const w=q.value.trim();
+  if(w.length<2){res.classList.remove('on');res.innerHTML='';return;}
+  const hits=[];
+  pages.slice(1).forEach((p,k)=>texts[p.id].forEach(s=>{if(s.txt.toLowerCase().includes(w.toLowerCase()))hits.push({k:k+1,p,s});}));
+  const notes=new Set(hits.map(h=>h.p.id)).size;
+  res.innerHTML=hits.length?`<div class="sum">“${esc(w)}” shows up in ${hits.length} place${hits.length>1?'s':''} across ${notes} note${notes>1?'s':''}</div>`+hits.map(h=>`<a href="#${h.p.id}" data-k="${h.k}" data-s="${esc(h.s.sec)}"><b>${esc(h.p.course)} · ${esc(h.p.title)} · ${esc(h.s.sec)}</b>${snip(h.s.txt,w)}</a>`).join(''):`<div class="sum">Nothing yet for “${esc(w)}” in these notes.</div>`;
+  res.classList.add('on');
+}
+q.addEventListener('input',search);
+q.addEventListener('focus',search);
+q.addEventListener('keydown',e=>{if(e.key==='Escape'){res.classList.remove('on');q.blur();}});
+res.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();res.classList.remove('on');go(+a.dataset.k,a.dataset.s);});
+document.addEventListener('click',e=>{if(!e.target.closest('.srch'))res.classList.remove('on');});
+const route=()=>{const h=location.hash.slice(1);const i=pages.findIndex(p=>p.id===h);const c=courseList.find(x=>slug(x)===h);if(i>0)go(i);else if(c)openCourse(c);else goHome();};
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(view==='read'){const i=pages.findIndex(p=>p.id===h);if(i===cur||(wide()&&i===cur+1))return;}route();});
+route();
+}
+</script>
+</body>
+</html>
