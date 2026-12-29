@@ -683,3 +683,14 @@ h2, .lede, .sub, .overview p, .goal p, .story-row p, .trust p, .role p { max-wid
 /* the source page is a white export: shown inverted so it reads as dark mode (the lightbox still opens the original) */
 .file-demo .zoom img { filter: invert(.93) hue-rotate(180deg) saturate(1.2); }
 .file-demo { padding: 0; background: #111; } .file-demo .zoom img { border-radius: 0; }
+
+/* high-fidelity screens: two rows, images matched in height by their aspect ratios */
+.hf-row { display: grid; gap: clamp(16px, 2vw, 28px); align-items: start; }
+.hf-row + .hf-row { margin-top: clamp(32px, 4vw, 56px); }
+.hf-a { grid-template-columns: minmax(0, 1.334fr) minmax(0, 1.817fr); }
+.hf-b { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.335fr); }
+.hf-pair { display: grid; grid-template-columns: minmax(0, 1.334fr) minmax(0, .483fr); gap: 10px; }
+.hf-row .zoom img { width: 100%; max-height: none; border-radius: var(--card-r); }
+.hf-row figcaption { margin-top: 16px; font-size: 16px; line-height: 1.5; color: var(--ink-2); }
+.hf-row figcaption b { display: block; margin-bottom: 4px; font-size: 18px; color: var(--ink); }
+@media (max-width: 760px) { .hf-a, .hf-b { grid-template-columns: 1fr; } }
